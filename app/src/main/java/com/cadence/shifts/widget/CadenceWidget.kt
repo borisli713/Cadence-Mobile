@@ -1,0 +1,827 @@
+package com.cadence.shifts.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.RemoteViews
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.glance.ColorFilter
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.GlanceTheme
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalSize
+import androidx.glance.action.Action
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.background
+import androidx.glance.currentState
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
+import androidx.glance.state.GlanceStateDefinition
+import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import com.cadence.shifts.MainActivity
+import com.cadence.shifts.R
+import com.cadence.shifts.data.model.ShiftStatus
+import com.cadence.shifts.domain.FairnessEngine
+import com.cadence.shifts.ui.theme.Amber100
+import com.cadence.shifts.ui.theme.Amber700
+import com.cadence.shifts.ui.theme.Blue100
+import com.cadence.shifts.ui.theme.Blue50
+import com.cadence.shifts.ui.theme.Blue600
+import com.cadence.shifts.ui.theme.Blue700
+import com.cadence.shifts.ui.theme.Emerald100
+import com.cadence.shifts.ui.theme.Emerald700
+import com.cadence.shifts.ui.theme.PureWhite
+import com.cadence.shifts.ui.theme.Rose100
+import com.cadence.shifts.ui.theme.Rose700
+import com.cadence.shifts.ui.theme.Slate100
+import com.cadence.shifts.ui.theme.Slate200
+import com.cadence.shifts.ui.theme.Slate400
+import com.cadence.shifts.ui.theme.Slate50
+import com.cadence.shifts.ui.theme.Slate600
+import com.cadence.shifts.ui.theme.Slate800
+import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.Violet100
+import com.cadence.shifts.ui.theme.Violet700
+import com.cadence.shifts.util.LocaleHelper
+import com.cadence.shifts.util.NotificationHelper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+
+object CadenceWidgetUpdater {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    suspend fun updateAll(context: Context) {
+        val appContext = context.applicationContext
+        val widget = CadenceWidget()
+        val manager = GlanceAppWidgetManager(appContext)
+        val glanceIds = runCatching { manager.getGlanceIds(CadenceWidget::class.java) }.getOrDefault(emptyList())
+        for (glanceId in glanceIds) {
+            runCatching {
+                updateAppWidgetState(appContext, glanceId) { prefs ->
+                    prefs[CadenceWidget.KEY_REVISION] = (prefs[CadenceWidget.KEY_REVISION] ?: 0) + 1
+                }
+                widget.update(appContext, glanceId)
+            }
+        }
+    }
+
+    fun updateAllAsync(context: Context) {
+        val appContext = context.applicationContext
+        scope.launch {
+            updateAll(appContext)
+        }
+    }
+}
+
+class CadenceWidget : GlanceAppWidget() {
+
+    override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
+    override val sizeMode: SizeMode = SizeMode.Exact
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        provideContent {
+            val revision = currentState<Preferences>()[KEY_REVISION] ?: 0
+            val loc = LocaleHelper.localizedContext(context)
+            val snapshot = WidgetSnapshotStore.loadSnapshot(context)
+            val size = LocalSize.current
+
+            GlanceTheme {
+                CadenceWidgetContent(
+                    context = context,
+                    loc = loc,
+                    snapshot = snapshot,
+                    size = size,
+                    revision = revision
+                )
+            }
+        }
+    }
+
+    override fun onCompositionError(
+        context: Context,
+        glanceId: GlanceId,
+        appWidgetId: Int,
+        throwable: Throwable
+    ) {
+        val loc = LocaleHelper.localizedContext(context)
+        val fallback = RemoteViews(context.packageName, android.R.layout.simple_list_item_1).apply {
+            setTextViewText(android.R.id.text1, loc.getString(R.string.widget_fallback_error))
+        }
+        AppWidgetManager.getInstance(context).updateAppWidget(appWidgetId, fallback)
+    }
+
+    companion object {
+        val KEY_REVISION = intPreferencesKey("cadence_widget_revision")
+        private const val TAB_OVERVIEW = "overview"
+        private const val TAB_MY_SCHEDULE = "my_schedule"
+        private const val TAB_SCHEDULE = "schedule"
+    }
+}
+
+@Composable
+private fun CadenceWidgetContent(
+    context: Context,
+    loc: Context,
+    snapshot: CadenceWidgetSnapshot,
+    size: DpSize,
+    revision: Int
+) {
+    val isCompact = size.height < 165.dp || size.width < 220.dp
+    val isExpanded = size.height >= 245.dp && size.width >= 220.dp
+
+    Column(
+        modifier = GlanceModifier
+            .fillMaxSize()
+            .background(PureWhite)
+            .cornerRadius(20.dp)
+            .padding(if (isCompact) 10.dp else 14.dp)
+    ) {
+        WidgetHeaderBar(
+            context = context,
+            loc = loc,
+            snapshot = snapshot,
+            isCompact = isCompact,
+            revision = revision
+        )
+
+        Spacer(modifier = GlanceModifier.height(if (isCompact) 6.dp else 10.dp))
+
+        if (!snapshot.isSignedIn) {
+            SignedOutCard(
+                context = context,
+                loc = loc,
+                modifier = GlanceModifier.fillMaxSize()
+            )
+            return@Column
+        }
+
+        val heroShift = snapshot.upcomingShifts.firstOrNull()
+        HeroNextShiftCard(
+            context = context,
+            loc = loc,
+            shift = heroShift,
+            isCompact = isCompact
+        )
+
+        Spacer(modifier = GlanceModifier.height(if (isCompact) 6.dp else 10.dp))
+
+        WidgetKpiRow(
+            context = context,
+            loc = loc,
+            snapshot = snapshot,
+            isCompact = isCompact
+        )
+
+        if (isExpanded) {
+            val remainingShifts = snapshot.upcomingShifts.drop(1).take(2)
+            if (remainingShifts.isNotEmpty()) {
+                Spacer(modifier = GlanceModifier.height(10.dp))
+                Text(
+                    text = loc.getString(R.string.widget_upcoming_header),
+                    style = TextStyle(
+                        color = ColorProvider(Slate600),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+                Spacer(modifier = GlanceModifier.height(4.dp))
+                remainingShifts.forEachIndexed { idx, item ->
+                    UpcomingShiftRow(
+                        context = context,
+                        loc = loc,
+                        shift = item
+                    )
+                    if (idx < remainingShifts.lastIndex) {
+                        Spacer(modifier = GlanceModifier.height(4.dp))
+                    }
+                }
+            }
+
+            if (snapshot.latestAlertTitle.isNotBlank() && size.height >= 310.dp) {
+                Spacer(modifier = GlanceModifier.height(8.dp))
+                LatestAlertBanner(
+                    context = context,
+                    loc = loc,
+                    title = snapshot.latestAlertTitle,
+                    message = snapshot.latestAlertMessage,
+                    unreadCount = snapshot.unreadAlertsCount
+                )
+            }
+
+            Spacer(modifier = GlanceModifier.defaultWeight())
+
+            WidgetBottomBar(
+                context = context,
+                loc = loc,
+                updatedAtMillis = snapshot.updatedAtMillis
+            )
+        }
+    }
+}
+
+@Composable
+private fun WidgetHeaderBar(
+    context: Context,
+    loc: Context,
+    snapshot: CadenceWidgetSnapshot,
+    isCompact: Boolean,
+    revision: Int
+) {
+    val openOverview = openTabAction(context, "overview")
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = GlanceModifier
+                .defaultWeight()
+                .clickable(openOverview),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = GlanceModifier
+                    .size(if (isCompact) 24.dp else 28.dp)
+                    .background(Blue700)
+                    .cornerRadius(8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    provider = ImageProvider(R.drawable.ic_notification),
+                    contentDescription = loc.getString(R.string.app_name),
+                    colorFilter = ColorFilter.tint(ColorProvider(PureWhite)),
+                    modifier = GlanceModifier.size(if (isCompact) 14.dp else 16.dp)
+                )
+            }
+            Spacer(modifier = GlanceModifier.width(8.dp))
+            Column {
+                Text(
+                    text = loc.getString(R.string.app_name),
+                    style = TextStyle(
+                        color = ColorProvider(Slate900),
+                        fontSize = if (isCompact) 13.sp else 15.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+                if (!isCompact && snapshot.isSignedIn && snapshot.displayName.isNotBlank()) {
+                    val roleText = loc.getString(
+                        if (snapshot.isManager) R.string.role_manager else R.string.role_staff
+                    )
+                    Text(
+                        text = loc.getString(R.string.email_role_format, snapshot.displayName, roleText),
+                        style = TextStyle(
+                            color = ColorProvider(Slate600),
+                            fontSize = 11.sp
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+
+        if (snapshot.conflictCount > 0 && !isCompact) {
+            Box(
+                modifier = GlanceModifier
+                    .background(Rose100)
+                    .cornerRadius(8.dp)
+                    .padding(horizontal = 7.dp, vertical = 3.dp)
+                    .clickable(openTabAction(context, "schedule"))
+            ) {
+                Text(
+                    text = "${snapshot.conflictCount} ${loc.getString(R.string.widget_kpi_overlaps)}",
+                    style = TextStyle(
+                        color = ColorProvider(Rose700),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+            }
+            Spacer(modifier = GlanceModifier.width(6.dp))
+        }
+
+        Box(
+            modifier = GlanceModifier
+                .size(if (isCompact) 28.dp else 32.dp)
+                .background(Slate100)
+                .cornerRadius(9.dp)
+                .clickable(actionRunCallback<RefreshCadenceWidgetAction>()),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                provider = ImageProvider(R.drawable.ic_widget_refresh),
+                contentDescription = "${loc.getString(R.string.widget_cd_refresh)} #$revision",
+                colorFilter = ColorFilter.tint(ColorProvider(Slate800)),
+                modifier = GlanceModifier.size(16.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SignedOutCard(
+    context: Context,
+    loc: Context,
+    modifier: GlanceModifier = GlanceModifier
+) {
+    Box(
+        modifier = modifier
+            .background(Blue50)
+            .cornerRadius(14.dp)
+            .padding(14.dp)
+            .clickable(openTabAction(context, "overview")),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Column {
+            Text(
+                text = loc.getString(R.string.widget_sign_in_title),
+                style = TextStyle(
+                    color = ColorProvider(Blue700),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+            Spacer(modifier = GlanceModifier.height(4.dp))
+            Text(
+                text = loc.getString(R.string.widget_sign_in_body),
+                style = TextStyle(
+                    color = ColorProvider(Slate600),
+                    fontSize = 12.sp
+                ),
+                maxLines = 2
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeroNextShiftCard(
+    context: Context,
+    loc: Context,
+    shift: WidgetShiftItem?,
+    isCompact: Boolean
+) {
+    if (shift == null) {
+        Column(
+            modifier = GlanceModifier
+                .fillMaxWidth()
+                .background(Slate50)
+                .cornerRadius(14.dp)
+                .padding(if (isCompact) 8.dp else 12.dp)
+                .clickable(openTabAction(context, "schedule"))
+        ) {
+            Text(
+                text = loc.getString(R.string.widget_no_upcoming_title),
+                style = TextStyle(
+                    color = ColorProvider(Slate900),
+                    fontSize = if (isCompact) 12.sp else 13.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+            if (!isCompact) {
+                Spacer(modifier = GlanceModifier.height(2.dp))
+                Text(
+                    text = loc.getString(R.string.widget_no_upcoming_subtitle),
+                    style = TextStyle(
+                        color = ColorProvider(Slate600),
+                        fontSize = 11.sp
+                    ),
+                    maxLines = 1
+                )
+            }
+        }
+        return
+    }
+
+    val statusEnum = ShiftStatus.from(shift.statusRaw)
+    val relLabel = relativeDayLabel(loc, shift.date)
+    val statusBg: Color
+    val statusFg: Color
+    when (statusEnum) {
+        ShiftStatus.CONFLICT -> {
+            statusBg = Rose100
+            statusFg = Rose700
+        }
+        ShiftStatus.PENDING_CHANGE -> {
+            statusBg = Amber100
+            statusFg = Amber700
+        }
+        ShiftStatus.COMPLETED -> {
+            statusBg = Emerald100
+            statusFg = Emerald700
+        }
+        ShiftStatus.OPEN -> {
+            statusBg = Violet100
+            statusFg = Violet700
+        }
+        ShiftStatus.SCHEDULED -> {
+            statusBg = Blue100
+            statusFg = Blue700
+        }
+    }
+
+    Column(
+        modifier = GlanceModifier
+            .fillMaxWidth()
+            .background(Blue50)
+            .cornerRadius(14.dp)
+            .padding(if (isCompact) 8.dp else 11.dp)
+            .clickable(openTabAction(context, "my_schedule"))
+    ) {
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = GlanceModifier
+                    .background(Blue700)
+                    .cornerRadius(6.dp)
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = relLabel,
+                    style = TextStyle(
+                        color = ColorProvider(PureWhite),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+            }
+            Spacer(modifier = GlanceModifier.width(6.dp))
+            Text(
+                text = loc.getString(R.string.widget_next_shift_label),
+                style = TextStyle(
+                    color = ColorProvider(Blue700),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1,
+                modifier = GlanceModifier.defaultWeight()
+            )
+            if (!isCompact) {
+                Box(
+                    modifier = GlanceModifier
+                        .background(statusBg)
+                        .cornerRadius(6.dp)
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = loc.getString(statusEnum.labelRes),
+                        style = TextStyle(
+                            color = ColorProvider(statusFg),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = GlanceModifier.height(if (isCompact) 3.dp else 5.dp))
+
+        Text(
+            text = shift.title,
+            style = TextStyle(
+                color = ColorProvider(Slate900),
+                fontSize = if (isCompact) 13.sp else 14.sp,
+                fontWeight = FontWeight.Bold
+            ),
+            maxLines = 1
+        )
+
+        Spacer(modifier = GlanceModifier.height(2.dp))
+
+        Text(
+            text = loc.getString(
+                R.string.widget_shift_time_format,
+                shift.date,
+                shift.startTime,
+                shift.endTime,
+                FairnessEngine.formatHours(shift.durationHours)
+            ),
+            style = TextStyle(
+                color = ColorProvider(Blue700),
+                fontSize = if (isCompact) 11.sp else 12.sp,
+                fontWeight = FontWeight.Medium
+            ),
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun WidgetKpiRow(
+    context: Context,
+    loc: Context,
+    snapshot: CadenceWidgetSnapshot,
+    isCompact: Boolean
+) {
+    val activeHoursText = FairnessEngine.formatHours(snapshot.totalActiveHours)
+    val targetHoursText = FairnessEngine.formatHours(snapshot.weeklyTarget)
+
+    Row(modifier = GlanceModifier.fillMaxWidth()) {
+        KpiPillCard(
+            label = loc.getString(R.string.widget_kpi_hours),
+            value = loc.getString(R.string.widget_kpi_hours_pair, activeHoursText, targetHoursText),
+            bgColor = Emerald100,
+            valueColor = Emerald700,
+            labelColor = Slate600,
+            isCompact = isCompact,
+            action = openTabAction(context, "my_schedule"),
+            modifier = GlanceModifier.defaultWeight()
+        )
+        Spacer(modifier = GlanceModifier.width(6.dp))
+        KpiPillCard(
+            label = loc.getString(R.string.widget_kpi_alerts),
+            value = snapshot.unreadAlertsCount.toString(),
+            bgColor = if (snapshot.unreadAlertsCount > 0) Blue100 else Slate100,
+            valueColor = if (snapshot.unreadAlertsCount > 0) Blue700 else Slate800,
+            labelColor = Slate600,
+            isCompact = isCompact,
+            action = openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS),
+            modifier = GlanceModifier.defaultWeight()
+        )
+        Spacer(modifier = GlanceModifier.width(6.dp))
+        KpiPillCard(
+            label = loc.getString(R.string.widget_kpi_pending),
+            value = snapshot.pendingApprovalsCount.toString(),
+            bgColor = if (snapshot.pendingApprovalsCount > 0) Amber100 else Slate100,
+            valueColor = if (snapshot.pendingApprovalsCount > 0) Amber700 else Slate800,
+            labelColor = Slate600,
+            isCompact = isCompact,
+            action = openTabAction(context, NotificationHelper.TAB_APPROVALS),
+            modifier = GlanceModifier.defaultWeight()
+        )
+    }
+}
+
+@Composable
+private fun KpiPillCard(
+    label: String,
+    value: String,
+    bgColor: Color,
+    valueColor: Color,
+    labelColor: Color,
+    isCompact: Boolean,
+    action: Action,
+    modifier: GlanceModifier = GlanceModifier
+) {
+    Column(
+        modifier = modifier
+            .background(bgColor)
+            .cornerRadius(11.dp)
+            .padding(horizontal = if (isCompact) 6.dp else 8.dp, vertical = if (isCompact) 5.dp else 7.dp)
+            .clickable(action),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = value,
+            style = TextStyle(
+                color = ColorProvider(valueColor),
+                fontSize = if (isCompact) 12.sp else 14.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            ),
+            maxLines = 1
+        )
+        Text(
+            text = label,
+            style = TextStyle(
+                color = ColorProvider(labelColor),
+                fontSize = 10.sp,
+                textAlign = TextAlign.Center
+            ),
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun UpcomingShiftRow(
+    context: Context,
+    loc: Context,
+    shift: WidgetShiftItem
+) {
+    Row(
+        modifier = GlanceModifier
+            .fillMaxWidth()
+            .background(Slate50)
+            .cornerRadius(10.dp)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .clickable(openTabAction(context, "my_schedule")),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            Text(
+                text = shift.title,
+                style = TextStyle(
+                    color = ColorProvider(Slate900),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1
+            )
+            Text(
+                text = loc.getString(
+                    R.string.widget_shift_time_format,
+                    shift.date,
+                    shift.startTime,
+                    shift.endTime,
+                    FairnessEngine.formatHours(shift.durationHours)
+                ),
+                style = TextStyle(
+                    color = ColorProvider(Slate600),
+                    fontSize = 10.sp
+                ),
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = GlanceModifier.width(6.dp))
+        Text(
+            text = relativeDayLabel(loc, shift.date),
+            style = TextStyle(
+                color = ColorProvider(Blue700),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold
+            ),
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun LatestAlertBanner(
+    context: Context,
+    loc: Context,
+    title: String,
+    message: String,
+    unreadCount: Int
+) {
+    Row(
+        modifier = GlanceModifier
+            .fillMaxWidth()
+            .background(if (unreadCount > 0) Amber100 else Slate100)
+            .cornerRadius(10.dp)
+            .padding(horizontal = 10.dp, vertical = 7.dp)
+            .clickable(openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS)),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            provider = ImageProvider(R.drawable.ic_widget_bell),
+            contentDescription = loc.getString(R.string.widget_latest_alert_label),
+            colorFilter = ColorFilter.tint(ColorProvider(if (unreadCount > 0) Amber700 else Slate600)),
+            modifier = GlanceModifier.size(15.dp)
+        )
+        Spacer(modifier = GlanceModifier.width(8.dp))
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            Text(
+                text = title,
+                style = TextStyle(
+                    color = ColorProvider(Slate900),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+            if (message.isNotBlank()) {
+                Text(
+                    text = message,
+                    style = TextStyle(
+                        color = ColorProvider(Slate600),
+                        fontSize = 10.sp
+                    ),
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetBottomBar(
+    context: Context,
+    loc: Context,
+    updatedAtMillis: Long
+) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = GlanceModifier
+                .background(Slate900)
+                .cornerRadius(8.dp)
+                .padding(horizontal = 10.dp, vertical = 5.dp)
+                .clickable(openTabAction(context, "my_schedule"))
+        ) {
+            Text(
+                text = loc.getString(R.string.widget_action_my_schedule),
+                style = TextStyle(
+                    color = ColorProvider(PureWhite),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = GlanceModifier.width(6.dp))
+        Box(
+            modifier = GlanceModifier
+                .background(Slate100)
+                .cornerRadius(8.dp)
+                .padding(horizontal = 10.dp, vertical = 5.dp)
+                .clickable(openTabAction(context, NotificationHelper.TAB_REPORTS))
+        ) {
+            Text(
+                text = loc.getString(R.string.widget_action_log_report),
+                style = TextStyle(
+                    color = ColorProvider(Slate900),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = GlanceModifier.defaultWeight())
+        if (updatedAtMillis > 0L) {
+            val timeStr = Instant.ofEpochMilli(updatedAtMillis)
+                .atZone(ZoneId.systemDefault())
+                .toLocalTime()
+                .format(DateTimeFormatter.ofPattern("HH:mm"))
+            Text(
+                text = loc.getString(R.string.widget_updated_at_format, timeStr),
+                style = TextStyle(
+                    color = ColorProvider(Slate400),
+                    fontSize = 10.sp
+                ),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+private fun openTabAction(context: Context, tabRoute: String): Action {
+    val intent = Intent(context, MainActivity::class.java).apply {
+        action = "com.cadence.shifts.widget.OPEN_TAB"
+        data = Uri.parse("cadence://widget/tab/$tabRoute")
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP
+        putExtra(NotificationHelper.EXTRA_OPEN_TAB, tabRoute)
+    }
+    return actionStartActivity(intent)
+}
+
+private fun relativeDayLabel(loc: Context, isoDate: String): String {
+    val parsed = runCatching { LocalDate.parse(isoDate) }.getOrNull() ?: return isoDate
+    val diff = ChronoUnit.DAYS.between(LocalDate.now(), parsed)
+    return when {
+        diff == 0L -> loc.getString(R.string.rel_today)
+        diff == 1L -> loc.getString(R.string.rel_tomorrow)
+        diff < 0L -> loc.getString(R.string.rel_past)
+        else -> loc.getString(R.string.rel_in_days_format, diff.toInt())
+    }
+}

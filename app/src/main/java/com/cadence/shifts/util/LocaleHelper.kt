@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.LocaleList
 import androidx.annotation.StringRes
 import com.cadence.shifts.R
+import com.cadence.shifts.widget.CadenceWidgetUpdater
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import java.util.Locale
@@ -113,6 +114,7 @@ object LocaleHelper {
         } else if (currentTag != tag) {
             findActivity(context)?.recreate()
         }
+        CadenceWidgetUpdater.updateAllAsync(context)
     }
 
     fun syncRuntimeLocale(context: Context) {

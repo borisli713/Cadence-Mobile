@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">%1$s ascendido a Supervisor.</string>
     <string name="vm_banner_set_staff">%1$s cambiado a Personal.</string>
     <string name="vm_banner_sample_loaded">Se cargaron datos de ejemplo de solapes, aprobaciones, reportes y ausencias.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">Consulta de un vistazo tu próximo turno, horas semanales, aprobaciones pendientes y alertas sin leer en tu pantalla de inicio.</string>
+    <string name="widget_title">Turnos Cadence</string>
+    <string name="widget_cd_refresh">Actualizar widget</string>
+    <string name="widget_sign_in_title">Inicia sesión en Cadence</string>
+    <string name="widget_sign_in_body">Toca para iniciar sesión y sincronizar tus turnos, horas y alertas en vivo.</string>
+    <string name="widget_next_shift_label">Próximo turno</string>
+    <string name="widget_no_upcoming_title">Sin próximos turnos</string>
+    <string name="widget_no_upcoming_subtitle">Toca para ver el horario del equipo y disponibilidad</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">Horas</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">Alertas</string>
+    <string name="widget_kpi_pending">Pendientes</string>
+    <string name="widget_kpi_overlaps">Solapes</string>
+    <string name="widget_upcoming_header">Próximo horario</string>
+    <string name="widget_latest_alert_label">Última alerta</string>
+    <string name="widget_updated_at_format">Actualizado %1$s</string>
+    <string name="widget_action_my_schedule">Mi horario</string>
+    <string name="widget_action_log_report">Registrar reporte</string>
+    <string name="widget_action_alerts">Alertas</string>
+    <string name="widget_fallback_error">No se pudo mostrar el widget de Cadence. Toca para abrir la app.</string>
+    <string name="widget_pin_section_title">Widget de pantalla de inicio</string>
+    <string name="widget_pin_section_subtitle">Muestra tu próximo turno, horas semanales, elementos pendientes y alertas directamente en tu inicio.</string>
+    <string name="widget_pin_button">Añadir widget al inicio</string>
+    <string name="widget_pin_requested_banner">Solicitud de widget enviada al iniciador.</string>
+    <string name="widget_pin_manual_banner">Mantén pulsada la pantalla de inicio, toca Widgets y añade Turnos Cadence.</string>
 </resources>

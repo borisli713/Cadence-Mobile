@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">%1$s님을 매니저로 승격했습니다.</string>
     <string name="vm_banner_set_staff">%1$s님을 직원으로 설정했습니다.</string>
     <string name="vm_banner_sample_loaded">샘플 중복, 대기 승인, 보고서 및 휴가 데이터를 불러왔습니다.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">홈 화면에서 다음 근무, 주간 시간, 대기 중인 승인 및 읽지 않은 알림을 한눈에 확인하세요.</string>
+    <string name="widget_title">Cadence 근무표</string>
+    <string name="widget_cd_refresh">위젯 새로고침</string>
+    <string name="widget_sign_in_title">Cadence에 로그인</string>
+    <string name="widget_sign_in_body">탭하여 로그인하고 실시간 근무, 시간 및 알림을 동기화하세요.</string>
+    <string name="widget_next_shift_label">다음 근무</string>
+    <string name="widget_no_upcoming_title">예정된 근무 없음</string>
+    <string name="widget_no_upcoming_subtitle">탭하여 팀 일정 및 근무 가능 시간 보기</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">시간</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">알림</string>
+    <string name="widget_kpi_pending">대기 중</string>
+    <string name="widget_kpi_overlaps">중복</string>
+    <string name="widget_upcoming_header">예정된 일정</string>
+    <string name="widget_latest_alert_label">최근 알림</string>
+    <string name="widget_updated_at_format">업데이트 %1$s</string>
+    <string name="widget_action_my_schedule">내 일정</string>
+    <string name="widget_action_log_report">보고 작성</string>
+    <string name="widget_action_alerts">알림</string>
+    <string name="widget_fallback_error">Cadence 위젯을 표시할 수 없습니다. 탭하여 앱을 여세요.</string>
+    <string name="widget_pin_section_title">홈 화면 위젯</string>
+    <string name="widget_pin_section_subtitle">홈 화면에서 바로 다음 근무, 주간 시간, 대기 항목 및 알림을 확인하세요.</string>
+    <string name="widget_pin_button">홈 화면 위젯 추가</string>
+    <string name="widget_pin_requested_banner">런처로 홈 화면 위젯 추가 요청을 보냈습니다.</string>
+    <string name="widget_pin_manual_banner">홈 화면을 길게 누르고 위젯을 탭한 다음 Cadence 근무표를 추가하세요.</string>
 </resources>

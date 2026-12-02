@@ -24,6 +24,8 @@ import com.cadence.shifts.data.model.WeekSlotConfig
 import com.cadence.shifts.data.repository.CadenceRepository
 import com.cadence.shifts.domain.FairnessEngine
 import com.cadence.shifts.util.LocaleHelper
+import com.cadence.shifts.widget.CadenceWidgetUpdater
+import com.cadence.shifts.widget.WidgetSnapshotStore
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
@@ -131,7 +133,13 @@ class CadenceViewModel(
                     timeOffRequests = s.second,
                     notifications = s.third,
                     streamError = null
-                )
+                ).also { uiData ->
+                    appContext?.let { ctx ->
+                        if (WidgetSnapshotStore.saveFromWorkspaceData(ctx, uiData)) {
+                            CadenceWidgetUpdater.updateAllAsync(ctx)
+                        }
+                    }
+                }
             }.catch { error ->
                 if (error is CancellationException && unwrapFirestoreErrorMessage(error, "") == error.message) {
                     throw error

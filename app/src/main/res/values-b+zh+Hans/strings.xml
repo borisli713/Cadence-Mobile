@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">已将 %1$s 设为主管。</string>
     <string name="vm_banner_set_staff">已将 %1$s 设为员工。</string>
     <string name="vm_banner_sample_loaded">已加载示例重叠班次、待审批申请、汇报与休假数据。</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">在主屏幕一目了然查看下一班次、本周工时、待审批事项与未读通知。</string>
+    <string name="widget_title">Cadence 排班</string>
+    <string name="widget_cd_refresh">刷新微件</string>
+    <string name="widget_sign_in_title">登录 Cadence</string>
+    <string name="widget_sign_in_body">点击登录以同步实时排班、工时和通知。</string>
+    <string name="widget_next_shift_label">下一班次</string>
+    <string name="widget_no_upcoming_title">暂无即将到来的班次</string>
+    <string name="widget_no_upcoming_subtitle">点击查看团队排班与可排班时段</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">工时</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">通知</string>
+    <string name="widget_kpi_pending">待审批</string>
+    <string name="widget_kpi_overlaps">冲突</string>
+    <string name="widget_upcoming_header">近期排班</string>
+    <string name="widget_latest_alert_label">最新通知</string>
+    <string name="widget_updated_at_format">更新于 %1$s</string>
+    <string name="widget_action_my_schedule">我的排班</string>
+    <string name="widget_action_log_report">提交汇报</string>
+    <string name="widget_action_alerts">通知</string>
+    <string name="widget_fallback_error">无法渲染 Cadence 微件，点击打开应用。</string>
+    <string name="widget_pin_section_title">主屏幕微件</string>
+    <string name="widget_pin_section_subtitle">直接在手机主屏幕显示下一班次、每周工时、待审批事项与通知。</string>
+    <string name="widget_pin_button">添加到主屏幕</string>
+    <string name="widget_pin_requested_banner">已向桌面发送添加主屏幕微件请求。</string>
+    <string name="widget_pin_manual_banner">请长按主屏幕空白处，点击“微件”并添加 Cadence 排班。</string>
 </resources>

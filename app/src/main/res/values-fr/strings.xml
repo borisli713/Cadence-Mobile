@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">%1$s promu Responsable.</string>
     <string name="vm_banner_set_staff">%1$s défini comme Membre.</string>
     <string name="vm_banner_sample_loaded">Exemples de conflits, validations, rapports et congés chargés.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">Prochain service, heures hebdomadaires, validations en attente et alertes non lues en un coup d\'œil sur l\'écran d\'accueil.</string>
+    <string name="widget_title">Cadence Services</string>
+    <string name="widget_cd_refresh">Actualiser le widget</string>
+    <string name="widget_sign_in_title">Se connecter à Cadence</string>
+    <string name="widget_sign_in_body">Touchez pour vous connecter et synchroniser vos services, heures et alertes.</string>
+    <string name="widget_next_shift_label">Prochain service</string>
+    <string name="widget_no_upcoming_title">Aucun service à venir</string>
+    <string name="widget_no_upcoming_subtitle">Touchez pour voir le planning d\'équipe et disponibilités</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">Heures</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">Alertes</string>
+    <string name="widget_kpi_pending">En attente</string>
+    <string name="widget_kpi_overlaps">Conflits</string>
+    <string name="widget_upcoming_header">Planning à venir</string>
+    <string name="widget_latest_alert_label">Dernière alerte</string>
+    <string name="widget_updated_at_format">Mis à jour %1$s</string>
+    <string name="widget_action_my_schedule">Mon planning</string>
+    <string name="widget_action_log_report">Saisir rapport</string>
+    <string name="widget_action_alerts">Alertes</string>
+    <string name="widget_fallback_error">Impossible d\'afficher le widget Cadence. Touchez pour ouvrir l\'app.</string>
+    <string name="widget_pin_section_title">Widget écran d\'accueil</string>
+    <string name="widget_pin_section_subtitle">Affiche votre prochain service, heures hebdomadaires, demandes en attente et alertes sur votre écran d\'accueil.</string>
+    <string name="widget_pin_button">Ajouter à l\'écran d\'accueil</string>
+    <string name="widget_pin_requested_banner">Demande d\'ajout du widget envoyée à l\'écran d\'accueil.</string>
+    <string name="widget_pin_manual_banner">Appuyez longuement sur l\'écran d\'accueil, touchez Widgets et ajoutez Cadence Services.</string>
 </resources>

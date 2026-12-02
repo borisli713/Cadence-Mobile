@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">%1$s dipromosikan menjadi Manajer.</string>
     <string name="vm_banner_set_staff">%1$s diatur menjadi Staf.</string>
     <string name="vm_banner_sample_loaded">Memuat contoh tumpang tindih, persetujuan tertunda, laporan, dan cuti.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">Lihat sekilas shift berikutnya, jam mingguan, persetujuan tertunda, dan notifikasi belum dibaca di layar utama.</string>
+    <string name="widget_title">Shift Cadence</string>
+    <string name="widget_cd_refresh">Segarkan widget</string>
+    <string name="widget_sign_in_title">Masuk ke Cadence</string>
+    <string name="widget_sign_in_body">Ketuk untuk masuk dan menyinkronkan shift, jam, dan notifikasi langsung.</string>
+    <string name="widget_next_shift_label">Shift Berikutnya</string>
+    <string name="widget_no_upcoming_title">Tidak ada shift mendatang</string>
+    <string name="widget_no_upcoming_subtitle">Ketuk untuk lihat jadwal tim &amp; ketersediaan</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sj)</string>
+    <string name="widget_kpi_hours">Jam</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sj</string>
+    <string name="widget_kpi_alerts">Notifikasi</string>
+    <string name="widget_kpi_pending">Tertunda</string>
+    <string name="widget_kpi_overlaps">Tumpang tindih</string>
+    <string name="widget_upcoming_header">Jadwal Mendatang</string>
+    <string name="widget_latest_alert_label">Notifikasi Terbaru</string>
+    <string name="widget_updated_at_format">Diperbarui %1$s</string>
+    <string name="widget_action_my_schedule">Jadwal Saya</string>
+    <string name="widget_action_log_report">Catat Laporan</string>
+    <string name="widget_action_alerts">Notifikasi</string>
+    <string name="widget_fallback_error">Tidak dapat menampilkan widget Cadence. Ketuk untuk membuka aplikasi.</string>
+    <string name="widget_pin_section_title">Widget Layar Utama</string>
+    <string name="widget_pin_section_subtitle">Tampilkan shift berikutnya, jam mingguan, item tertunda, dan notifikasi langsung di layar utama.</string>
+    <string name="widget_pin_button">Tambah Widget Layar Utama</string>
+    <string name="widget_pin_requested_banner">Permintaan widget layar utama dikirim ke peluncur Anda.</string>
+    <string name="widget_pin_manual_banner">Tekan lama layar utama, ketuk Widget, lalu tambahkan Shift Cadence.</string>
 </resources>

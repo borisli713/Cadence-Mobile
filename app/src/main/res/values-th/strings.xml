@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">เลื่อนขั้น %1$s เป็นผู้จัดการแล้ว</string>
     <string name="vm_banner_set_staff">ตั้งค่า %1$s เป็นพนักงานแล้ว</string>
     <string name="vm_banner_sample_loaded">โหลดข้อมูลกะซ้อน คำอนุมัติ รายงาน และวันลาตัวอย่างแล้ว</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">ดูกะถัดไป ชั่วโมงรายสัปดาห์ คำอนุมัติที่รอ และการแจ้งเตือนยังไม่อ่านได้ทันทีบนหน้าจอหลัก</string>
+    <string name="widget_title">กะงาน Cadence</string>
+    <string name="widget_cd_refresh">รีเฟรชวิดเจ็ต</string>
+    <string name="widget_sign_in_title">ลงชื่อเข้าใช้ Cadence</string>
+    <string name="widget_sign_in_body">แตะเพื่อลงชื่อเข้าใช้และซิงค์กะงาน ชั่วโมง และการแจ้งเตือนแบบเรียลไทม์</string>
+    <string name="widget_next_shift_label">กะถัดไป</string>
+    <string name="widget_no_upcoming_title">ไม่มีกะที่กำลังจะมาถึง</string>
+    <string name="widget_no_upcoming_subtitle">แตะเพื่อดูตารางทีมและเวลาว่าง</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sชม.)</string>
+    <string name="widget_kpi_hours">ชั่วโมง</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sชม.</string>
+    <string name="widget_kpi_alerts">แจ้งเตือน</string>
+    <string name="widget_kpi_pending">รออนุมัติ</string>
+    <string name="widget_kpi_overlaps">ซ้อนทับ</string>
+    <string name="widget_upcoming_header">ตารางที่กำลังจะมาถึง</string>
+    <string name="widget_latest_alert_label">แจ้งเตือนล่าสุด</string>
+    <string name="widget_updated_at_format">อัปเดต %1$s</string>
+    <string name="widget_action_my_schedule">ตารางของฉัน</string>
+    <string name="widget_action_log_report">บันทึกรายงาน</string>
+    <string name="widget_action_alerts">แจ้งเตือน</string>
+    <string name="widget_fallback_error">ไม่สามารถแสดงวิดเจ็ต Cadence ได้ แตะเพื่อเปิดแอป</string>
+    <string name="widget_pin_section_title">วิดเจ็ตหน้าจอหลัก</string>
+    <string name="widget_pin_section_subtitle">แสดงกะถัดไป ชั่วโมงรายสัปดาห์ รายการรออนุมัติ และการแจ้งเตือนบนหน้าจอหลักโดยตรง</string>
+    <string name="widget_pin_button">เพิ่มวิดเจ็ตหน้าจอหลัก</string>
+    <string name="widget_pin_requested_banner">ส่งคำขอเพิ่มวิดเจ็ตไปยังตัวเปิดหน้าจอหลักแล้ว</string>
+    <string name="widget_pin_manual_banner">กดค้างที่หน้าจอหลัก แตะ วิดเจ็ต แล้วเพิ่ม กะงาน Cadence</string>
 </resources>

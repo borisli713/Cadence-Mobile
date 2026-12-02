@@ -15,6 +15,8 @@ import com.cadence.shifts.data.model.UserRole
 import com.cadence.shifts.data.repository.CadenceRepository
 import com.cadence.shifts.util.NotificationHelper
 import com.cadence.shifts.util.PendingAlertPayload
+import com.cadence.shifts.widget.CadenceWidgetUpdater
+import com.cadence.shifts.widget.WidgetSnapshotStore
 import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.auth
@@ -310,6 +312,10 @@ object RealtimeAlertMonitor {
             processManagerWork(appContext, uid, payloads, pushEnabled = true)
         }
 
+        if (WidgetSnapshotStore.refreshFromFirestore(appContext)) {
+            CadenceWidgetUpdater.updateAll(appContext)
+        }
+
         // Keep live listener open for as long as the OS lets this process remain resident
         startOrUpdate(appContext)
         true
@@ -333,6 +339,9 @@ object RealtimeAlertMonitor {
             NotificationHelper.dispatchNotificationsSequentially(appContext, newAlerts)
             val latest = newAlerts.first()
             _incomingBannerEvents.tryEmit("${latest.title}: ${latest.message}")
+            if (WidgetSnapshotStore.refreshFromFirestore(appContext)) {
+                CadenceWidgetUpdater.updateAll(appContext)
+            }
         }
     }
 
@@ -354,6 +363,9 @@ object RealtimeAlertMonitor {
             NotificationHelper.dispatchManagerPayloadsSequentially(appContext, newItems)
             val latest = newItems.first()
             _incomingBannerEvents.tryEmit("${latest.title}: ${latest.message}")
+            if (WidgetSnapshotStore.refreshFromFirestore(appContext)) {
+                CadenceWidgetUpdater.updateAll(appContext)
+            }
         }
     }
 

@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">%1$s zur Leitung ernannt.</string>
     <string name="vm_banner_set_staff">%1$s auf Mitarbeitende gesetzt.</string>
     <string name="vm_banner_sample_loaded">Beispielkonflikte, offene Freigaben, Bericht und Abwesenheitsdaten geladen.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">Nächste Schicht, Wochenstunden, offene Freigaben und ungelesene Hinweise auf einen Blick auf dem Startbildschirm.</string>
+    <string name="widget_title">Cadence Schichten</string>
+    <string name="widget_cd_refresh">Widget aktualisieren</string>
+    <string name="widget_sign_in_title">Bei Cadence anmelden</string>
+    <string name="widget_sign_in_body">Tippen zum Anmelden und Synchronisieren von Schichten, Stunden und Hinweisen.</string>
+    <string name="widget_next_shift_label">Nächste Schicht</string>
+    <string name="widget_no_upcoming_title">Keine anstehenden Schichten</string>
+    <string name="widget_no_upcoming_subtitle">Tippen für Teamplan &amp; Verfügbarkeit</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">Stunden</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">Hinweise</string>
+    <string name="widget_kpi_pending">Offen</string>
+    <string name="widget_kpi_overlaps">Konflikte</string>
+    <string name="widget_upcoming_header">Kommende Schichten</string>
+    <string name="widget_latest_alert_label">Neuester Hinweis</string>
+    <string name="widget_updated_at_format">Aktualisiert %1$s</string>
+    <string name="widget_action_my_schedule">Mein Plan</string>
+    <string name="widget_action_log_report">Bericht erfassen</string>
+    <string name="widget_action_alerts">Hinweise</string>
+    <string name="widget_fallback_error">Cadence-Widget konnte nicht geladen werden. Tippen zum Öffnen.</string>
+    <string name="widget_pin_section_title">Startbildschirm-Widget</string>
+    <string name="widget_pin_section_subtitle">Zeigt nächste Schicht, Wochenstunden, offene Anträge und Hinweise direkt auf dem Startbildschirm.</string>
+    <string name="widget_pin_button">Zum Startbildschirm hinzufügen</string>
+    <string name="widget_pin_requested_banner">Anfrage für Startbildschirm-Widget an Launcher gesendet.</string>
+    <string name="widget_pin_manual_banner">Startbildschirm gedrückt halten, Widgets wählen und Cadence Schichten hinzufügen.</string>
 </resources>

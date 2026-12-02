@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">%1$s promoted to Manager.</string>
     <string name="vm_banner_set_staff">%1$s set to Staff.</string>
     <string name="vm_banner_sample_loaded">Loaded sample overlaps, pending approvals, report, and time off data.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">At-a-glance next shift, weekly hours, pending approvals, and unread alerts on your home screen.</string>
+    <string name="widget_title">Cadence Shifts</string>
+    <string name="widget_cd_refresh">Refresh widget</string>
+    <string name="widget_sign_in_title">Sign in to Cadence</string>
+    <string name="widget_sign_in_body">Tap to sign in and sync your live shifts, hours, and alerts.</string>
+    <string name="widget_next_shift_label">Next Shift</string>
+    <string name="widget_no_upcoming_title">No upcoming shifts</string>
+    <string name="widget_no_upcoming_subtitle">Tap to view team schedule &amp; availability</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">Hours</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">Alerts</string>
+    <string name="widget_kpi_pending">Pending</string>
+    <string name="widget_kpi_overlaps">Overlaps</string>
+    <string name="widget_upcoming_header">Upcoming Schedule</string>
+    <string name="widget_latest_alert_label">Latest Alert</string>
+    <string name="widget_updated_at_format">Updated %1$s</string>
+    <string name="widget_action_my_schedule">My Schedule</string>
+    <string name="widget_action_log_report">Log Report</string>
+    <string name="widget_action_alerts">Alerts</string>
+    <string name="widget_fallback_error">Unable to render Cadence widget. Tap to open app.</string>
+    <string name="widget_pin_section_title">Home Screen Widget</string>
+    <string name="widget_pin_section_subtitle">Show your next shift, weekly hours, pending items, and alerts directly on your home screen.</string>
+    <string name="widget_pin_button">Add Home Screen Widget</string>
+    <string name="widget_pin_requested_banner">Home screen widget prompt sent to your launcher.</string>
+    <string name="widget_pin_manual_banner">Long-press your home screen, tap Widgets, and add Cadence Shifts.</string>
 </resources>

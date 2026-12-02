@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">%1$s promosso a Manager.</string>
     <string name="vm_banner_set_staff">%1$s impostato come Staff.</string>
     <string name="vm_banner_sample_loaded">Caricati dati di esempio: sovrapposizioni, approvazioni, report e ferie.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">Prossimo turno, ore settimanali, approvazioni in sospeso e avvisi non letti a colpo d\'occhio nella schermata Home.</string>
+    <string name="widget_title">Turni Cadence</string>
+    <string name="widget_cd_refresh">Aggiorna widget</string>
+    <string name="widget_sign_in_title">Accedi a Cadence</string>
+    <string name="widget_sign_in_body">Tocca per accedere e sincronizzare turni, ore e avvisi in tempo reale.</string>
+    <string name="widget_next_shift_label">Prossimo turno</string>
+    <string name="widget_no_upcoming_title">Nessun turno in programma</string>
+    <string name="widget_no_upcoming_subtitle">Tocca per vedere turni del team e disponibilità</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">Ore</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">Avvisi</string>
+    <string name="widget_kpi_pending">In sospeso</string>
+    <string name="widget_kpi_overlaps">Conflitti</string>
+    <string name="widget_upcoming_header">Prossimi turni</string>
+    <string name="widget_latest_alert_label">Ultimo avviso</string>
+    <string name="widget_updated_at_format">Aggiornato %1$s</string>
+    <string name="widget_action_my_schedule">I miei turni</string>
+    <string name="widget_action_log_report">Registra report</string>
+    <string name="widget_action_alerts">Avvisi</string>
+    <string name="widget_fallback_error">Impossibile visualizzare il widget Cadence. Tocca per aprire l\'app.</string>
+    <string name="widget_pin_section_title">Widget schermata Home</string>
+    <string name="widget_pin_section_subtitle">Mostra il prossimo turno, le ore settimanali, le richieste in sospeso e gli avvisi sulla schermata Home.</string>
+    <string name="widget_pin_button">Aggiungi alla schermata Home</string>
+    <string name="widget_pin_requested_banner">Richiesta di aggiunta del widget inviata al launcher.</string>
+    <string name="widget_pin_manual_banner">Tieni premuta la schermata Home, tocca Widget e aggiungi Turni Cadence.</string>
 </resources>

@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">%1$s さんをマネージャーに昇格しました。</string>
     <string name="vm_banner_set_staff">%1$s さんをスタッフに設定しました。</string>
     <string name="vm_banner_sample_loaded">サンプルの重複・承認待ち申請・勤務報告・休暇データを読み込みました。</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">次のシフト、週間勤務時間、承認待ち件数、未読通知をホーム画面に一目で表示します。</string>
+    <string name="widget_title">Cadence シフト</string>
+    <string name="widget_cd_refresh">ウィジェットを更新</string>
+    <string name="widget_sign_in_title">Cadence にサインイン</string>
+    <string name="widget_sign_in_body">タップしてサインインし、シフト・勤務時間・通知を同期します。</string>
+    <string name="widget_next_shift_label">次のシフト</string>
+    <string name="widget_no_upcoming_title">予定されているシフトはありません</string>
+    <string name="widget_no_upcoming_subtitle">タップしてチームシフトと勤務可能日時を表示</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">時間</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">通知</string>
+    <string name="widget_kpi_pending">承認待ち</string>
+    <string name="widget_kpi_overlaps">重複</string>
+    <string name="widget_upcoming_header">今後のシフト</string>
+    <string name="widget_latest_alert_label">最新の通知</string>
+    <string name="widget_updated_at_format">更新: %1$s</string>
+    <string name="widget_action_my_schedule">マイシフト</string>
+    <string name="widget_action_log_report">報告を作成</string>
+    <string name="widget_action_alerts">通知</string>
+    <string name="widget_fallback_error">Cadence ウィジェットを表示できません。タップしてアプリを開きます。</string>
+    <string name="widget_pin_section_title">ホーム画面ウィジェット</string>
+    <string name="widget_pin_section_subtitle">次のシフト、週間勤務時間、承認待ち、通知をホーム画面に直接表示します。</string>
+    <string name="widget_pin_button">ホーム画面に追加</string>
+    <string name="widget_pin_requested_banner">ホーム画面へのウィジェット追加リクエストを送信しました。</string>
+    <string name="widget_pin_manual_banner">ホーム画面を長押しし、「ウィジェット」から Cadence シフトを追加してください。</string>
 </resources>

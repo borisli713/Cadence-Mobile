@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -133,6 +134,9 @@ import com.cadence.shifts.util.InstallSource
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
 import com.cadence.shifts.util.UpdateCheckResult
+import com.cadence.shifts.widget.CadenceWidgetUpdater
+import com.cadence.shifts.widget.WidgetPinHelper
+import com.cadence.shifts.widget.WidgetSnapshotStore
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -215,6 +219,9 @@ fun CadenceApp(
     LaunchedEffect(user, isVerified) {
         if (user == null || !isVerified) {
             BackgroundSyncScheduler.stopBackgroundSync(context)
+            if (WidgetSnapshotStore.saveSignedOut(context)) {
+                CadenceWidgetUpdater.updateAllAsync(context)
+            }
         } else {
             RealtimeAlertMonitor.startOrUpdate(context)
         }
@@ -741,6 +748,7 @@ private fun WorkspaceRoot(
                     onCheckForUpdates = {
                         onCheckForUpdates { msg -> viewModel.showBanner(msg) }
                     },
+                    onPinWidgetFeedback = { msg -> viewModel.showBanner(msg) },
                     onDismiss = { showProfileDialog = false },
                     onSave = { name, dept, target, push ->
                         viewModel.updatePreferences(name, dept, target, push)
@@ -750,6 +758,8 @@ private fun WorkspaceRoot(
                     onSignOut = {
                         showProfileDialog = false
                         BackgroundSyncScheduler.stopBackgroundSync(context)
+                        WidgetSnapshotStore.saveSignedOut(context)
+                        CadenceWidgetUpdater.updateAllAsync(context)
                         GoogleAuthHelper.signOut(credentialManager, scope)
                     }
                 )
@@ -959,6 +969,7 @@ private fun ProfileSettingsDialog(
     isCheckingUpdates: Boolean,
     onOpenUpdateDialog: () -> Unit,
     onCheckForUpdates: () -> Unit,
+    onPinWidgetFeedback: (String) -> Unit,
     onDismiss: () -> Unit,
     onSave: (name: String, dept: String, weeklyTarget: Double, pushEnabled: Boolean) -> Unit,
     onSignOut: () -> Unit
@@ -1021,6 +1032,49 @@ private fun ProfileSettingsDialog(
                 }
 
                 LanguageSettingsRow(onClick = { showLanguageDialog = true })
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = Slate50,
+                    border = BorderStroke(1.dp, Slate200)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.widget_pin_section_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Slate900
+                        )
+                        Text(
+                            text = stringResource(R.string.widget_pin_section_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Slate600
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                val loc = LocaleHelper.localizedContext(context)
+                                val pinned = WidgetPinHelper.requestPin(context)
+                                onPinWidgetFeedback(
+                                    loc.getString(
+                                        if (pinned) R.string.widget_pin_requested_banner
+                                        else R.string.widget_pin_manual_banner
+                                    )
+                                )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("add_home_widget_button")
+                        ) {
+                            Icon(Icons.Rounded.Widgets, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(stringResource(R.string.widget_pin_button))
+                        }
+                    }
+                }
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),

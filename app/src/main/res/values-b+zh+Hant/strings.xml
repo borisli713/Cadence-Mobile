@@ -518,4 +518,32 @@
     <string name="vm_banner_promoted_manager">已將 %1$s 設為主管。</string>
     <string name="vm_banner_set_staff">已將 %1$s 設為一般人員。</string>
     <string name="vm_banner_sample_loaded">已載入範例重疊班次、待審核申請、值班回報與休假資料。</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">在主畫面即時掌握下一班次、本週時數、待審核項目與未讀通知。</string>
+    <string name="widget_title">Cadence 班表</string>
+    <string name="widget_cd_refresh">重新整理小工具</string>
+    <string name="widget_sign_in_title">登入 Cadence</string>
+    <string name="widget_sign_in_body">點擊登入以同步即時班表、工時與通知提醒。</string>
+    <string name="widget_next_shift_label">下一班次</string>
+    <string name="widget_no_upcoming_title">目前無即將到來的班次</string>
+    <string name="widget_no_upcoming_subtitle">點擊查看團隊班表與可值班時段</string>
+    <string name="widget_shift_time_format">%1$s • %2$s–%3$s (%4$sh)</string>
+    <string name="widget_kpi_hours">工時</string>
+    <string name="widget_kpi_hours_pair">%1$s/%2$sh</string>
+    <string name="widget_kpi_alerts">通知</string>
+    <string name="widget_kpi_pending">待審核</string>
+    <string name="widget_kpi_overlaps">重疊</string>
+    <string name="widget_upcoming_header">近期班表</string>
+    <string name="widget_latest_alert_label">最新通知</string>
+    <string name="widget_updated_at_format">更新於 %1$s</string>
+    <string name="widget_action_my_schedule">我的班表</string>
+    <string name="widget_action_log_report">填寫回報</string>
+    <string name="widget_action_alerts">通知</string>
+    <string name="widget_fallback_error">無法顯示 Cadence 小工具，點擊開啟應用程式。</string>
+    <string name="widget_pin_section_title">主畫面小工具</string>
+    <string name="widget_pin_section_subtitle">直接在手機主畫面顯示下一班次、每週工時、待審核項目與即時通知。</string>
+    <string name="widget_pin_button">新增主畫面小工具</string>
+    <string name="widget_pin_requested_banner">已將新增小工具請求傳送至桌面啟動器。</string>
+    <string name="widget_pin_manual_banner">請長按主畫面空白處，點選「小工具」並加入 Cadence 班表。</string>
 </resources>
