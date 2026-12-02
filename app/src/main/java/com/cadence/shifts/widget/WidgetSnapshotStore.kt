@@ -123,9 +123,9 @@ object WidgetSnapshotStore {
     private const val PREFS_NAME = "cadence_widget_snapshot_prefs"
     private const val KEY_SNAPSHOT_JSON = "snapshot_json"
     private const val KEY_FINGERPRINT = "snapshot_fingerprint"
-    private const val MAX_STORED_SHIFTS = 4
-    private const val MAX_OPEN_SHIFTS = 3
-    private const val MAX_RECENT_ALERTS = 3
+    private const val MAX_STORED_SHIFTS = 30
+    private const val MAX_OPEN_SHIFTS = 100
+    private const val MAX_RECENT_ALERTS = 30
 
     fun loadSnapshot(context: Context): CadenceWidgetSnapshot {
         val raw = context.applicationContext
@@ -436,10 +436,10 @@ object WidgetSnapshotStore {
         val upcomingOpen = openShifts
             .filter { it.date >= todayIso }
             .sortedWith(compareBy<Shift> { it.date }.thenBy { it.startTime })
-        val chosen = upcomingOpen.ifEmpty {
-            openShifts.sortedWith(compareByDescending<Shift> { it.date }.thenBy { it.startTime })
-        }
-        return chosen.take(MAX_OPEN_SHIFTS).map { it.toWidgetItem() }
+        val pastOpen = openShifts
+            .filter { it.date < todayIso }
+            .sortedWith(compareByDescending<Shift> { it.date }.thenBy { it.startTime })
+        return (upcomingOpen + pastOpen).take(MAX_OPEN_SHIFTS).map { it.toWidgetItem() }
     }
 
     private fun selectRecentAlerts(notifications: List<PushNotificationRecord>): List<WidgetAlertItem> {

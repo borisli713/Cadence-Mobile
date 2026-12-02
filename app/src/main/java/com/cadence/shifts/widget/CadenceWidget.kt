@@ -30,6 +30,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
@@ -229,7 +230,7 @@ private fun CadenceWidgetContent(
                     context = context,
                     loc = loc,
                     snapshot = snapshot,
-                    isExpanded = isExpanded
+                    modifier = GlanceModifier.fillMaxWidth().defaultWeight()
                 )
             }
             CadenceWidget.MODE_OPEN -> {
@@ -238,7 +239,7 @@ private fun CadenceWidgetContent(
                     loc = loc,
                     activeLocale = activeLocale,
                     snapshot = snapshot,
-                    isExpanded = isExpanded
+                    modifier = GlanceModifier.fillMaxWidth().defaultWeight()
                 )
             }
             else -> {
@@ -247,21 +248,21 @@ private fun CadenceWidgetContent(
                     loc = loc,
                     activeLocale = activeLocale,
                     snapshot = snapshot,
-                    size = size,
                     isCompact = isCompact,
-                    isExpanded = isExpanded
+                    isExpanded = isExpanded,
+                    modifier = GlanceModifier.fillMaxWidth().defaultWeight()
                 )
             }
         }
 
-        if (!isCompact) {
-            Spacer(modifier = GlanceModifier.defaultWeight())
+        if (isExpanded) {
+            Spacer(modifier = GlanceModifier.height(6.dp))
             WidgetBottomBar(
                 context = context,
                 loc = loc,
                 activeLocale = activeLocale,
                 updatedAtMillis = snapshot.updatedAtMillis,
-                isExpanded = isExpanded,
+                isExpanded = true,
                 hasShifts = snapshot.upcomingShifts.isNotEmpty() || snapshot.openShifts.isNotEmpty()
             )
         }
@@ -454,73 +455,118 @@ private fun ShiftsModeSection(
     loc: Context,
     activeLocale: Locale,
     snapshot: CadenceWidgetSnapshot,
-    size: DpSize,
     isCompact: Boolean,
-    isExpanded: Boolean
+    isExpanded: Boolean,
+    modifier: GlanceModifier = GlanceModifier
 ) {
-    val heroShift = snapshot.upcomingShifts.firstOrNull()
-    HeroNextShiftCard(
-        context = context,
-        loc = loc,
-        activeLocale = activeLocale,
-        shift = heroShift,
-        isCompact = isCompact
-    )
-
-    Spacer(modifier = GlanceModifier.height(if (isCompact) 6.dp else 8.dp))
-
-    if (!isCompact) {
-        WeeklyHoursProgressStrip(
-            context = context,
-            loc = loc,
-            snapshot = snapshot
-        )
-        Spacer(modifier = GlanceModifier.height(8.dp))
+    if (isCompact) {
+        Column(modifier = modifier) {
+            HeroNextShiftCard(
+                context = context,
+                loc = loc,
+                activeLocale = activeLocale,
+                shift = snapshot.upcomingShifts.firstOrNull(),
+                isCompact = true
+            )
+            Spacer(modifier = GlanceModifier.height(6.dp))
+            WidgetKpiRow(
+                context = context,
+                loc = loc,
+                snapshot = snapshot,
+                isCompact = true
+            )
+        }
+        return
     }
 
-    WidgetKpiRow(
-        context = context,
-        loc = loc,
-        snapshot = snapshot,
-        isCompact = isCompact
-    )
-
-    if (isExpanded) {
-        val remainingShifts = snapshot.upcomingShifts.drop(1).take(2)
-        if (remainingShifts.isNotEmpty()) {
-            Spacer(modifier = GlanceModifier.height(8.dp))
-            Text(
-                text = loc.getString(R.string.widget_upcoming_header),
-                style = TextStyle(
-                    color = ColorProvider(Slate600),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1
-            )
-            Spacer(modifier = GlanceModifier.height(4.dp))
-            remainingShifts.forEachIndexed { idx, item ->
-                UpcomingShiftRow(
+    val remainingShifts = snapshot.upcomingShifts.drop(1)
+    LazyColumn(modifier = modifier) {
+        item {
+            Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                HeroNextShiftCard(
                     context = context,
                     loc = loc,
                     activeLocale = activeLocale,
-                    shift = item
+                    shift = snapshot.upcomingShifts.firstOrNull(),
+                    isCompact = false
                 )
-                if (idx < remainingShifts.lastIndex) {
-                    Spacer(modifier = GlanceModifier.height(4.dp))
+            }
+        }
+
+        item {
+            Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                WeeklyHoursProgressStrip(
+                    context = context,
+                    loc = loc,
+                    snapshot = snapshot
+                )
+            }
+        }
+
+        item {
+            Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                WidgetKpiRow(
+                    context = context,
+                    loc = loc,
+                    snapshot = snapshot,
+                    isCompact = false
+                )
+            }
+        }
+
+        if (remainingShifts.isNotEmpty()) {
+            item {
+                Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                    Text(
+                        text = loc.getString(R.string.widget_upcoming_header),
+                        style = TextStyle(
+                            color = ColorProvider(Slate600),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+            items(count = remainingShifts.size) { idx ->
+                Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                    UpcomingShiftRow(
+                        context = context,
+                        loc = loc,
+                        activeLocale = activeLocale,
+                        shift = remainingShifts[idx]
+                    )
                 }
             }
         }
 
-        if (snapshot.latestAlertTitle.isNotBlank() && size.height >= 320.dp) {
-            Spacer(modifier = GlanceModifier.height(8.dp))
-            LatestAlertBanner(
-                context = context,
-                loc = loc,
-                title = snapshot.latestAlertTitle,
-                message = snapshot.latestAlertMessage,
-                unreadCount = snapshot.unreadAlertsCount
-            )
+        if (snapshot.latestAlertTitle.isNotBlank()) {
+            item {
+                Column(modifier = GlanceModifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp)) {
+                    LatestAlertBanner(
+                        context = context,
+                        loc = loc,
+                        title = snapshot.latestAlertTitle,
+                        message = snapshot.latestAlertMessage,
+                        unreadCount = snapshot.unreadAlertsCount
+                    )
+                }
+            }
+        }
+
+        if (!isExpanded) {
+            item {
+                Column(modifier = GlanceModifier.fillMaxWidth().padding(top = 2.dp)) {
+                    WidgetBottomBar(
+                        context = context,
+                        loc = loc,
+                        activeLocale = activeLocale,
+                        updatedAtMillis = snapshot.updatedAtMillis,
+                        isExpanded = false,
+                        hasShifts = snapshot.upcomingShifts.isNotEmpty() || snapshot.openShifts.isNotEmpty()
+                    )
+                }
+            }
         }
     }
 }
@@ -591,162 +637,169 @@ private fun AlertsModeSection(
     context: Context,
     loc: Context,
     snapshot: CadenceWidgetSnapshot,
-    isExpanded: Boolean
+    modifier: GlanceModifier = GlanceModifier
 ) {
-    Row(
-        modifier = GlanceModifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = loc.getString(R.string.widget_alerts_inbox_header),
-            style = TextStyle(
-                color = ColorProvider(Slate800),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            maxLines = 1,
-            modifier = GlanceModifier.defaultWeight()
-        )
-        if (snapshot.unreadAlertsCount > 0) {
-            Box(
-                modifier = GlanceModifier
-                    .background(Blue100)
-                    .cornerRadius(7.dp)
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .clickable(actionRunCallback<MarkAllReadWidgetAction>())
-            ) {
-                Text(
-                    text = loc.getString(R.string.widget_btn_mark_read),
-                    style = TextStyle(
-                        color = ColorProvider(Blue700),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    maxLines = 1
-                )
-            }
-        }
-    }
-
-    Spacer(modifier = GlanceModifier.height(6.dp))
-
-    // Pending Approval & Time Off Quick Row
-    Row(
-        modifier = GlanceModifier
-            .fillMaxWidth()
-            .background(if (snapshot.pendingApprovalsCount > 0) Amber100 else Slate50)
-            .cornerRadius(11.dp)
-            .padding(horizontal = 10.dp, vertical = 7.dp)
-            .clickable(openTabAction(context, NotificationHelper.TAB_APPROVALS)),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = GlanceModifier.defaultWeight()) {
-            Text(
-                text = loc.getString(R.string.widget_pending_queue_format, snapshot.pendingApprovalsCount),
-                style = TextStyle(
-                    color = ColorProvider(if (snapshot.pendingApprovalsCount > 0) Amber700 else Slate800),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1
-            )
-            if (snapshot.pendingTimeOffCount > 0) {
-                Text(
-                    text = loc.getString(R.string.widget_pending_timeoff_format, snapshot.pendingTimeOffCount),
-                    style = TextStyle(
-                        color = ColorProvider(Slate600),
-                        fontSize = 10.sp
-                    ),
-                    maxLines = 1
-                )
-            }
-        }
-        if (snapshot.isManager && snapshot.pendingApprovalsCount > 0) {
-            Spacer(modifier = GlanceModifier.width(6.dp))
-            Box(
-                modifier = GlanceModifier
-                    .background(Slate900)
-                    .cornerRadius(8.dp)
-                    .padding(horizontal = 9.dp, vertical = 5.dp)
-                    .clickable(actionRunCallback<AcceptAllApprovalsWidgetAction>())
-            ) {
-                Text(
-                    text = loc.getString(R.string.widget_btn_accept_all),
-                    style = TextStyle(
-                        color = ColorProvider(PureWhite),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    maxLines = 1
-                )
-            }
-        }
-    }
-
-    Spacer(modifier = GlanceModifier.height(6.dp))
-
-    val alertsToShow = snapshot.recentAlerts.take(if (isExpanded) 3 else 2)
-    if (alertsToShow.isEmpty()) {
-        Box(
-            modifier = GlanceModifier
-                .fillMaxWidth()
-                .background(Slate50)
-                .cornerRadius(11.dp)
-                .padding(10.dp)
-                .clickable(openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS)),
-            contentAlignment = Alignment.CenterStart
+    Column(modifier = modifier) {
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = loc.getString(R.string.widget_no_alerts),
+                text = loc.getString(R.string.widget_alerts_inbox_header),
                 style = TextStyle(
-                    color = ColorProvider(Slate600),
-                    fontSize = 11.sp
+                    color = ColorProvider(Slate800),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
                 ),
-                maxLines = 1
+                maxLines = 1,
+                modifier = GlanceModifier.defaultWeight()
             )
-        }
-    } else {
-        alertsToShow.forEachIndexed { idx, alert ->
-            Row(
-                modifier = GlanceModifier
-                    .fillMaxWidth()
-                    .background(if (!alert.isRead) Blue50 else Slate50)
-                    .cornerRadius(10.dp)
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-                    .clickable(openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS)),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    provider = ImageProvider(R.drawable.ic_widget_bell),
-                    contentDescription = loc.getString(R.string.widget_latest_alert_label),
-                    colorFilter = ColorFilter.tint(ColorProvider(if (!alert.isRead) Blue700 else Slate400)),
-                    modifier = GlanceModifier.size(14.dp)
-                )
-                Spacer(modifier = GlanceModifier.width(7.dp))
-                Column(modifier = GlanceModifier.defaultWeight()) {
+            if (snapshot.unreadAlertsCount > 0) {
+                Box(
+                    modifier = GlanceModifier
+                        .background(Blue100)
+                        .cornerRadius(7.dp)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .clickable(actionRunCallback<MarkAllReadWidgetAction>())
+                ) {
                     Text(
-                        text = alert.title.ifBlank { loc.getString(R.string.notif_fallback_title) },
+                        text = loc.getString(R.string.widget_btn_mark_read),
                         style = TextStyle(
-                            color = ColorProvider(Slate900),
-                            fontSize = 11.sp,
-                            fontWeight = if (!alert.isRead) FontWeight.Bold else FontWeight.Medium
+                            color = ColorProvider(Blue700),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
                         ),
                         maxLines = 1
                     )
-                    if (alert.message.isNotBlank()) {
+                }
+            }
+        }
+
+        Spacer(modifier = GlanceModifier.height(6.dp))
+
+        LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+            item {
+                Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    Row(
+                        modifier = GlanceModifier
+                            .fillMaxWidth()
+                            .background(if (snapshot.pendingApprovalsCount > 0) Amber100 else Slate50)
+                            .cornerRadius(11.dp)
+                            .padding(horizontal = 10.dp, vertical = 7.dp)
+                            .clickable(openTabAction(context, NotificationHelper.TAB_APPROVALS)),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = GlanceModifier.defaultWeight()) {
+                            Text(
+                                text = loc.getString(R.string.widget_pending_queue_format, snapshot.pendingApprovalsCount),
+                                style = TextStyle(
+                                    color = ColorProvider(if (snapshot.pendingApprovalsCount > 0) Amber700 else Slate800),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                maxLines = 1
+                            )
+                            if (snapshot.pendingTimeOffCount > 0) {
+                                Text(
+                                    text = loc.getString(R.string.widget_pending_timeoff_format, snapshot.pendingTimeOffCount),
+                                    style = TextStyle(
+                                        color = ColorProvider(Slate600),
+                                        fontSize = 10.sp
+                                    ),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                        if (snapshot.isManager && snapshot.pendingApprovalsCount > 0) {
+                            Spacer(modifier = GlanceModifier.width(6.dp))
+                            Box(
+                                modifier = GlanceModifier
+                                    .background(Slate900)
+                                    .cornerRadius(8.dp)
+                                    .padding(horizontal = 9.dp, vertical = 5.dp)
+                                    .clickable(actionRunCallback<AcceptAllApprovalsWidgetAction>())
+                            ) {
+                                Text(
+                                    text = loc.getString(R.string.widget_btn_accept_all),
+                                    style = TextStyle(
+                                        color = ColorProvider(PureWhite),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    ),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            val alerts = snapshot.recentAlerts
+            if (alerts.isEmpty()) {
+                item {
+                    Box(
+                        modifier = GlanceModifier
+                            .fillMaxWidth()
+                            .background(Slate50)
+                            .cornerRadius(11.dp)
+                            .padding(10.dp)
+                            .clickable(openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS)),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
                         Text(
-                            text = alert.message,
+                            text = loc.getString(R.string.widget_no_alerts),
                             style = TextStyle(
                                 color = ColorProvider(Slate600),
-                                fontSize = 10.sp
+                                fontSize = 11.sp
                             ),
                             maxLines = 1
                         )
                     }
                 }
-            }
-            if (idx < alertsToShow.lastIndex) {
-                Spacer(modifier = GlanceModifier.height(4.dp))
+            } else {
+                items(count = alerts.size) { idx ->
+                    val alert = alerts[idx]
+                    Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 5.dp)) {
+                        Row(
+                            modifier = GlanceModifier
+                                .fillMaxWidth()
+                                .background(if (!alert.isRead) Blue50 else Slate50)
+                                .cornerRadius(10.dp)
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .clickable(openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS)),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                provider = ImageProvider(R.drawable.ic_widget_bell),
+                                contentDescription = loc.getString(R.string.widget_latest_alert_label),
+                                colorFilter = ColorFilter.tint(ColorProvider(if (!alert.isRead) Blue700 else Slate400)),
+                                modifier = GlanceModifier.size(14.dp)
+                            )
+                            Spacer(modifier = GlanceModifier.width(7.dp))
+                            Column(modifier = GlanceModifier.defaultWeight()) {
+                                Text(
+                                    text = alert.title.ifBlank { loc.getString(R.string.notif_fallback_title) },
+                                    style = TextStyle(
+                                        color = ColorProvider(Slate900),
+                                        fontSize = 11.sp,
+                                        fontWeight = if (!alert.isRead) FontWeight.Bold else FontWeight.Medium
+                                    ),
+                                    maxLines = 1
+                                )
+                                if (alert.message.isNotBlank()) {
+                                    Text(
+                                        text = alert.message,
+                                        style = TextStyle(
+                                            color = ColorProvider(Slate600),
+                                            fontSize = 10.sp
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -758,125 +811,129 @@ private fun OpenShiftsModeSection(
     loc: Context,
     activeLocale: Locale,
     snapshot: CadenceWidgetSnapshot,
-    isExpanded: Boolean
+    modifier: GlanceModifier = GlanceModifier
 ) {
-    Row(
-        modifier = GlanceModifier
-            .fillMaxWidth()
-            .clickable(openTabAction(context, "schedule")),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = loc.getString(R.string.widget_open_shifts_header),
-            style = TextStyle(
-                color = ColorProvider(Slate800),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            maxLines = 1,
-            modifier = GlanceModifier.defaultWeight()
-        )
-        Text(
-            text = "${snapshot.openShiftsCount}",
-            style = TextStyle(
-                color = ColorProvider(Violet700),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            maxLines = 1
-        )
-    }
-
-    Spacer(modifier = GlanceModifier.height(6.dp))
-
-    val items = snapshot.openShifts.take(if (isExpanded) 3 else 2)
-    if (items.isEmpty()) {
-        Box(
+    Column(modifier = modifier) {
+        Row(
             modifier = GlanceModifier
                 .fillMaxWidth()
-                .background(Slate50)
-                .cornerRadius(12.dp)
-                .padding(12.dp)
                 .clickable(openTabAction(context, "schedule")),
-            contentAlignment = Alignment.CenterStart
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = loc.getString(R.string.widget_no_open_shifts),
+                text = loc.getString(R.string.widget_open_shifts_header),
                 style = TextStyle(
-                    color = ColorProvider(Slate600),
-                    fontSize = 12.sp
+                    color = ColorProvider(Slate800),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1,
+                modifier = GlanceModifier.defaultWeight()
+            )
+            Text(
+                text = "${snapshot.openShiftsCount}",
+                style = TextStyle(
+                    color = ColorProvider(Violet700),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
                 ),
                 maxLines = 1
             )
         }
-    } else {
-        items.forEachIndexed { idx, shift ->
-            Row(
+
+        Spacer(modifier = GlanceModifier.height(6.dp))
+
+        val items = snapshot.openShifts
+        if (items.isEmpty()) {
+            Box(
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .background(Violet100)
-                    .cornerRadius(11.dp)
-                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                    .background(Slate50)
+                    .cornerRadius(12.dp)
+                    .padding(12.dp)
                     .clickable(openTabAction(context, "schedule")),
-                verticalAlignment = Alignment.CenterVertically
+                contentAlignment = Alignment.CenterStart
             ) {
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    Text(
-                        text = shift.title,
-                        style = TextStyle(
-                            color = ColorProvider(Slate900),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        maxLines = 1
-                    )
-                    val formattedDate = formatShortDate(activeLocale, shift.date)
-                    Text(
-                        text = loc.getString(
-                            R.string.widget_shift_time_format,
-                            formattedDate,
-                            shift.startTime,
-                            shift.endTime,
-                            FairnessEngine.formatHours(shift.durationHours)
-                        ),
-                        style = TextStyle(
-                            color = ColorProvider(Violet700),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        maxLines = 1
-                    )
-                }
-                Spacer(modifier = GlanceModifier.width(6.dp))
-                val chipAction = if (snapshot.isManager) {
-                    openTabAction(context, "schedule")
-                } else {
-                    actionRunCallback<ClaimOpenShiftWidgetAction>(
-                        actionParametersOf(WidgetActionKeys.OPEN_SHIFT_ID to shift.id)
-                    )
-                }
-                Box(
-                    modifier = GlanceModifier
-                        .background(Violet700)
-                        .cornerRadius(8.dp)
-                        .padding(horizontal = 9.dp, vertical = 5.dp)
-                        .clickable(chipAction)
-                ) {
-                    Text(
-                        text = loc.getString(
-                            if (snapshot.isManager) R.string.widget_btn_assign else R.string.widget_btn_claim
-                        ),
-                        style = TextStyle(
-                            color = ColorProvider(PureWhite),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        maxLines = 1
-                    )
-                }
+                Text(
+                    text = loc.getString(R.string.widget_no_open_shifts),
+                    style = TextStyle(
+                        color = ColorProvider(Slate600),
+                        fontSize = 12.sp
+                    ),
+                    maxLines = 1
+                )
             }
-            if (idx < items.lastIndex) {
-                Spacer(modifier = GlanceModifier.height(5.dp))
+        } else {
+            LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                items(count = items.size) { idx ->
+                    val shift = items[idx]
+                    Column(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 5.dp)) {
+                        Row(
+                            modifier = GlanceModifier
+                                .fillMaxWidth()
+                                .background(Violet100)
+                                .cornerRadius(11.dp)
+                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                                .clickable(openTabAction(context, "schedule")),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = GlanceModifier.defaultWeight()) {
+                                Text(
+                                    text = shift.title,
+                                    style = TextStyle(
+                                        color = ColorProvider(Slate900),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    ),
+                                    maxLines = 1
+                                )
+                                val formattedDate = formatShortDate(activeLocale, shift.date)
+                                Text(
+                                    text = loc.getString(
+                                        R.string.widget_shift_time_format,
+                                        formattedDate,
+                                        shift.startTime,
+                                        shift.endTime,
+                                        FairnessEngine.formatHours(shift.durationHours)
+                                    ),
+                                    style = TextStyle(
+                                        color = ColorProvider(Violet700),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Medium
+                                    ),
+                                    maxLines = 1
+                                )
+                            }
+                            Spacer(modifier = GlanceModifier.width(6.dp))
+                            val chipAction = if (snapshot.isManager) {
+                                openTabAction(context, "schedule")
+                            } else {
+                                actionRunCallback<ClaimOpenShiftWidgetAction>(
+                                    actionParametersOf(WidgetActionKeys.OPEN_SHIFT_ID to shift.id)
+                                )
+                            }
+                            Box(
+                                modifier = GlanceModifier
+                                    .background(Violet700)
+                                    .cornerRadius(8.dp)
+                                    .padding(horizontal = 9.dp, vertical = 5.dp)
+                                    .clickable(chipAction)
+                            ) {
+                                Text(
+                                    text = loc.getString(
+                                        if (snapshot.isManager) R.string.widget_btn_assign else R.string.widget_btn_claim
+                                    ),
+                                    style = TextStyle(
+                                        color = ColorProvider(PureWhite),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    ),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
