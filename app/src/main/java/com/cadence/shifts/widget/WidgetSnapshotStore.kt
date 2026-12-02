@@ -7,8 +7,10 @@ import com.cadence.shifts.data.firebase.toPushNotification
 import com.cadence.shifts.data.firebase.toScheduleChangeRequest
 import com.cadence.shifts.data.firebase.toShift
 import com.cadence.shifts.data.firebase.toStaffDirectoryEntry
+import com.cadence.shifts.data.firebase.toTimeOffRequest
 import com.cadence.shifts.data.firebase.toUserProfile
 import com.cadence.shifts.data.model.ApprovalStatus
+import com.cadence.shifts.data.model.PushNotificationRecord
 import com.cadence.shifts.data.model.Shift
 import com.cadence.shifts.data.model.ShiftStatus
 import com.cadence.shifts.data.model.UserRole
@@ -43,6 +45,14 @@ data class WidgetShiftItem(
     val statusRaw: String
 )
 
+data class WidgetAlertItem(
+    val id: String,
+    val title: String,
+    val message: String,
+    val isRead: Boolean,
+    val categoryRaw: String
+)
+
 data class CadenceWidgetSnapshot(
     val isSignedIn: Boolean = false,
     val uid: String = "",
@@ -54,8 +64,12 @@ data class CadenceWidgetSnapshot(
     val weeklyTarget: Double = 40.0,
     val unreadAlertsCount: Int = 0,
     val pendingApprovalsCount: Int = 0,
+    val pendingTimeOffCount: Int = 0,
     val conflictCount: Int = 0,
+    val openShiftsCount: Int = 0,
     val upcomingShifts: List<WidgetShiftItem> = emptyList(),
+    val openShifts: List<WidgetShiftItem> = emptyList(),
+    val recentAlerts: List<WidgetAlertItem> = emptyList(),
     val latestAlertTitle: String = "",
     val latestAlertMessage: String = "",
     val updatedAtMillis: Long = 0L
@@ -74,7 +88,9 @@ data class CadenceWidgetSnapshot(
         append(weeklyTarget).append('|')
         append(unreadAlertsCount).append('|')
         append(pendingApprovalsCount).append('|')
+        append(pendingTimeOffCount).append('|')
         append(conflictCount).append('|')
+        append(openShiftsCount).append('|')
         append(latestAlertTitle).append('|')
         append(latestAlertMessage).append('|')
         upcomingShifts.forEach { s ->
@@ -85,6 +101,20 @@ data class CadenceWidgetSnapshot(
                 .append(s.endTime).append(':')
                 .append(s.statusRaw).append(';')
         }
+        append('|')
+        openShifts.forEach { s ->
+            append(s.id).append(':')
+                .append(s.title).append(':')
+                .append(s.date).append(':')
+                .append(s.startTime).append('-')
+                .append(s.endTime).append(';')
+        }
+        append('|')
+        recentAlerts.forEach { a ->
+            append(a.id).append(':')
+                .append(a.isRead).append(':')
+                .append(a.title).append(';')
+        }
     }
 }
 
@@ -94,6 +124,8 @@ object WidgetSnapshotStore {
     private const val KEY_SNAPSHOT_JSON = "snapshot_json"
     private const val KEY_FINGERPRINT = "snapshot_fingerprint"
     private const val MAX_STORED_SHIFTS = 4
+    private const val MAX_OPEN_SHIFTS = 3
+    private const val MAX_RECENT_ALERTS = 3
 
     fun loadSnapshot(context: Context): CadenceWidgetSnapshot {
         val raw = context.applicationContext
@@ -103,24 +135,10 @@ object WidgetSnapshotStore {
 
         return runCatching {
             val obj = JSONObject(raw)
-            val shiftsArr = obj.optJSONArray("upcomingShifts") ?: JSONArray()
-            val shifts = buildList {
-                for (i in 0 until shiftsArr.length()) {
-                    val s = shiftsArr.optJSONObject(i) ?: continue
-                    add(
-                        WidgetShiftItem(
-                            id = s.optString("id"),
-                            title = s.optString("title"),
-                            department = s.optString("department"),
-                            date = s.optString("date"),
-                            startTime = s.optString("startTime"),
-                            endTime = s.optString("endTime"),
-                            durationHours = s.optDouble("durationHours", 0.0),
-                            statusRaw = s.optString("statusRaw", ShiftStatus.SCHEDULED.value)
-                        )
-                    )
-                }
-            }
+            val shifts = parseShiftArray(obj.optJSONArray("upcomingShifts"))
+            val openShifts = parseShiftArray(obj.optJSONArray("openShifts"))
+            val recentAlerts = parseAlertArray(obj.optJSONArray("recentAlerts"))
+
             CadenceWidgetSnapshot(
                 isSignedIn = obj.optBoolean("isSignedIn", false),
                 uid = obj.optString("uid"),
@@ -132,13 +150,56 @@ object WidgetSnapshotStore {
                 weeklyTarget = obj.optDouble("weeklyTarget", 40.0),
                 unreadAlertsCount = obj.optInt("unreadAlertsCount", 0),
                 pendingApprovalsCount = obj.optInt("pendingApprovalsCount", 0),
+                pendingTimeOffCount = obj.optInt("pendingTimeOffCount", 0),
                 conflictCount = obj.optInt("conflictCount", 0),
+                openShiftsCount = obj.optInt("openShiftsCount", openShifts.size),
                 upcomingShifts = shifts,
+                openShifts = openShifts,
+                recentAlerts = recentAlerts,
                 latestAlertTitle = obj.optString("latestAlertTitle"),
                 latestAlertMessage = obj.optString("latestAlertMessage"),
                 updatedAtMillis = obj.optLong("updatedAtMillis", 0L)
             )
         }.getOrDefault(CadenceWidgetSnapshot())
+    }
+
+    private fun parseShiftArray(arr: JSONArray?): List<WidgetShiftItem> {
+        if (arr == null) return emptyList()
+        return buildList {
+            for (i in 0 until arr.length()) {
+                val s = arr.optJSONObject(i) ?: continue
+                add(
+                    WidgetShiftItem(
+                        id = s.optString("id"),
+                        title = s.optString("title"),
+                        department = s.optString("department"),
+                        date = s.optString("date"),
+                        startTime = s.optString("startTime"),
+                        endTime = s.optString("endTime"),
+                        durationHours = s.optDouble("durationHours", 0.0),
+                        statusRaw = s.optString("statusRaw", ShiftStatus.SCHEDULED.value)
+                    )
+                )
+            }
+        }
+    }
+
+    private fun parseAlertArray(arr: JSONArray?): List<WidgetAlertItem> {
+        if (arr == null) return emptyList()
+        return buildList {
+            for (i in 0 until arr.length()) {
+                val a = arr.optJSONObject(i) ?: continue
+                add(
+                    WidgetAlertItem(
+                        id = a.optString("id"),
+                        title = a.optString("title"),
+                        message = a.optString("message"),
+                        isRead = a.optBoolean("isRead", false),
+                        categoryRaw = a.optString("categoryRaw")
+                    )
+                )
+            }
+        }
     }
 
     fun saveFromWorkspaceData(context: Context, data: WorkspaceUiData): Boolean {
@@ -148,6 +209,9 @@ object WidgetSnapshotStore {
         val scheduledHours = data.myAssignedShifts.sumOf { it.durationHours }
 
         val upcoming = selectUpcomingShifts(data.myAssignedShifts, todayIso)
+        val allOpen = data.shifts.filter { it.status == ShiftStatus.OPEN }
+        val openPreview = selectOpenShifts(allOpen, todayIso)
+        val recentAlerts = selectRecentAlerts(data.notifications)
         val latestUnread = data.notifications.firstOrNull { !it.isRead } ?: data.notifications.firstOrNull()
 
         val snapshot = CadenceWidgetSnapshot(
@@ -161,8 +225,12 @@ object WidgetSnapshotStore {
             weeklyTarget = data.profile.weeklyHoursTarget,
             unreadAlertsCount = data.unreadNotificationsCount,
             pendingApprovalsCount = data.pendingApprovalsCount,
+            pendingTimeOffCount = data.pendingTimeOffCount,
             conflictCount = data.conflictShiftsCount,
+            openShiftsCount = allOpen.size,
             upcomingShifts = upcoming,
+            openShifts = openPreview,
+            recentAlerts = recentAlerts,
             latestAlertTitle = latestUnread?.title.orEmpty(),
             latestAlertMessage = latestUnread?.message.orEmpty(),
             updatedAtMillis = System.currentTimeMillis()
@@ -191,24 +259,25 @@ object WidgetSnapshotStore {
             put("weeklyTarget", snapshot.weeklyTarget)
             put("unreadAlertsCount", snapshot.unreadAlertsCount)
             put("pendingApprovalsCount", snapshot.pendingApprovalsCount)
+            put("pendingTimeOffCount", snapshot.pendingTimeOffCount)
             put("conflictCount", snapshot.conflictCount)
+            put("openShiftsCount", snapshot.openShiftsCount)
             put("latestAlertTitle", snapshot.latestAlertTitle)
             put("latestAlertMessage", snapshot.latestAlertMessage)
             put("updatedAtMillis", snapshot.updatedAtMillis)
+            put("upcomingShifts", encodeShiftArray(snapshot.upcomingShifts))
+            put("openShifts", encodeShiftArray(snapshot.openShifts))
             put(
-                "upcomingShifts",
+                "recentAlerts",
                 JSONArray().apply {
-                    snapshot.upcomingShifts.forEach { shift ->
+                    snapshot.recentAlerts.forEach { alert ->
                         put(
                             JSONObject().apply {
-                                put("id", shift.id)
-                                put("title", shift.title)
-                                put("department", shift.department)
-                                put("date", shift.date)
-                                put("startTime", shift.startTime)
-                                put("endTime", shift.endTime)
-                                put("durationHours", shift.durationHours)
-                                put("statusRaw", shift.statusRaw)
+                                put("id", alert.id)
+                                put("title", alert.title)
+                                put("message", alert.message)
+                                put("isRead", alert.isRead)
+                                put("categoryRaw", alert.categoryRaw)
                             }
                         )
                     }
@@ -221,6 +290,25 @@ object WidgetSnapshotStore {
             .putString(KEY_FINGERPRINT, nextFp)
             .apply()
         return true
+    }
+
+    private fun encodeShiftArray(items: List<WidgetShiftItem>): JSONArray {
+        return JSONArray().apply {
+            items.forEach { shift ->
+                put(
+                    JSONObject().apply {
+                        put("id", shift.id)
+                        put("title", shift.title)
+                        put("department", shift.department)
+                        put("date", shift.date)
+                        put("startTime", shift.startTime)
+                        put("endTime", shift.endTime)
+                        put("durationHours", shift.durationHours)
+                        put("statusRaw", shift.statusRaw)
+                    }
+                )
+            }
+        }
     }
 
     suspend fun refreshFromFirestore(context: Context, forceUpdateTimestamp: Boolean = false): Boolean = coroutineScope {
@@ -266,6 +354,15 @@ object WidgetSnapshotStore {
                 queryServerOrCache(query)
             }
 
+            val timeOffDef = async {
+                val query = if (isManager) {
+                    db.collection("timeOffRequests").whereEqualTo("status", ApprovalStatus.PENDING.value)
+                } else {
+                    db.collection("timeOffRequests").whereEqualTo("staffUid", uid)
+                }
+                runCatching { queryServerOrCache(query) }.getOrNull()
+            }
+
             val assignedShifts = assignedShiftsDef.await().documents
                 .mapNotNull { it.toShift() }
                 .filter { it.status != ShiftStatus.OPEN }
@@ -277,6 +374,7 @@ object WidgetSnapshotStore {
             val conflictCount = byId.values.count {
                 it.status == ShiftStatus.CONFLICT || it.candidateUids.size > 1
             }
+            val allOpenShifts = byId.values.filter { it.status == ShiftStatus.OPEN }
 
             val notifications = alertsDef.await().documents
                 .mapNotNull { it.toPushNotification() }
@@ -288,6 +386,10 @@ object WidgetSnapshotStore {
                 .mapNotNull { it.toScheduleChangeRequest() }
                 .count { it.status == ApprovalStatus.PENDING }
 
+            val pendingTimeOffCount = timeOffDef.await()?.documents
+                ?.mapNotNull { it.toTimeOffRequest() }
+                ?.count { it.status == ApprovalStatus.PENDING } ?: 0
+
             val todayIso = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
             val snapshot = CadenceWidgetSnapshot(
                 isSignedIn = true,
@@ -295,14 +397,18 @@ object WidgetSnapshotStore {
                 displayName = profile?.displayName?.ifBlank { user.displayName.orEmpty() }
                     ?: user.displayName.orEmpty().ifBlank { email.substringBefore("@") },
                 roleRaw = if (isManager) UserRole.MANAGER.value else UserRole.STAFF.value,
-                department = profile?.department ?: staffEntry?.department ?: "Operations",
+                department = profile?.department ?: staffEntry?.department ?: "",
                 loggedHours = staffEntry?.totalHoursWorked ?: 0.0,
                 scheduledHours = assignedShifts.sumOf { it.durationHours },
                 weeklyTarget = profile?.weeklyHoursTarget ?: staffEntry?.weeklyHoursTarget ?: 40.0,
                 unreadAlertsCount = unreadCount,
                 pendingApprovalsCount = pendingCount,
+                pendingTimeOffCount = pendingTimeOffCount,
                 conflictCount = conflictCount,
+                openShiftsCount = allOpenShifts.size,
                 upcomingShifts = selectUpcomingShifts(assignedShifts, todayIso),
+                openShifts = selectOpenShifts(allOpenShifts, todayIso),
+                recentAlerts = selectRecentAlerts(notifications),
                 latestAlertTitle = latestAlert?.title.orEmpty(),
                 latestAlertMessage = latestAlert?.message.orEmpty(),
                 updatedAtMillis = System.currentTimeMillis()
@@ -323,19 +429,47 @@ object WidgetSnapshotStore {
         val chosen = upcoming.ifEmpty {
             assignedShifts.sortedWith(compareByDescending<Shift> { it.date }.thenBy { it.startTime })
         }
-        return chosen.take(MAX_STORED_SHIFTS).map { shift ->
-            WidgetShiftItem(
-                id = shift.id,
-                title = shift.title,
-                department = shift.department,
-                date = shift.date,
-                startTime = shift.startTime,
-                endTime = shift.endTime,
-                durationHours = shift.durationHours,
-                statusRaw = shift.status.value
-            )
-        }
+        return chosen.take(MAX_STORED_SHIFTS).map { it.toWidgetItem() }
     }
+
+    private fun selectOpenShifts(openShifts: List<Shift>, todayIso: String): List<WidgetShiftItem> {
+        val upcomingOpen = openShifts
+            .filter { it.date >= todayIso }
+            .sortedWith(compareBy<Shift> { it.date }.thenBy { it.startTime })
+        val chosen = upcomingOpen.ifEmpty {
+            openShifts.sortedWith(compareByDescending<Shift> { it.date }.thenBy { it.startTime })
+        }
+        return chosen.take(MAX_OPEN_SHIFTS).map { it.toWidgetItem() }
+    }
+
+    private fun selectRecentAlerts(notifications: List<PushNotificationRecord>): List<WidgetAlertItem> {
+        return notifications
+            .sortedWith(
+                compareBy<PushNotificationRecord> { it.isRead }
+                    .thenByDescending { it.createdAt ?: Timestamp(0, 0) }
+            )
+            .take(MAX_RECENT_ALERTS)
+            .map { n ->
+                WidgetAlertItem(
+                    id = n.id,
+                    title = n.title,
+                    message = n.message,
+                    isRead = n.isRead,
+                    categoryRaw = n.category.value
+                )
+            }
+    }
+
+    private fun Shift.toWidgetItem(): WidgetShiftItem = WidgetShiftItem(
+        id = id,
+        title = title,
+        department = department,
+        date = date,
+        startTime = startTime,
+        endTime = endTime,
+        durationHours = durationHours,
+        statusRaw = status.value
+    )
 
     private suspend fun getDocServerOrCache(ref: DocumentReference): DocumentSnapshot {
         return try {

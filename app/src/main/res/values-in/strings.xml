@@ -546,4 +546,27 @@
     <string name="widget_pin_button">Tambah Widget Layar Utama</string>
     <string name="widget_pin_requested_banner">Permintaan widget layar utama dikirim ke peluncur Anda.</string>
     <string name="widget_pin_manual_banner">Tekan lama layar utama, ketuk Widget, lalu tambahkan Shift Cadence.</string>
+    <string name="widget_tab_shifts">Shift</string>
+    <string name="widget_tab_alerts">Notifikasi</string>
+    <string name="widget_tab_open">Kosong</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">Target Mingguan</string>
+    <string name="widget_hours_breakdown_format">%1$s tercatat • %2$s jadwal / %3$sj</string>
+    <string name="widget_btn_mark_read">Tandai Dibaca</string>
+    <string name="widget_btn_accept_all">Setujui Semua</string>
+    <string name="widget_btn_claim">Ambil</string>
+    <string name="widget_btn_assign">Tugaskan</string>
+    <string name="widget_action_change">Ubah</string>
+    <string name="widget_action_time_off">Cuti</string>
+    <string name="widget_action_schedule">Jadwal</string>
+    <string name="widget_open_shifts_header">Shift Tim Kosong</string>
+    <string name="widget_no_open_shifts">Belum ada shift kosong</string>
+    <string name="widget_alerts_inbox_header">Notifikasi &amp; Antrean</string>
+    <string name="widget_no_alerts">Semua notifikasi sudah dibaca</string>
+    <string name="widget_pending_queue_format">%1$d tertunda</string>
+    <string name="widget_pending_timeoff_format">%1$d cuti</string>
+    <string name="widget_claim_reason">Diklaim dari widget layar utama Cadence</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">Operasional</string>
 </resources>

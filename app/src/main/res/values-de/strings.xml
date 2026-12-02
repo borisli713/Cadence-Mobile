@@ -546,4 +546,27 @@
     <string name="widget_pin_button">Zum Startbildschirm hinzufügen</string>
     <string name="widget_pin_requested_banner">Anfrage für Startbildschirm-Widget an Launcher gesendet.</string>
     <string name="widget_pin_manual_banner">Startbildschirm gedrückt halten, Widgets wählen und Cadence Schichten hinzufügen.</string>
+    <string name="widget_tab_shifts">Schichten</string>
+    <string name="widget_tab_alerts">Hinweise</string>
+    <string name="widget_tab_open">Offen</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">Wochenziel</string>
+    <string name="widget_hours_breakdown_format">%1$s erfasst • %2$s gepl. / %3$sh</string>
+    <string name="widget_btn_mark_read">Gelesen</string>
+    <string name="widget_btn_accept_all">Alle annehmen</string>
+    <string name="widget_btn_claim">Übernehmen</string>
+    <string name="widget_btn_assign">Zuweisen</string>
+    <string name="widget_action_change">Ändern</string>
+    <string name="widget_action_time_off">Abwesenheit</string>
+    <string name="widget_action_schedule">Schichtplan</string>
+    <string name="widget_open_shifts_header">Offene Teamschichten</string>
+    <string name="widget_no_open_shifts">Derzeit keine offenen Schichten</string>
+    <string name="widget_alerts_inbox_header">Hinweise &amp; offene Anträge</string>
+    <string name="widget_no_alerts">Alle Hinweise gelesen</string>
+    <string name="widget_pending_queue_format">%1$d ausstehend</string>
+    <string name="widget_pending_timeoff_format">%1$d Abwesenheit</string>
+    <string name="widget_claim_reason">Über das Cadence-Startbildschirm-Widget angefordert</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">Betrieb</string>
 </resources>

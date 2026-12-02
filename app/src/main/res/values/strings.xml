@@ -546,4 +546,27 @@
     <string name="widget_pin_button">Add Home Screen Widget</string>
     <string name="widget_pin_requested_banner">Home screen widget prompt sent to your launcher.</string>
     <string name="widget_pin_manual_banner">Long-press your home screen, tap Widgets, and add Cadence Shifts.</string>
+    <string name="widget_tab_shifts">Shifts</string>
+    <string name="widget_tab_alerts">Alerts</string>
+    <string name="widget_tab_open">Open</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">Weekly Target</string>
+    <string name="widget_hours_breakdown_format">%1$s logged • %2$s sched / %3$sh</string>
+    <string name="widget_btn_mark_read">Mark Read</string>
+    <string name="widget_btn_accept_all">Accept All</string>
+    <string name="widget_btn_claim">Claim</string>
+    <string name="widget_btn_assign">Assign</string>
+    <string name="widget_action_change">Change</string>
+    <string name="widget_action_time_off">Time Off</string>
+    <string name="widget_action_schedule">Schedule</string>
+    <string name="widget_open_shifts_header">Open Team Shifts</string>
+    <string name="widget_no_open_shifts">No open shifts right now</string>
+    <string name="widget_alerts_inbox_header">Alerts &amp; Pending Queue</string>
+    <string name="widget_no_alerts">All caught up on alerts</string>
+    <string name="widget_pending_queue_format">%1$d pending</string>
+    <string name="widget_pending_timeoff_format">%1$d time off</string>
+    <string name="widget_claim_reason">Claimed from Cadence home screen widget</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">Operations</string>
 </resources>

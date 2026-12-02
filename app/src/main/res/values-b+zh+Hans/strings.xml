@@ -546,4 +546,27 @@
     <string name="widget_pin_button">添加到主屏幕</string>
     <string name="widget_pin_requested_banner">已向桌面发送添加主屏幕微件请求。</string>
     <string name="widget_pin_manual_banner">请长按主屏幕空白处，点击“微件”并添加 Cadence 排班。</string>
+    <string name="widget_tab_shifts">班次</string>
+    <string name="widget_tab_alerts">通知</string>
+    <string name="widget_tab_open">空缺</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">每周目标</string>
+    <string name="widget_hours_breakdown_format">已打卡 %1$s • 已排班 %2$s / %3$sh</string>
+    <string name="widget_btn_mark_read">全部已读</string>
+    <string name="widget_btn_accept_all">全部批准</string>
+    <string name="widget_btn_claim">认领</string>
+    <string name="widget_btn_assign">指派</string>
+    <string name="widget_action_change">调班</string>
+    <string name="widget_action_time_off">请假</string>
+    <string name="widget_action_schedule">排班</string>
+    <string name="widget_open_shifts_header">团队空缺班次</string>
+    <string name="widget_no_open_shifts">暂无空缺班次</string>
+    <string name="widget_alerts_inbox_header">通知与待处理队列</string>
+    <string name="widget_no_alerts">所有通知已处理完毕</string>
+    <string name="widget_pending_queue_format">%1$d 项待审批</string>
+    <string name="widget_pending_timeoff_format">%1$d 项请假</string>
+    <string name="widget_claim_reason">通过 Cadence 主屏幕微件认领班次</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">运营部</string>
 </resources>

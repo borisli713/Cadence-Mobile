@@ -174,7 +174,9 @@ internal fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
 @Composable
 fun CadenceApp(
     requestedTabRoute: String? = null,
-    onConsumedRequestedTab: () -> Unit = {}
+    onConsumedRequestedTab: () -> Unit = {},
+    requestedWidgetAction: String? = null,
+    onConsumedRequestedWidgetAction: () -> Unit = {}
 ) {
     val auth = Firebase.auth
     val context = LocalContext.current
@@ -240,6 +242,8 @@ fun CadenceApp(
                 currentUserId = uid,
                 requestedTabRoute = requestedTabRoute,
                 onConsumedRequestedTab = onConsumedRequestedTab,
+                requestedWidgetAction = requestedWidgetAction,
+                onConsumedRequestedWidgetAction = onConsumedRequestedWidgetAction,
                 installedAppInfo = installedAppInfo,
                 updateResult = updateResult,
                 isCheckingUpdates = isCheckingUpdates,
@@ -288,6 +292,8 @@ private fun WorkspaceRoot(
     currentUserId: String,
     requestedTabRoute: String?,
     onConsumedRequestedTab: () -> Unit,
+    requestedWidgetAction: String?,
+    onConsumedRequestedWidgetAction: () -> Unit,
     installedAppInfo: AppVersionInfo,
     updateResult: UpdateCheckResult?,
     isCheckingUpdates: Boolean,
@@ -320,6 +326,7 @@ private fun WorkspaceRoot(
     val snackbarHostState = remember { SnackbarHostState() }
     var activeTab by remember { mutableStateOf(CadenceTab.OVERVIEW) }
     var openReportModalFromOverview by remember { mutableStateOf(false) }
+    var openChangeModalFromWidget by remember { mutableStateOf(false) }
     var reportPreselectedShift by remember { mutableStateOf<Shift?>(null) }
     var showProfileDialog by remember { mutableStateOf(false) }
     var hasOsNotifPermission by remember {
@@ -363,11 +370,24 @@ private fun WorkspaceRoot(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(requestedTabRoute) {
+    LaunchedEffect(requestedTabRoute, requestedWidgetAction) {
         val target = CadenceTab.entries.firstOrNull { it.route == requestedTabRoute }
         if (target != null) {
             activeTab = target
             onConsumedRequestedTab()
+        }
+        when (requestedWidgetAction) {
+            NotificationHelper.ACTION_OPEN_LOG_REPORT -> {
+                reportPreselectedShift = null
+                openReportModalFromOverview = true
+                activeTab = CadenceTab.REPORTS
+                onConsumedRequestedWidgetAction()
+            }
+            NotificationHelper.ACTION_OPEN_REQUEST_CHANGE -> {
+                openChangeModalFromWidget = true
+                activeTab = CadenceTab.OVERVIEW
+                onConsumedRequestedWidgetAction()
+            }
         }
     }
 
@@ -627,6 +647,8 @@ private fun WorkspaceRoot(
                                 when (activeTab) {
                                     CadenceTab.OVERVIEW -> OverviewScreen(
                                         data = data,
+                                        openChangeModalInitially = openChangeModalFromWidget,
+                                        onConsumedChangeModal = { openChangeModalFromWidget = false },
                                         onNavigateToMySchedule = { activeTab = CadenceTab.MY_SCHEDULE },
                                         onNavigateToSchedule = { activeTab = CadenceTab.SCHEDULE },
                                         onNavigateToApprovals = { activeTab = CadenceTab.APPROVALS },

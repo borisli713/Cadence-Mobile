@@ -546,4 +546,27 @@
     <string name="widget_pin_button">Añadir widget al inicio</string>
     <string name="widget_pin_requested_banner">Solicitud de widget enviada al iniciador.</string>
     <string name="widget_pin_manual_banner">Mantén pulsada la pantalla de inicio, toca Widgets y añade Turnos Cadence.</string>
+    <string name="widget_tab_shifts">Turnos</string>
+    <string name="widget_tab_alerts">Alertas</string>
+    <string name="widget_tab_open">Libres</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">Objetivo semanal</string>
+    <string name="widget_hours_breakdown_format">%1$s reg. • %2$s prog. / %3$sh</string>
+    <string name="widget_btn_mark_read">Marcar leídas</string>
+    <string name="widget_btn_accept_all">Aceptar todo</string>
+    <string name="widget_btn_claim">Solicitar</string>
+    <string name="widget_btn_assign">Asignar</string>
+    <string name="widget_action_change">Cambiar</string>
+    <string name="widget_action_time_off">Ausencia</string>
+    <string name="widget_action_schedule">Horario</string>
+    <string name="widget_open_shifts_header">Turnos abiertos del equipo</string>
+    <string name="widget_no_open_shifts">No hay turnos libres ahora</string>
+    <string name="widget_alerts_inbox_header">Alertas y pendientes</string>
+    <string name="widget_no_alerts">Estás al día con tus alertas</string>
+    <string name="widget_pending_queue_format">%1$d pendientes</string>
+    <string name="widget_pending_timeoff_format">%1$d ausencias</string>
+    <string name="widget_claim_reason">Solicitado desde el widget de inicio de Cadence</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">Operaciones</string>
 </resources>

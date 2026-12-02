@@ -546,4 +546,27 @@
     <string name="widget_pin_button">Aggiungi alla schermata Home</string>
     <string name="widget_pin_requested_banner">Richiesta di aggiunta del widget inviata al launcher.</string>
     <string name="widget_pin_manual_banner">Tieni premuta la schermata Home, tocca Widget e aggiungi Turni Cadence.</string>
+    <string name="widget_tab_shifts">Turni</string>
+    <string name="widget_tab_alerts">Avvisi</string>
+    <string name="widget_tab_open">Aperti</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">Obiettivo settimanale</string>
+    <string name="widget_hours_breakdown_format">%1$s reg. • %2$s prev. / %3$sh</string>
+    <string name="widget_btn_mark_read">Segna letti</string>
+    <string name="widget_btn_accept_all">Approva tutto</string>
+    <string name="widget_btn_claim">Richiedi</string>
+    <string name="widget_btn_assign">Assegna</string>
+    <string name="widget_action_change">Modifica</string>
+    <string name="widget_action_time_off">Ferie</string>
+    <string name="widget_action_schedule">Turni</string>
+    <string name="widget_open_shifts_header">Turni liberi del team</string>
+    <string name="widget_no_open_shifts">Nessun turno aperto ora</string>
+    <string name="widget_alerts_inbox_header">Avvisi e richieste</string>
+    <string name="widget_no_alerts">Nessun avviso non letto</string>
+    <string name="widget_pending_queue_format">%1$d in attesa</string>
+    <string name="widget_pending_timeoff_format">%1$d ferie</string>
+    <string name="widget_claim_reason">Richiesto dal widget Home di Cadence</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">Operazioni</string>
 </resources>

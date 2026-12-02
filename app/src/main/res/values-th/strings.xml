@@ -546,4 +546,27 @@
     <string name="widget_pin_button">เพิ่มวิดเจ็ตหน้าจอหลัก</string>
     <string name="widget_pin_requested_banner">ส่งคำขอเพิ่มวิดเจ็ตไปยังตัวเปิดหน้าจอหลักแล้ว</string>
     <string name="widget_pin_manual_banner">กดค้างที่หน้าจอหลัก แตะ วิดเจ็ต แล้วเพิ่ม กะงาน Cadence</string>
+    <string name="widget_tab_shifts">กะงาน</string>
+    <string name="widget_tab_alerts">แจ้งเตือน</string>
+    <string name="widget_tab_open">กะว่าง</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">เป้าหมายสัปดาห์</string>
+    <string name="widget_hours_breakdown_format">ทำแล้ว %1$s • จัดกะ %2$s / %3$s ชม.</string>
+    <string name="widget_btn_mark_read">อ่านทั้งหมด</string>
+    <string name="widget_btn_accept_all">อนุมัติทั้งหมด</string>
+    <string name="widget_btn_claim">ขอรับกะ</string>
+    <string name="widget_btn_assign">มอบหมาย</string>
+    <string name="widget_action_change">เปลี่ยนกะ</string>
+    <string name="widget_action_time_off">ลางาน</string>
+    <string name="widget_action_schedule">ตารางกะ</string>
+    <string name="widget_open_shifts_header">กะงานว่างของทีม</string>
+    <string name="widget_no_open_shifts">ยังไม่มีกะงานว่าง</string>
+    <string name="widget_alerts_inbox_header">การแจ้งเตือนและรออนุมัติ</string>
+    <string name="widget_no_alerts">อ่านการแจ้งเตือนครบแล้ว</string>
+    <string name="widget_pending_queue_format">รออนุมัติ %1$d รายการ</string>
+    <string name="widget_pending_timeoff_format">ลางาน %1$d รายการ</string>
+    <string name="widget_claim_reason">ขอรับกะจากวิดเจ็ตหน้าจอหลัก Cadence</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">ปฏิบัติการ</string>
 </resources>

@@ -10,6 +10,7 @@
     android:minResizeWidth="@dimen/widget_min_resize_width"
     android:minWidth="@dimen/widget_min_width"
     android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/cadence_widget_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="2"
     android:targetCellWidth="4"

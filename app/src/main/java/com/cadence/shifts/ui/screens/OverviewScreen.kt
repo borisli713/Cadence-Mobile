@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +69,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun OverviewScreen(
     data: WorkspaceUiData,
+    openChangeModalInitially: Boolean = false,
+    onConsumedChangeModal: () -> Unit = {},
     onNavigateToMySchedule: () -> Unit,
     onNavigateToSchedule: () -> Unit,
     onNavigateToApprovals: () -> Unit,
@@ -78,6 +81,15 @@ fun OverviewScreen(
     onSubmitScheduleChange: (Shift, ScheduleChangeType, String, String, String, String, String, String) -> Unit
 ) {
     var selectedChangeShift by remember { mutableStateOf<Shift?>(null) }
+    LaunchedEffect(openChangeModalInitially, data.shifts) {
+        if (openChangeModalInitially) {
+            if (data.shifts.isNotEmpty()) {
+                selectedChangeShift = data.shifts.firstOrNull { it.assignedUid == data.profile.uid }
+                    ?: data.shifts.firstOrNull()
+            }
+            onConsumedChangeModal()
+        }
+    }
     val todayIso = remember { LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE) }
     val myStaffEntry = remember(data.staffDirectory, data.profile.uid) {
         data.staffDirectory.firstOrNull { it.uid == data.profile.uid }

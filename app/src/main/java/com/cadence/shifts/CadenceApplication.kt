@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import com.cadence.shifts.notifications.BackgroundSyncScheduler
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
+import com.cadence.shifts.widget.CadenceWidgetUpdater
 
 class CadenceApplication : Application() {
     override fun attachBaseContext(base: Context) {
@@ -23,5 +24,6 @@ class CadenceApplication : Application() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         LocaleHelper.syncRuntimeLocale(this)
+        CadenceWidgetUpdater.updateAllAsync(this)
     }
 }

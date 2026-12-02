@@ -546,4 +546,27 @@
     <string name="widget_pin_button">Ajouter à l\'écran d\'accueil</string>
     <string name="widget_pin_requested_banner">Demande d\'ajout du widget envoyée à l\'écran d\'accueil.</string>
     <string name="widget_pin_manual_banner">Appuyez longuement sur l\'écran d\'accueil, touchez Widgets et ajoutez Cadence Services.</string>
+    <string name="widget_tab_shifts">Services</string>
+    <string name="widget_tab_alerts">Alertes</string>
+    <string name="widget_tab_open">Libres</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">Objectif hebdo</string>
+    <string name="widget_hours_breakdown_format">%1$s saisies • %2$s prév. / %3$sh</string>
+    <string name="widget_btn_mark_read">Tout lire</string>
+    <string name="widget_btn_accept_all">Tout accepter</string>
+    <string name="widget_btn_claim">Prendre</string>
+    <string name="widget_btn_assign">Assigner</string>
+    <string name="widget_action_change">Modifier</string>
+    <string name="widget_action_time_off">Congés</string>
+    <string name="widget_action_schedule">Planning</string>
+    <string name="widget_open_shifts_header">Services ouverts</string>
+    <string name="widget_no_open_shifts">Aucun service libre</string>
+    <string name="widget_alerts_inbox_header">Alertes et file d\'attente</string>
+    <string name="widget_no_alerts">Toutes les alertes sont lues</string>
+    <string name="widget_pending_queue_format">%1$d en attente</string>
+    <string name="widget_pending_timeoff_format">%1$d congés</string>
+    <string name="widget_claim_reason">Demandé depuis le widget d\'accueil Cadence</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">Opérations</string>
 </resources>

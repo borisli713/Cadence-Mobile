@@ -546,4 +546,27 @@
     <string name="widget_pin_button">홈 화면 위젯 추가</string>
     <string name="widget_pin_requested_banner">런처로 홈 화면 위젯 추가 요청을 보냈습니다.</string>
     <string name="widget_pin_manual_banner">홈 화면을 길게 누르고 위젯을 탭한 다음 Cadence 근무표를 추가하세요.</string>
+    <string name="widget_tab_shifts">근무</string>
+    <string name="widget_tab_alerts">알림</string>
+    <string name="widget_tab_open">빈 근무</string>
+    <string name="widget_tab_count_format">%1$s (%2$d)</string>
+    <string name="widget_hours_progress_label">주간 목표</string>
+    <string name="widget_hours_breakdown_format">기록 %1$s • 예정 %2$s / %3$sh</string>
+    <string name="widget_btn_mark_read">모두 읽음</string>
+    <string name="widget_btn_accept_all">모두 승인</string>
+    <string name="widget_btn_claim">신청</string>
+    <string name="widget_btn_assign">배정</string>
+    <string name="widget_action_change">변경</string>
+    <string name="widget_action_time_off">휴가</string>
+    <string name="widget_action_schedule">일정</string>
+    <string name="widget_open_shifts_header">미배정 팀 근무</string>
+    <string name="widget_no_open_shifts">현재 빈 근무가 없습니다</string>
+    <string name="widget_alerts_inbox_header">알림 및 대기 목록</string>
+    <string name="widget_no_alerts">모든 알림을 확인했습니다</string>
+    <string name="widget_pending_queue_format">대기 %1$d건</string>
+    <string name="widget_pending_timeoff_format">휴가 %1$d건</string>
+    <string name="widget_claim_reason">Cadence 홈 화면 위젯에서 신청함</string>
+    <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
+    <string name="widget_preview_sample_hours">32/40h</string>
+    <string name="default_department">운영팀</string>
 </resources>

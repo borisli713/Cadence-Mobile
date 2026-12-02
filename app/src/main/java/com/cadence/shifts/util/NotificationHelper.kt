@@ -46,6 +46,9 @@ object NotificationHelper {
     private const val RECENT_FIRST_LAUNCH_WINDOW_MS = 24 * 60 * 60 * 1000L
 
     const val EXTRA_OPEN_TAB = "extra_open_tab"
+    const val EXTRA_WIDGET_ACTION = "extra_widget_action"
+    const val ACTION_OPEN_LOG_REPORT = "open_log_report"
+    const val ACTION_OPEN_REQUEST_CHANGE = "open_request_change"
     const val TAB_NOTIFICATIONS = "notifications"
     const val TAB_APPROVALS = "approvals"
     const val TAB_TIME_OFF = "time_off"

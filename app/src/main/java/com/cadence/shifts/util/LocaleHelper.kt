@@ -5,6 +5,7 @@ import android.app.LocaleManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import androidx.annotation.StringRes
@@ -74,7 +75,9 @@ object LocaleHelper {
             val lm = context.getSystemService(LocaleManager::class.java)
             val appLocales = lm?.applicationLocales
             if (appLocales != null) {
-                if (appLocales.isEmpty) return ""
+                if (appLocales.isEmpty) {
+                    return ""
+                }
                 val first = appLocales.get(0)
                 if (first != null) {
                     return normalizeTag(first.toLanguageTag())
@@ -94,7 +97,7 @@ object LocaleHelper {
         val tag = normalizeTag(rawTag)
         val currentTag = getSelectedLanguageTag(context)
 
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_LANGUAGE_TAG, tag)
             .commit()
@@ -114,16 +117,31 @@ object LocaleHelper {
         } else if (currentTag != tag) {
             findActivity(context)?.recreate()
         }
-        CadenceWidgetUpdater.updateAllAsync(context)
+        syncRuntimeLocale(context)
+        CadenceWidgetUpdater.updateAllAsync(context.applicationContext)
     }
 
     fun syncRuntimeLocale(context: Context) {
         val tag = getSelectedLanguageTag(context)
-        if (tag.isNotBlank()) {
-            val locale = parseLocaleForTag(tag)
-            Locale.setDefault(locale)
-        }
+        val locale = currentLocaleForTag(tag)
+        Locale.setDefault(locale)
         applyFirebaseAuthLanguage(tag)
+    }
+
+    fun currentLocale(context: Context): Locale {
+        return currentLocaleForTag(getSelectedLanguageTag(context))
+    }
+
+    private fun currentLocaleForTag(tag: String): Locale {
+        if (tag.isNotBlank()) {
+            return parseLocaleForTag(tag)
+        }
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            Resources.getSystem().configuration.locales.get(0) ?: Locale.getDefault()
+        } else {
+            @Suppress("DEPRECATION")
+            Resources.getSystem().configuration.locale ?: Locale.getDefault()
+        }
     }
 
     fun wrapContext(base: Context): Context {
@@ -147,10 +165,20 @@ object LocaleHelper {
     }
 
     /**
-     * Returns a context configured with the user's current app language even if invoked from
-     * an Application or background worker context on API < 33.
+     * Always returns a Context explicitly configured with the active app locale (or current OS
+     * system locale when System Default is chosen), including on API 33+ where Application or
+     * Glance contexts do not automatically reload LocaleManager locales synchronously.
      */
-    fun localizedContext(context: Context): Context = wrapContext(context)
+    fun localizedContext(context: Context): Context {
+        val tag = getSelectedLanguageTag(context)
+        val locale = currentLocaleForTag(tag)
+        Locale.setDefault(locale)
+        applyFirebaseAuthLanguage(tag)
+        val config = Configuration(context.resources.configuration)
+        config.setLocale(locale)
+        config.setLayoutDirection(locale)
+        return context.createConfigurationContext(config)
+    }
 
     private fun parseLocaleForTag(tag: String): Locale {
         return when (tag) {
