@@ -165,6 +165,9 @@
     <string name="platform_github_title">Proyek GitHub</string>
     <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
     <string name="platform_github_cd">Buka Cadence Mobile di GitHub</string>
+    <string name="platform_support_title">Pusat Bantuan</string>
+    <string name="platform_support_subtitle">support.ngnltet.org</string>
+    <string name="platform_support_cd">Buka Bantuan Cadence</string>
 
     <!-- Model Status & Category Labels -->
     <string name="status_scheduled">Terjadwal</string>
@@ -202,6 +205,7 @@
     <string name="btn_my_schedule_count">Jadwal Saya (%1$d)</string>
     <string name="btn_schedule_fairness">Jadwal &amp; Keadilan</string>
     <string name="btn_time_off_count">Cuti (%1$d)</string>
+    <string name="btn_support">Bantuan</string>
     <string name="kpi_my_hours_target">Jam Saya vs Target</string>
     <string name="kpi_hours_value_format">%1$sj</string>
     <string name="kpi_my_hours_subtitle_format">%1$sj terverifikasi • target %2$sj</string>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.cadence.shifts.R
 import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue700
+import com.cadence.shifts.ui.theme.Emerald50
+import com.cadence.shifts.ui.theme.Emerald700
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Slate100
 import com.cadence.shifts.ui.theme.Slate200
@@ -50,6 +53,7 @@ object CadenceExternalLinks {
     const val WEB_APP_URL = "https://cadence.ngnltet.org/"
     const val WINDOWS_APP_URL = "https://borisli713.github.io/Cadence-PC/"
     const val GITHUB_PROJECT_URL = "https://github.com/borisli713/Cadence-Mobile"
+    const val SUPPORT_URL = "https://support.ngnltet.org/"
 }
 
 @Composable
@@ -127,6 +131,23 @@ private fun PlatformLinksBody(compact: Boolean) {
             Image(
                 painter = painterResource(id = R.drawable.ic_windows_logo),
                 contentDescription = null,
+                modifier = Modifier.size(if (compact) 18.dp else 20.dp)
+            )
+        }
+
+        PlatformLinkButton(
+            title = stringResource(R.string.platform_support_title),
+            subtitle = stringResource(R.string.platform_support_subtitle),
+            contentDescriptionText = stringResource(R.string.platform_support_cd),
+            iconContainerColor = Emerald50,
+            compact = compact,
+            testTagName = "platform_support_button",
+            onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.SUPPORT_URL) }
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.SupportAgent,
+                contentDescription = null,
+                tint = Emerald700,
                 modifier = Modifier.size(if (compact) 18.dp else 20.dp)
             )
         }

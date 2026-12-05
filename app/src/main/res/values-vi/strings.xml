@@ -165,6 +165,9 @@
     <string name="platform_github_title">Dự án GitHub</string>
     <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
     <string name="platform_github_cd">Mở Cadence Mobile trên GitHub</string>
+    <string name="platform_support_title">Trung tâm hỗ trợ</string>
+    <string name="platform_support_subtitle">support.ngnltet.org</string>
+    <string name="platform_support_cd">Mở hỗ trợ Cadence</string>
 
     <!-- Model Status & Category Labels -->
     <string name="status_scheduled">Đã xếp lịch</string>
@@ -202,6 +205,7 @@
     <string name="btn_my_schedule_count">Lịch của tôi (%1$d)</string>
     <string name="btn_schedule_fairness">Lịch &amp; Công bằng</string>
     <string name="btn_time_off_count">Nghỉ phép (%1$d)</string>
+    <string name="btn_support">Hỗ trợ</string>
     <string name="kpi_my_hours_target">Giờ của tôi vs Mục tiêu</string>
     <string name="kpi_hours_value_format">%1$sg</string>
     <string name="kpi_my_hours_subtitle_format">%1$sg đã xác minh • mục tiêu %2$sg</string>

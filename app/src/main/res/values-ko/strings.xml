@@ -165,6 +165,9 @@
     <string name="platform_github_title">GitHub 프로젝트</string>
     <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
     <string name="platform_github_cd">GitHub에서 Cadence Mobile 열기</string>
+    <string name="platform_support_title">고객 지원 센터</string>
+    <string name="platform_support_subtitle">support.ngnltet.org</string>
+    <string name="platform_support_cd">Cadence 고객 지원 열기</string>
 
     <!-- Model Status & Category Labels -->
     <string name="status_scheduled">배정됨</string>
@@ -202,6 +205,7 @@
     <string name="btn_my_schedule_count">내 근무표 (%1$d)</string>
     <string name="btn_schedule_fairness">근무표 및 공정성</string>
     <string name="btn_time_off_count">휴가 (%1$d)</string>
+    <string name="btn_support">지원</string>
     <string name="kpi_my_hours_target">내 근무 시간 vs 목표</string>
     <string name="kpi_hours_value_format">%1$s시간</string>
     <string name="kpi_my_hours_subtitle_format">확인됨 %1$sh • 목표 %2$sh</string>

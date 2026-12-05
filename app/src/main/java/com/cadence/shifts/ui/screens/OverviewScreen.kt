@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -42,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,6 +55,7 @@ import com.cadence.shifts.data.model.ShiftStatus
 import com.cadence.shifts.domain.FairnessEngine
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.CadenceExternalLinks
 import com.cadence.shifts.ui.components.EmptyStatePanel
 import com.cadence.shifts.ui.components.KpiTile
 import com.cadence.shifts.ui.components.PlatformLinksCard
@@ -62,6 +65,7 @@ import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Slate600
 import com.cadence.shifts.ui.theme.Slate900
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
+import com.cadence.shifts.util.AppUpdateChecker
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -80,6 +84,7 @@ fun OverviewScreen(
     onOpenLogReport: () -> Unit,
     onSubmitScheduleChange: (Shift, ScheduleChangeType, String, String, String, String, String, String) -> Unit
 ) {
+    val context = LocalContext.current
     var selectedChangeShift by remember { mutableStateOf<Shift?>(null) }
     LaunchedEffect(openChangeModalInitially, data.shifts) {
         if (openChangeModalInitially) {
@@ -213,6 +218,15 @@ fun OverviewScreen(
                         Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(stringResource(R.string.nav_history))
+                    }
+
+                    OutlinedButton(
+                        onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.SUPPORT_URL) },
+                        modifier = Modifier.testTag("overview_support_button")
+                    ) {
+                        Icon(Icons.Rounded.SupportAgent, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.btn_support))
                     }
                 }
             }

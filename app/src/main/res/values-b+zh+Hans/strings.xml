@@ -165,6 +165,9 @@
     <string name="platform_github_title">GitHub 项目</string>
     <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
     <string name="platform_github_cd">在 GitHub 上打开 Cadence Mobile</string>
+    <string name="platform_support_title">支持中心</string>
+    <string name="platform_support_subtitle">support.ngnltet.org</string>
+    <string name="platform_support_cd">打开 Cadence 支持中心</string>
 
     <!-- Model Status & Category Labels -->
     <string name="status_scheduled">已排定</string>
@@ -202,6 +205,7 @@
     <string name="btn_my_schedule_count">我的排班 (%1$d)</string>
     <string name="btn_schedule_fairness">排班与公平性</string>
     <string name="btn_time_off_count">休假 (%1$d)</string>
+    <string name="btn_support">支持</string>
     <string name="kpi_my_hours_target">我的工时与目标</string>
     <string name="kpi_hours_value_format">%1$s小时</string>
     <string name="kpi_my_hours_subtitle_format">已验证 %1$sh • 目标 %2$sh</string>

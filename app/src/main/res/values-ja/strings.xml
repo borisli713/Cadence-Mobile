@@ -165,6 +165,9 @@
     <string name="platform_github_title">GitHubプロジェクト</string>
     <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
     <string name="platform_github_cd">GitHubでCadence Mobileを開く</string>
+    <string name="platform_support_title">サポートセンター</string>
+    <string name="platform_support_subtitle">support.ngnltet.org</string>
+    <string name="platform_support_cd">Cadenceサポートを開く</string>
 
     <!-- Model Status & Category Labels -->
     <string name="status_scheduled">確定済み</string>
@@ -202,6 +205,7 @@
     <string name="btn_my_schedule_count">マイシフト (%1$d)</string>
     <string name="btn_schedule_fairness">シフト &amp; 公平性</string>
     <string name="btn_time_off_count">休暇 (%1$d)</string>
+    <string name="btn_support">サポート</string>
     <string name="kpi_my_hours_target">勤務時間と目標</string>
     <string name="kpi_hours_value_format">%1$s時間</string>
     <string name="kpi_my_hours_subtitle_format">確認済み %1$sh • 目標 %2$sh</string>

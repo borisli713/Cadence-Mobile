@@ -165,6 +165,9 @@
     <string name="platform_github_title">GitHub Project</string>
     <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
     <string name="platform_github_cd">Open Cadence Mobile on GitHub</string>
+    <string name="platform_support_title">Support Center</string>
+    <string name="platform_support_subtitle">support.ngnltet.org</string>
+    <string name="platform_support_cd">Open Cadence Support</string>
 
     <!-- Model Status & Category Labels -->
     <string name="status_scheduled">Scheduled</string>
@@ -202,6 +205,7 @@
     <string name="btn_my_schedule_count">My Schedule (%1$d)</string>
     <string name="btn_schedule_fairness">Schedule &amp; Fairness</string>
     <string name="btn_time_off_count">Time Off (%1$d)</string>
+    <string name="btn_support">Support</string>
     <string name="kpi_my_hours_target">My Hours vs Target</string>
     <string name="kpi_hours_value_format">%1$sh</string>
     <string name="kpi_my_hours_subtitle_format">%1$sh verified • %2$sh goal</string>

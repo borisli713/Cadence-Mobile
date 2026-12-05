@@ -165,6 +165,9 @@
     <string name="platform_github_title">Projeto GitHub</string>
     <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
     <string name="platform_github_cd">Abrir Cadence Mobile no GitHub</string>
+    <string name="platform_support_title">Central de Suporte</string>
+    <string name="platform_support_subtitle">support.ngnltet.org</string>
+    <string name="platform_support_cd">Abrir suporte do Cadence</string>
 
     <!-- Model Status & Category Labels -->
     <string name="status_scheduled">Agendado</string>
@@ -202,6 +205,7 @@
     <string name="btn_my_schedule_count">Minha escala (%1$d)</string>
     <string name="btn_schedule_fairness">Escala e Justiça</string>
     <string name="btn_time_off_count">Folgas (%1$d)</string>
+    <string name="btn_support">Suporte</string>
     <string name="kpi_my_hours_target">Minhas horas vs meta</string>
     <string name="kpi_hours_value_format">%1$sh</string>
     <string name="kpi_my_hours_subtitle_format">%1$sh verificadas • meta %2$sh</string>

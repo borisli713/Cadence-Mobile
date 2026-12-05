@@ -165,6 +165,9 @@
     <string name="platform_github_title">โปรเจกต์ GitHub</string>
     <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
     <string name="platform_github_cd">เปิด Cadence Mobile บน GitHub</string>
+    <string name="platform_support_title">ศูนย์ช่วยเหลือ</string>
+    <string name="platform_support_subtitle">support.ngnltet.org</string>
+    <string name="platform_support_cd">เปิดศูนย์ช่วยเหลือ Cadence</string>
 
     <!-- Model Status & Category Labels -->
     <string name="status_scheduled">จัดตารางแล้ว</string>
@@ -202,6 +205,7 @@
     <string name="btn_my_schedule_count">ตารางของฉัน (%1$d)</string>
     <string name="btn_schedule_fairness">ตาราง &amp; ความเป็นธรรม</string>
     <string name="btn_time_off_count">ลางาน (%1$d)</string>
+    <string name="btn_support">ช่วยเหลือ</string>
     <string name="kpi_my_hours_target">ชั่วโมงของฉัน vs เป้าหมาย</string>
     <string name="kpi_hours_value_format">%1$sชม.</string>
     <string name="kpi_my_hours_subtitle_format">ยืนยันแล้ว %1$sชม. • เป้าหมาย %2$sชม.</string>
