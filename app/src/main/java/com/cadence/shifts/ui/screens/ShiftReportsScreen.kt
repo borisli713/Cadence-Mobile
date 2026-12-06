@@ -57,8 +57,11 @@ import com.cadence.shifts.data.model.ShiftStatus
 import com.cadence.shifts.domain.FairnessEngine
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.CadenceSectionHeaderCard
 import com.cadence.shifts.ui.components.EmptyStatePanel
+import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
+import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose600
@@ -123,38 +126,32 @@ fun ShiftReportsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            CadenceCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            StaggeredEntrance(index = 0) {
+                CadenceSectionHeaderCard(
+                    title = stringResource(R.string.shift_reports_title),
+                    subtitle = stringResource(R.string.shift_reports_subtitle),
+                    icon = Icons.Rounded.Assignment,
+                    tone = BadgeTone.INFO,
+                    trailing = {
+                        Button(
+                            onClick = { showCreateDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = Blue600, contentColor = PureWhite),
+                            modifier = Modifier.testTag("log_shift_report_button")
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(stringResource(R.string.btn_log_report_short))
+                        }
+                    }
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.shift_reports_title), style = MaterialTheme.typography.headlineSmall, color = Slate900)
-                        Text(
-                            text = stringResource(R.string.shift_reports_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Slate600
-                        )
-                    }
-                    Button(
-                        onClick = { showCreateDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = Slate900, contentColor = PureWhite),
-                        modifier = Modifier.testTag("log_shift_report_button")
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.btn_log_report_short))
-                    }
-                }
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ReportFilter.entries.forEach { filter ->
-                        FilterChip(
-                            selected = selectedFilter == filter,
-                            onClick = { selectedFilter = filter },
-                            label = { Text(stringResource(filter.labelRes)) }
-                        )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ReportFilter.entries.forEach { filter ->
+                            FilterChip(
+                                selected = selectedFilter == filter,
+                                onClick = { selectedFilter = filter },
+                                label = { Text(stringResource(filter.labelRes)) }
+                            )
+                        }
                     }
                 }
             }
@@ -175,7 +172,7 @@ fun ShiftReportsScreen(
                     ShiftReportStatus.FLAGGED -> BadgeTone.DANGER
                     ShiftReportStatus.SUBMITTED -> BadgeTone.WARNING
                 }
-                CadenceCard {
+                CadenceCard(modifier = Modifier.animateItem()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

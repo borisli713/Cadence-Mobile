@@ -2,9 +2,20 @@ package com.cadence.shifts.ui.auth
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -66,6 +77,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -84,14 +96,21 @@ import com.cadence.shifts.R
 import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSelectorPill
 import com.cadence.shifts.ui.components.PlatformLinksCard
+import com.cadence.shifts.ui.components.StaggeredEntrance
+import com.cadence.shifts.ui.components.rememberPressScale
 import com.cadence.shifts.ui.theme.Amber50
 import com.cadence.shifts.ui.theme.Amber700
 import com.cadence.shifts.ui.theme.Blue100
 import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
+import com.cadence.shifts.ui.theme.CadenceCanvas
+import com.cadence.shifts.ui.theme.CadenceHairline
+import com.cadence.shifts.ui.theme.Cyan50
 import com.cadence.shifts.ui.theme.Emerald50
 import com.cadence.shifts.ui.theme.Emerald700
+import com.cadence.shifts.ui.theme.HeroMidnightStart
+import com.cadence.shifts.ui.theme.Indigo50
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose50
 import com.cadence.shifts.ui.theme.Rose700
@@ -184,25 +203,61 @@ fun AuthScreen(
         }
     }
 
+    val ambientTransition = rememberInfiniteTransition(label = "auth_ambient_drift")
+    val driftPrimary by ambientTransition.animateFloat(
+        initialValue = -0.03f,
+        targetValue = 0.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 7000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "drift_primary"
+    )
+    val driftSecondary by ambientTransition.animateFloat(
+        initialValue = 0.04f,
+        targetValue = -0.03f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 8500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "drift_secondary"
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Slate50, Blue50.copy(alpha = 0.55f), Slate50)
+                    colors = listOf(CadenceCanvas, Blue50.copy(alpha = 0.45f), Slate50)
                 )
             )
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                color = Blue100.copy(alpha = 0.45f),
-                radius = size.minDimension * 0.38f,
-                center = Offset(size.width * 0.88f, size.height * 0.14f)
+            val topCenter = Offset(
+                x = size.width * (0.86f + driftPrimary),
+                y = size.height * (0.14f - driftSecondary * 0.5f)
+            )
+            val bottomCenter = Offset(
+                x = size.width * (0.14f + driftSecondary),
+                y = size.height * (0.84f + driftPrimary * 0.6f)
             )
             drawCircle(
-                color = Blue50.copy(alpha = 0.7f),
-                radius = size.minDimension * 0.32f,
-                center = Offset(size.width * 0.12f, size.height * 0.85f)
+                brush = Brush.radialGradient(
+                    colors = listOf(Blue100.copy(alpha = 0.65f), Color.Transparent),
+                    center = topCenter,
+                    radius = size.minDimension * 0.52f
+                ),
+                radius = size.minDimension * 0.52f,
+                center = topCenter
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Cyan50.copy(alpha = 0.85f), Indigo50.copy(alpha = 0.25f), Color.Transparent),
+                    center = bottomCenter,
+                    radius = size.minDimension * 0.46f
+                ),
+                radius = size.minDimension * 0.46f,
+                center = bottomCenter
             )
         }
 
@@ -221,45 +276,51 @@ fun AuthScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Brand Header + Native Language Switcher
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                StaggeredEntrance(index = 0) {
                     Row(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(RoundedCornerShape(13.dp))
-                                .background(Slate900),
-                            contentAlignment = Alignment.Center
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Schedule,
-                                contentDescription = stringResource(R.string.app_name),
-                                tint = Blue50,
-                                modifier = Modifier.size(25.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(RoundedCornerShape(15.dp))
+                                    .background(
+                                        Brush.linearGradient(
+                                            colors = listOf(HeroMidnightStart, Blue700)
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Schedule,
+                                    contentDescription = stringResource(R.string.app_name),
+                                    tint = PureWhite,
+                                    modifier = Modifier.size(25.dp)
+                                )
+                            }
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = Slate900
+                                )
+                                Text(
+                                    text = stringResource(R.string.tagline),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Slate600
+                                )
+                            }
                         }
-                        Column {
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = Slate900
-                            )
-                            Text(
-                                text = stringResource(R.string.tagline),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Slate600
-                            )
-                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        LanguageSelectorPill(onClick = { showLanguageDialog = true })
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    LanguageSelectorPill(onClick = { showLanguageDialog = true })
                 }
 
                 if (unverifiedUser != null && !unverifiedUser.isEmailVerified) {
@@ -313,56 +374,66 @@ fun AuthScreen(
                     )
                 } else {
                     // Segmented Sign In / Create Account Switcher
-                    Surface(
-                        color = Slate100,
-                        shape = MaterialTheme.shapes.medium,
-                        border = BorderStroke(1.dp, Slate200),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    StaggeredEntrance(index = 1) {
+                        Surface(
+                            color = Slate100.copy(alpha = 0.9f),
+                            shape = MaterialTheme.shapes.medium,
+                            border = BorderStroke(1.dp, CadenceHairline),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            AuthModeTab(
-                                label = stringResource(R.string.auth_mode_sign_in),
-                                selected = authMode == AuthMode.SIGN_IN,
-                                onClick = {
-                                    authMode = AuthMode.SIGN_IN
-                                    errorMessage = null
-                                    infoMessage = null
-                                },
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("auth_mode_sign_in")
-                            )
-                            AuthModeTab(
-                                label = stringResource(R.string.auth_mode_sign_up),
-                                selected = authMode == AuthMode.SIGN_UP,
-                                onClick = {
-                                    authMode = AuthMode.SIGN_UP
-                                    errorMessage = null
-                                    infoMessage = null
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("auth_mode_sign_up")
-                            )
+                                    .fillMaxWidth()
+                                    .padding(4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                AuthModeTab(
+                                    label = stringResource(R.string.auth_mode_sign_in),
+                                    selected = authMode == AuthMode.SIGN_IN,
+                                    onClick = {
+                                        authMode = AuthMode.SIGN_IN
+                                        errorMessage = null
+                                        infoMessage = null
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("auth_mode_sign_in")
+                                )
+                                AuthModeTab(
+                                    label = stringResource(R.string.auth_mode_sign_up),
+                                    selected = authMode == AuthMode.SIGN_UP,
+                                    onClick = {
+                                        authMode = AuthMode.SIGN_UP
+                                        errorMessage = null
+                                        infoMessage = null
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("auth_mode_sign_up")
+                                )
+                            }
                         }
                     }
 
                     // Main Auth Card
-                    Card(
-                        shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, Slate200),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(22.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                    StaggeredEntrance(index = 2) {
+                        Card(
+                            shape = MaterialTheme.shapes.large,
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, CadenceHairline),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
+                            Column(
+                                modifier = Modifier
+                                    .padding(22.dp)
+                                    .animateContentSize(
+                                        animationSpec = spring(
+                                            dampingRatio = 0.85f,
+                                            stiffness = Spring.StiffnessMediumLow
+                                        )
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
                             Surface(
                                 color = if (authMode == AuthMode.SIGN_IN) Emerald50 else Blue50,
                                 shape = RoundedCornerShape(999.dp)
@@ -570,19 +641,33 @@ fun AuthScreen(
                                 }
                             }
 
-                            if (!errorMessage.isNullOrBlank()) {
+                            AnimatedVisibility(
+                                visible = !errorMessage.isNullOrBlank(),
+                                enter = fadeIn(tween(200)) + expandVertically(),
+                                exit = fadeOut(tween(150)) + shrinkVertically()
+                            ) {
                                 AuthBanner(text = errorMessage.orEmpty(), isError = true)
                             }
-                            if (!infoMessage.isNullOrBlank()) {
+                            AnimatedVisibility(
+                                visible = !infoMessage.isNullOrBlank(),
+                                enter = fadeIn(tween(200)) + expandVertically(),
+                                exit = fadeOut(tween(150)) + shrinkVertically()
+                            ) {
                                 AuthBanner(text = infoMessage.orEmpty(), isError = false)
                             }
 
+                            val (submitInteraction, submitScale) = rememberPressScale()
                             Button(
                                 onClick = { submitEmailAuth() },
                                 enabled = !isBusy,
+                                interactionSource = submitInteraction,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(52.dp)
+                                    .graphicsLayer {
+                                        scaleX = submitScale
+                                        scaleY = submitScale
+                                    }
                                     .testTag("email_auth_submit_button"),
                                 shape = MaterialTheme.shapes.medium,
                                 colors = ButtonDefaults.buttonColors(
@@ -632,6 +717,7 @@ fun AuthScreen(
                                 HorizontalDivider(modifier = Modifier.weight(1f), color = Slate200)
                             }
 
+                            val (googleInteraction, googleScale) = rememberPressScale()
                             OutlinedButton(
                                 onClick = {
                                     errorMessage = null
@@ -658,8 +744,9 @@ fun AuthScreen(
                                     )
                                 },
                                 enabled = !isBusy,
+                                interactionSource = googleInteraction,
                                 shape = MaterialTheme.shapes.medium,
-                                border = BorderStroke(1.dp, Slate200),
+                                border = BorderStroke(1.dp, CadenceHairline),
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     containerColor = PureWhite,
                                     contentColor = Slate900
@@ -667,6 +754,10 @@ fun AuthScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(52.dp)
+                                    .graphicsLayer {
+                                        scaleX = googleScale
+                                        scaleY = googleScale
+                                    }
                                     .testTag("google_sign_in_button")
                             ) {
                                 if (isGoogleBusy) {
@@ -700,9 +791,12 @@ fun AuthScreen(
                             )
                         }
                     }
+                    }
                 }
 
-                PlatformLinksCard(compact = true)
+                StaggeredEntrance(index = 3) {
+                    PlatformLinksCard(compact = true)
+                }
             }
         }
     }
@@ -854,10 +948,20 @@ private fun AuthModeTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) PureWhite else Color.Transparent,
+        animationSpec = tween(220),
+        label = "auth_tab_bg"
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (selected) Slate900 else Slate600,
+        animationSpec = tween(220),
+        label = "auth_tab_fg"
+    )
     Surface(
-        color = if (selected) PureWhite else Color.Transparent,
+        color = bgColor,
         shape = MaterialTheme.shapes.small,
-        shadowElevation = if (selected) 1.dp else 0.dp,
+        shadowElevation = if (selected) 2.dp else 0.dp,
         modifier = modifier
             .heightIn(min = 48.dp)
             .minimumInteractiveComponentSize()
@@ -873,7 +977,7 @@ private fun AuthModeTab(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (selected) Slate900 else Slate600,
+                color = textColor,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 textAlign = TextAlign.Center
             )

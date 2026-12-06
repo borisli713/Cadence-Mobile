@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -181,15 +182,21 @@ private fun PlatformLinkButton(
     onClick: () -> Unit,
     icon: @Composable () -> Unit
 ) {
+    val (interactionSource, scale) = rememberPressScale()
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(14.dp),
         color = PureWhite,
         border = BorderStroke(1.dp, Slate200),
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = if (compact) 48.dp else 54.dp)
             .minimumInteractiveComponentSize()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .semantics { contentDescription = contentDescriptionText }
             .testTag(testTagName)
     ) {

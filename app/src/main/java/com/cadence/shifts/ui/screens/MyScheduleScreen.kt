@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +33,6 @@ import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -54,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
@@ -67,13 +66,18 @@ import com.cadence.shifts.data.model.ShiftStatus
 import com.cadence.shifts.domain.FairnessEngine
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.CadenceSectionHeaderCard
 import com.cadence.shifts.ui.components.EmptyStatePanel
 import com.cadence.shifts.ui.components.KpiTile
+import com.cadence.shifts.ui.components.PulsingLiveBadge
+import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.theme.Amber600
 import com.cadence.shifts.ui.theme.Blue50
+import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
 import com.cadence.shifts.ui.theme.Emerald600
+import com.cadence.shifts.ui.theme.Indigo50
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose600
 import com.cadence.shifts.ui.theme.Slate100
@@ -156,87 +160,42 @@ fun MyScheduleScreen(
     ) {
         // Header Card
         item {
-            CadenceCard {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            brush = Brush.horizontalGradient(listOf(Blue50, Slate50)),
-                            shape = RoundedCornerShape(10.dp)
-                        )
-                        .padding(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.my_schedule_title),
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = Slate900
-                            )
-                            Text(
-                                text = "${data.profile.displayName} • ${data.profile.department}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Slate600
-                            )
-                        }
-                        Surface(
-                            color = PureWhite,
-                            shape = RoundedCornerShape(999.dp),
-                            border = BorderStroke(1.dp, Slate200)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Sync,
-                                    contentDescription = stringResource(R.string.synced_with_web),
-                                    tint = Blue700,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.live_sync),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Blue700
-                                )
-                            }
-                        }
+            StaggeredEntrance(index = 0) {
+                CadenceSectionHeaderCard(
+                    title = stringResource(R.string.my_schedule_title),
+                    subtitle = "${data.profile.displayName} • ${data.profile.department}",
+                    icon = Icons.Rounded.Today,
+                    tone = BadgeTone.INFO,
+                    trailing = {
+                        PulsingLiveBadge(label = stringResource(R.string.live_sync))
                     }
-                }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = {
-                            if (myShifts.isNotEmpty()) {
-                                CalendarExportHelper.shareIcsFile(context, myShifts, "cadence-my-shifts.ics")
-                            }
-                        },
-                        enabled = myShifts.isNotEmpty(),
-                        modifier = Modifier.testTag("my_schedule_export_ics")
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.export_my_ics))
-                    }
+                        OutlinedButton(
+                            onClick = {
+                                if (myShifts.isNotEmpty()) {
+                                    CalendarExportHelper.shareIcsFile(context, myShifts, "cadence-my-shifts.ics")
+                                }
+                            },
+                            enabled = myShifts.isNotEmpty(),
+                            modifier = Modifier.testTag("my_schedule_export_ics")
+                        ) {
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.export_my_ics))
+                        }
 
-                    OutlinedButton(
-                        onClick = onNavigateToTeamSchedule,
-                        modifier = Modifier.testTag("my_schedule_team_button")
-                    ) {
-                        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.full_team_schedule))
+                        OutlinedButton(
+                            onClick = onNavigateToTeamSchedule,
+                            modifier = Modifier.testTag("my_schedule_team_button")
+                        ) {
+                            Icon(Icons.Rounded.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.full_team_schedule))
+                        }
                     }
                 }
             }
@@ -246,78 +205,93 @@ fun MyScheduleScreen(
         nextShift?.let { next ->
             item {
                 val relativeBadge = relativeDayBadge(next.date, todayIso)
-                CadenceCard(
-                    containerColor = PureWhite,
-                    borderColor = Blue700.copy(alpha = 0.35f),
-                    modifier = Modifier
-                        .clickable { detailShift = next }
-                        .testTag("my_next_shift_spotlight")
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                StaggeredEntrance(index = 1) {
+                    CadenceCard(
+                        containerColor = PureWhite,
+                        borderColor = Blue600.copy(alpha = 0.38f),
+                        onClick = { detailShift = next },
+                        modifier = Modifier.testTag("my_next_shift_spotlight")
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        colors = listOf(Blue50, Indigo50.copy(alpha = 0.6f))
+                                    )
+                                )
+                                .padding(12.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Today,
-                                contentDescription = null,
-                                tint = Blue700,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.next_upcoming_shift),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = Blue700
-                            )
-                        }
-                        StatusPill(label = relativeBadge, tone = BadgeTone.INFO)
-                    }
-
-                    Text(
-                        text = next.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Slate900
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.next_shift_meta_format,
-                            formatShiftDayLabel(next.date),
-                            next.startTime,
-                            next.endTime,
-                            FairnessEngine.formatHours(next.durationHours),
-                            next.department
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Slate600
-                    )
-
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = { changeRequestShift = next },
-                            colors = ButtonDefaults.buttonColors(containerColor = Slate900, contentColor = PureWhite),
-                            modifier = Modifier.testTag("next_shift_request_change_button")
-                        ) {
-                            Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.btn_request_change))
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                runCatching {
-                                    context.startActivity(CalendarExportHelper.buildGoogleCalendarIntent(next))
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Today,
+                                            contentDescription = null,
+                                            tint = Blue700,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.next_upcoming_shift),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = Blue700
+                                        )
+                                    }
+                                    StatusPill(label = relativeBadge, tone = BadgeTone.INFO)
                                 }
+
+                                Text(
+                                    text = next.title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = Slate900
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.next_shift_meta_format,
+                                        formatShiftDayLabel(next.date),
+                                        next.startTime,
+                                        next.endTime,
+                                        FairnessEngine.formatHours(next.durationHours),
+                                        next.department
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Slate600
+                                )
                             }
+                        }
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.btn_google_calendar))
+                            Button(
+                                onClick = { changeRequestShift = next },
+                                colors = ButtonDefaults.buttonColors(containerColor = Blue600, contentColor = PureWhite),
+                                modifier = Modifier.testTag("next_shift_request_change_button")
+                            ) {
+                                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.btn_request_change))
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(CalendarExportHelper.buildGoogleCalendarIntent(next))
+                                    }
+                                }
+                            ) {
+                                Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.btn_google_calendar))
+                            }
                         }
                     }
                 }
@@ -326,68 +300,73 @@ fun MyScheduleScreen(
 
         // KPI Row
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                KpiTile(
-                    title = stringResource(R.string.kpi_upcoming_shifts),
-                    value = "${upcomingShifts.size}",
-                    subtitle = stringResource(R.string.hours_assigned_format, FairnessEngine.formatHours(upcomingHours)),
-                    icon = Icons.Rounded.Schedule,
-                    tone = BadgeTone.INFO,
-                    modifier = Modifier.weight(1f)
-                )
-                KpiTile(
-                    title = stringResource(R.string.kpi_completed_shifts),
-                    value = "${completedShifts.size}",
-                    subtitle = stringResource(R.string.hours_worked_format, FairnessEngine.formatHours(completedHours)),
-                    icon = Icons.Rounded.CheckCircle,
-                    tone = BadgeTone.SUCCESS,
-                    modifier = Modifier.weight(1f)
-                )
+            StaggeredEntrance(index = 2) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    KpiTile(
+                        title = stringResource(R.string.kpi_upcoming_shifts),
+                        value = "${upcomingShifts.size}",
+                        subtitle = stringResource(R.string.hours_assigned_format, FairnessEngine.formatHours(upcomingHours)),
+                        icon = Icons.Rounded.Schedule,
+                        tone = BadgeTone.INFO,
+                        modifier = Modifier.weight(1f)
+                    )
+                    KpiTile(
+                        title = stringResource(R.string.kpi_completed_shifts),
+                        value = "${completedShifts.size}",
+                        subtitle = stringResource(R.string.hours_worked_format, FairnessEngine.formatHours(completedHours)),
+                        icon = Icons.Rounded.CheckCircle,
+                        tone = BadgeTone.SUCCESS,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 
         // Filter & Search Card
         item {
-            CadenceCard {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    label = { Text(stringResource(R.string.search_my_shifts_label)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        AnimatedVisibility(
-                            visible = searchQuery.isNotEmpty(),
-                            enter = fadeIn(),
-                            exit = fadeOut()
-                        ) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.clear_search))
+            StaggeredEntrance(index = 3) {
+                CadenceCard {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        label = { Text(stringResource(R.string.search_my_shifts_label)) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                        trailingIcon = {
+                            AnimatedVisibility(
+                                visible = searchQuery.isNotEmpty(),
+                                enter = fadeIn(),
+                                exit = fadeOut()
+                            ) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.clear_search))
+                                }
                             }
-                        }
-                    },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("my_schedule_search")
-                )
+                        },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("my_schedule_search")
+                    )
 
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MyScheduleFilter.entries.forEach { option ->
-                        val count = when (option) {
-                            MyScheduleFilter.UPCOMING -> upcomingShifts.size
-                            MyScheduleFilter.ALL -> myShifts.size
-                            MyScheduleFilter.PENDING_CHANGE -> pendingChangeShifts.size
-                            MyScheduleFilter.COMPLETED -> completedShifts.size
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MyScheduleFilter.entries.forEach { option ->
+                            val count = when (option) {
+                                MyScheduleFilter.UPCOMING -> upcomingShifts.size
+                                MyScheduleFilter.ALL -> myShifts.size
+                                MyScheduleFilter.PENDING_CHANGE -> pendingChangeShifts.size
+                                MyScheduleFilter.COMPLETED -> completedShifts.size
+                            }
+                            FilterChip(
+                                selected = filter == option,
+                                onClick = { filter = option },
+                                label = { Text(stringResource(R.string.filter_count_format, stringResource(option.labelRes), count)) },
+                                modifier = Modifier.testTag(option.tag)
+                            )
                         }
-                        FilterChip(
-                            selected = filter == option,
-                            onClick = { filter = option },
-                            label = { Text(stringResource(R.string.filter_count_format, stringResource(option.labelRes), count)) },
-                            modifier = Modifier.testTag(option.tag)
-                        )
                     }
                 }
             }
@@ -421,7 +400,8 @@ fun MyScheduleScreen(
                         }
                     },
                     onRequestChange = { changeRequestShift = shift },
-                    onLogReport = { onOpenLogReportForShift(shift) }
+                    onLogReport = { onOpenLogReportForShift(shift) },
+                    modifier = Modifier.animateItem()
                 )
             }
         }
@@ -472,7 +452,8 @@ private fun AssignedShiftCard(
     onClick: () -> Unit,
     onAddToCalendar: () -> Unit,
     onRequestChange: () -> Unit,
-    onLogReport: () -> Unit
+    onLogReport: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val statusTone = when (shift.status) {
         ShiftStatus.CONFLICT -> BadgeTone.DANGER
@@ -492,9 +473,8 @@ private fun AssignedShiftCard(
 
     CadenceCard(
         borderColor = borderColor,
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .testTag("my_shift_card_${shift.id}")
+        onClick = onClick,
+        modifier = modifier.testTag("my_shift_card_${shift.id}")
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

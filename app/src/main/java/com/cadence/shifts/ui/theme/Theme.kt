@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
 private val LightColorScheme = lightColorScheme(
-    primary = Blue700,
+    primary = Blue600,
     onPrimary = PureWhite,
     primaryContainer = Blue50,
     onPrimaryContainer = Blue700,
@@ -21,13 +21,13 @@ private val LightColorScheme = lightColorScheme(
     onTertiary = PureWhite,
     tertiaryContainer = Emerald50,
     onTertiaryContainer = Emerald700,
-    background = Slate50,
+    background = CadenceCanvas,
     onBackground = Slate900,
     surface = PureWhite,
     onSurface = Slate900,
     surfaceVariant = Slate100,
     onSurfaceVariant = Slate600,
-    outline = Slate200,
+    outline = CadenceHairline,
     outlineVariant = Slate300,
     error = Rose600,
     onError = PureWhite,
@@ -63,11 +63,11 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 val CadenceShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp)
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable

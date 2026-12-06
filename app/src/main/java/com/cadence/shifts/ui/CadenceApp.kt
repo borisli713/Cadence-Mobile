@@ -5,7 +5,25 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,8 +38,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +57,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Today
@@ -48,13 +69,16 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -77,12 +101,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.Lifecycle
@@ -100,10 +129,13 @@ import com.cadence.shifts.data.repository.CadenceRepository
 import com.cadence.shifts.notifications.BackgroundSyncScheduler
 import com.cadence.shifts.notifications.RealtimeAlertMonitor
 import com.cadence.shifts.ui.auth.AuthScreen
+import com.cadence.shifts.ui.components.BadgeTone
+import com.cadence.shifts.ui.components.CadenceAmbientBackground
 import com.cadence.shifts.ui.components.CadenceCard
 import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSettingsRow
 import com.cadence.shifts.ui.components.PlatformLinksCard
+import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.screens.ManagerApprovalsScreen
 import com.cadence.shifts.ui.screens.MyScheduleScreen
 import com.cadence.shifts.ui.screens.NotificationsScreen
@@ -114,13 +146,21 @@ import com.cadence.shifts.ui.screens.ShiftReportsScreen
 import com.cadence.shifts.ui.screens.TeamHoursScreen
 import com.cadence.shifts.ui.screens.TimeOffRequestsScreen
 import com.cadence.shifts.ui.theme.Amber600
+import com.cadence.shifts.ui.theme.Blue100
 import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
+import com.cadence.shifts.ui.theme.CadenceCanvas
+import com.cadence.shifts.ui.theme.CadenceHairline
+import com.cadence.shifts.ui.theme.HeroMidnightMid
+import com.cadence.shifts.ui.theme.HeroMidnightStart
+import com.cadence.shifts.ui.theme.Indigo600
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose600
+import com.cadence.shifts.ui.theme.Slate100
 import com.cadence.shifts.ui.theme.Slate200
 import com.cadence.shifts.ui.theme.Slate50
+import com.cadence.shifts.ui.theme.Slate500
 import com.cadence.shifts.ui.theme.Slate600
 import com.cadence.shifts.ui.theme.Slate900
 import com.cadence.shifts.ui.viewmodel.CadenceViewModel
@@ -434,17 +474,53 @@ private fun WorkspaceRoot(
 
     when (val pState = profileState) {
         ProfileUiState.Loading -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    CircularProgressIndicator()
-                    Text(
-                        text = stringResource(R.string.loading_workspace),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Slate600
-                    )
+            val infiniteTransition = rememberInfiniteTransition(label = "workspace_loading_pulse")
+            val logoScale by infiniteTransition.animateFloat(
+                initialValue = 0.94f,
+                targetValue = 1.06f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(900, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "loading_logo_scale"
+            )
+            CadenceAmbientBackground {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .graphicsLayer {
+                                    scaleX = logoScale
+                                    scaleY = logoScale
+                                }
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(
+                                    Brush.linearGradient(listOf(HeroMidnightStart, Blue700))
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Schedule,
+                                contentDescription = stringResource(R.string.app_name),
+                                tint = PureWhite,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(26.dp),
+                            strokeWidth = 2.5.dp,
+                            color = Blue600
+                        )
+                        Text(
+                            text = stringResource(R.string.loading_workspace),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Slate600
+                        )
+                    }
                 }
             }
         }
@@ -489,267 +565,372 @@ private fun WorkspaceRoot(
 
                 Scaffold(
                     contentWindowInsets = WindowInsets.safeDrawing,
-                    containerColor = Slate50,
+                    containerColor = Color.Transparent,
                     snackbarHost = { SnackbarHost(snackbarHostState) },
                     topBar = {
-                        TopAppBar(
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = PureWhite,
-                                titleContentColor = Slate900
-                            ),
-                            title = {
-                                Column {
-                                    Text(
-                                        text = stringResource(R.string.app_name),
-                                        style = MaterialTheme.typography.titleLarge
-                                    )
-                                    Text(
-                                        text = stringResource(activeTab.labelRes),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Slate600
-                                    )
-                                }
-                            },
-                            actions = {
-                                if (!useRail) {
-                                    IconButton(
-                                        onClick = { activeTab = CadenceTab.HISTORY },
-                                        modifier = Modifier.testTag("top_history_button")
-                                    ) {
-                                        Icon(Icons.Rounded.History, contentDescription = stringResource(R.string.nav_history))
-                                    }
-
-                                    IconButton(
-                                        onClick = { activeTab = CadenceTab.TIME_OFF },
-                                        modifier = Modifier.testTag("top_timeoff_button")
-                                    ) {
-                                        BadgedBox(
-                                            badge = {
-                                                if (data.pendingTimeOffCount > 0) {
-                                                    Badge { Text("${data.pendingTimeOffCount}") }
+                        Surface(
+                            color = PureWhite.copy(alpha = 0.96f),
+                            shadowElevation = 2.dp
+                        ) {
+                            Column {
+                                TopAppBar(
+                                    colors = TopAppBarDefaults.topAppBarColors(
+                                        containerColor = Color.Transparent,
+                                        titleContentColor = Slate900
+                                    ),
+                                    title = {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(34.dp)
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .background(
+                                                        Brush.linearGradient(listOf(HeroMidnightStart, Blue700))
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Schedule,
+                                                    contentDescription = null,
+                                                    tint = PureWhite,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                            Column {
+                                                Text(
+                                                    text = stringResource(R.string.app_name),
+                                                    style = MaterialTheme.typography.titleLarge,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                AnimatedContent(
+                                                    targetState = activeTab,
+                                                    transitionSpec = {
+                                                        (fadeIn(tween(180)) + slideInVertically { it / 3 }) togetherWith
+                                                            (fadeOut(tween(130)) + slideOutVertically { -it / 3 })
+                                                    },
+                                                    label = "topbar_tab_label"
+                                                ) { tab ->
+                                                    Text(
+                                                        text = stringResource(tab.labelRes),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = Blue700,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
                                                 }
                                             }
-                                        ) {
-                                            Icon(Icons.Rounded.EventBusy, contentDescription = stringResource(R.string.cd_time_off_requests))
                                         }
-                                    }
+                                    },
+                                    actions = {
+                                        if (!useRail) {
+                                            IconButton(
+                                                onClick = { activeTab = CadenceTab.HISTORY },
+                                                modifier = Modifier.testTag("top_history_button")
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.History,
+                                                    contentDescription = stringResource(R.string.nav_history),
+                                                    tint = if (activeTab == CadenceTab.HISTORY) Blue700 else Slate600
+                                                )
+                                            }
 
-                                    IconButton(
-                                        onClick = { activeTab = CadenceTab.NOTIFICATIONS },
-                                        modifier = Modifier.testTag("top_notifications_button")
-                                    ) {
-                                        BadgedBox(
-                                            badge = {
-                                                if (data.unreadNotificationsCount > 0) {
-                                                    Badge { Text("${data.unreadNotificationsCount}") }
+                                            IconButton(
+                                                onClick = { activeTab = CadenceTab.TIME_OFF },
+                                                modifier = Modifier.testTag("top_timeoff_button")
+                                            ) {
+                                                BadgedBox(
+                                                    badge = {
+                                                        if (data.pendingTimeOffCount > 0) {
+                                                            Badge { Text("${data.pendingTimeOffCount}") }
+                                                        }
+                                                    }
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.EventBusy,
+                                                        contentDescription = stringResource(R.string.cd_time_off_requests),
+                                                        tint = if (activeTab == CadenceTab.TIME_OFF) Blue700 else Slate600
+                                                    )
                                                 }
                                             }
+
+                                            IconButton(
+                                                onClick = { activeTab = CadenceTab.NOTIFICATIONS },
+                                                modifier = Modifier.testTag("top_notifications_button")
+                                            ) {
+                                                BadgedBox(
+                                                    badge = {
+                                                        if (data.unreadNotificationsCount > 0) {
+                                                            Badge { Text("${data.unreadNotificationsCount}") }
+                                                        }
+                                                    }
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.Notifications,
+                                                        contentDescription = stringResource(R.string.cd_notifications),
+                                                        tint = if (activeTab == CadenceTab.NOTIFICATIONS) Blue700 else Slate600
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        IconButton(
+                                            onClick = { showProfileDialog = true },
+                                            modifier = Modifier.testTag("top_profile_button")
                                         ) {
-                                            Icon(Icons.Rounded.Notifications, contentDescription = stringResource(R.string.cd_notifications))
+                                            Icon(
+                                                Icons.Rounded.Settings,
+                                                contentDescription = stringResource(R.string.profile_settings),
+                                                tint = Slate900
+                                            )
                                         }
                                     }
-                                }
-
-                                IconButton(
-                                    onClick = { showProfileDialog = true },
-                                    modifier = Modifier.testTag("top_profile_button")
-                                ) {
-                                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.profile_settings))
-                                }
+                                )
+                                HorizontalDivider(thickness = 1.dp, color = CadenceHairline)
                             }
-                        )
+                        }
                     },
                     bottomBar = {
                         if (!useRail) {
-                            NavigationBar(
-                                containerColor = PureWhite,
-                                modifier = Modifier.navigationBarsPadding()
+                            Surface(
+                                color = PureWhite,
+                                shadowElevation = 6.dp
                             ) {
-                                bottomBarTabs.forEach { tab ->
-                                    val selected = activeTab == tab
-                                    val tabLabel = stringResource(tab.labelRes)
-                                    NavigationBarItem(
-                                        selected = selected,
-                                        onClick = { activeTab = tab },
-                                        icon = {
-                                            val badgeCount = when (tab) {
-                                                CadenceTab.APPROVALS -> data.pendingApprovalsCount
-                                                CadenceTab.SCHEDULE -> data.conflictShiftsCount
-                                                else -> 0
-                                            }
-                                            BadgedBox(
-                                                badge = {
-                                                    if (badgeCount > 0) {
-                                                        Badge { Text("$badgeCount") }
+                                Column {
+                                    HorizontalDivider(thickness = 1.dp, color = CadenceHairline)
+                                    NavigationBar(
+                                        containerColor = PureWhite,
+                                        tonalElevation = 0.dp,
+                                        modifier = Modifier.navigationBarsPadding()
+                                    ) {
+                                        bottomBarTabs.forEach { tab ->
+                                            val selected = activeTab == tab
+                                            val tabLabel = stringResource(tab.labelRes)
+                                            NavigationBarItem(
+                                                selected = selected,
+                                                onClick = { activeTab = tab },
+                                                colors = NavigationBarItemDefaults.colors(
+                                                    selectedIconColor = Blue700,
+                                                    selectedTextColor = Blue700,
+                                                    indicatorColor = Blue50,
+                                                    unselectedIconColor = Slate500,
+                                                    unselectedTextColor = Slate500
+                                                ),
+                                                icon = {
+                                                    val badgeCount = when (tab) {
+                                                        CadenceTab.APPROVALS -> data.pendingApprovalsCount
+                                                        CadenceTab.SCHEDULE -> data.conflictShiftsCount
+                                                        else -> 0
                                                     }
-                                                }
-                                            ) {
-                                                Icon(tab.icon, contentDescription = tabLabel)
-                                            }
-                                        },
-                                        label = { Text(tabLabel) },
-                                        modifier = Modifier.testTag("nav_${tab.route}")
-                                    )
+                                                    BadgedBox(
+                                                        badge = {
+                                                            if (badgeCount > 0) {
+                                                                Badge { Text("$badgeCount") }
+                                                            }
+                                                        }
+                                                    ) {
+                                                        Icon(tab.icon, contentDescription = tabLabel)
+                                                    }
+                                                },
+                                                label = {
+                                                    Text(
+                                                        text = tabLabel,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                                    )
+                                                },
+                                                modifier = Modifier.testTag("nav_${tab.route}")
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 ) { innerPadding ->
-                    Row(
+                    CadenceAmbientBackground(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
                     ) {
-                        if (useRail) {
-                            NavigationRail(
-                                containerColor = PureWhite,
-                                modifier = Modifier.fillMaxHeight()
-                            ) {
-                                CadenceTab.entries.forEach { tab ->
-                                    val badgeCount = when (tab) {
-                                        CadenceTab.APPROVALS -> data.pendingApprovalsCount
-                                        CadenceTab.TIME_OFF -> data.pendingTimeOffCount
-                                        CadenceTab.NOTIFICATIONS -> data.unreadNotificationsCount
-                                        CadenceTab.SCHEDULE -> data.conflictShiftsCount
-                                        else -> 0
-                                    }
-                                    val tabLabel = stringResource(tab.labelRes)
-                                    NavigationRailItem(
-                                        selected = activeTab == tab,
-                                        onClick = { activeTab = tab },
-                                        icon = {
-                                            BadgedBox(
-                                                badge = {
-                                                    if (badgeCount > 0) {
-                                                        Badge { Text("$badgeCount") }
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            if (useRail) {
+                                NavigationRail(
+                                    containerColor = PureWhite,
+                                    modifier = Modifier.fillMaxHeight()
+                                ) {
+                                    CadenceTab.entries.forEach { tab ->
+                                        val badgeCount = when (tab) {
+                                            CadenceTab.APPROVALS -> data.pendingApprovalsCount
+                                            CadenceTab.TIME_OFF -> data.pendingTimeOffCount
+                                            CadenceTab.NOTIFICATIONS -> data.unreadNotificationsCount
+                                            CadenceTab.SCHEDULE -> data.conflictShiftsCount
+                                            else -> 0
+                                        }
+                                        val tabLabel = stringResource(tab.labelRes)
+                                        NavigationRailItem(
+                                            selected = activeTab == tab,
+                                            onClick = { activeTab = tab },
+                                            colors = NavigationRailItemDefaults.colors(
+                                                selectedIconColor = Blue700,
+                                                selectedTextColor = Blue700,
+                                                indicatorColor = Blue50,
+                                                unselectedIconColor = Slate500,
+                                                unselectedTextColor = Slate500
+                                            ),
+                                            icon = {
+                                                BadgedBox(
+                                                    badge = {
+                                                        if (badgeCount > 0) {
+                                                            Badge { Text("$badgeCount") }
+                                                        }
                                                     }
+                                                ) {
+                                                    Icon(tab.icon, contentDescription = tabLabel)
                                                 }
-                                            ) {
-                                                Icon(tab.icon, contentDescription = tabLabel)
-                                            }
-                                        },
-                                        label = { Text(tabLabel) },
-                                        modifier = Modifier.testTag("rail_${tab.route}")
-                                    )
+                                            },
+                                            label = { Text(tabLabel) },
+                                            modifier = Modifier.testTag("rail_${tab.route}")
+                                        )
+                                    }
                                 }
                             }
-                        }
 
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.TopCenter
-                        ) {
                             Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .widthIn(max = 1040.dp)
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.TopCenter
                             ) {
-                                when (activeTab) {
-                                    CadenceTab.OVERVIEW -> OverviewScreen(
-                                        data = data,
-                                        openChangeModalInitially = openChangeModalFromWidget,
-                                        onConsumedChangeModal = { openChangeModalFromWidget = false },
-                                        onNavigateToMySchedule = { activeTab = CadenceTab.MY_SCHEDULE },
-                                        onNavigateToSchedule = { activeTab = CadenceTab.SCHEDULE },
-                                        onNavigateToApprovals = { activeTab = CadenceTab.APPROVALS },
-                                        onNavigateToHistory = { activeTab = CadenceTab.HISTORY },
-                                        onNavigateToTimeOff = { activeTab = CadenceTab.TIME_OFF },
-                                        onNavigateToNotifications = { activeTab = CadenceTab.NOTIFICATIONS },
-                                        onOpenLogReport = {
-                                            reportPreselectedShift = null
-                                            openReportModalFromOverview = true
-                                            activeTab = CadenceTab.REPORTS
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .widthIn(max = 1040.dp)
+                                ) {
+                                    AnimatedContent(
+                                        targetState = activeTab,
+                                        transitionSpec = {
+                                            (fadeIn(tween(240, easing = FastOutSlowInEasing)) +
+                                                slideInVertically(
+                                                    animationSpec = spring(
+                                                        dampingRatio = 0.88f,
+                                                        stiffness = Spring.StiffnessMediumLow
+                                                    )
+                                                ) { it / 28 } +
+                                                scaleIn(initialScale = 0.985f, animationSpec = tween(240))) togetherWith
+                                                (fadeOut(tween(150)) + scaleOut(targetScale = 0.99f, animationSpec = tween(150)))
                                         },
-                                        onSubmitScheduleChange = viewModel::submitScheduleChange
-                                    )
+                                        label = "cadence_tab_transition"
+                                    ) { currentTab ->
+                                        when (currentTab) {
+                                            CadenceTab.OVERVIEW -> OverviewScreen(
+                                                data = data,
+                                                openChangeModalInitially = openChangeModalFromWidget,
+                                                onConsumedChangeModal = { openChangeModalFromWidget = false },
+                                                onNavigateToMySchedule = { activeTab = CadenceTab.MY_SCHEDULE },
+                                                onNavigateToSchedule = { activeTab = CadenceTab.SCHEDULE },
+                                                onNavigateToApprovals = { activeTab = CadenceTab.APPROVALS },
+                                                onNavigateToHistory = { activeTab = CadenceTab.HISTORY },
+                                                onNavigateToTimeOff = { activeTab = CadenceTab.TIME_OFF },
+                                                onNavigateToNotifications = { activeTab = CadenceTab.NOTIFICATIONS },
+                                                onOpenLogReport = {
+                                                    reportPreselectedShift = null
+                                                    openReportModalFromOverview = true
+                                                    activeTab = CadenceTab.REPORTS
+                                                },
+                                                onSubmitScheduleChange = viewModel::submitScheduleChange
+                                            )
 
-                                    CadenceTab.MY_SCHEDULE -> MyScheduleScreen(
-                                        data = data,
-                                        onNavigateToTeamSchedule = { activeTab = CadenceTab.SCHEDULE },
-                                        onOpenLogReportForShift = { shift ->
-                                            reportPreselectedShift = shift
-                                            openReportModalFromOverview = true
-                                            activeTab = CadenceTab.REPORTS
-                                        },
-                                        onSubmitScheduleChange = viewModel::submitScheduleChange,
-                                        onUpdateShift = viewModel::updateShift,
-                                        onDeleteShift = viewModel::deleteShift
-                                    )
+                                            CadenceTab.MY_SCHEDULE -> MyScheduleScreen(
+                                                data = data,
+                                                onNavigateToTeamSchedule = { activeTab = CadenceTab.SCHEDULE },
+                                                onOpenLogReportForShift = { shift ->
+                                                    reportPreselectedShift = shift
+                                                    openReportModalFromOverview = true
+                                                    activeTab = CadenceTab.REPORTS
+                                                },
+                                                onSubmitScheduleChange = viewModel::submitScheduleChange,
+                                                onUpdateShift = viewModel::updateShift,
+                                                onDeleteShift = viewModel::deleteShift
+                                            )
 
-                                    CadenceTab.SCHEDULE -> ScheduleFairnessScreen(
-                                        data = data,
-                                        weekSlots = weekSlots,
-                                        busyAction = busyAction,
-                                        onNavigateToMySchedule = { activeTab = CadenceTab.MY_SCHEDULE },
-                                        onArrangeOverlaps = viewModel::arrangeAllOverlapsByFairness,
-                                        onAssignOpenShifts = { viewModel.assignOpenShiftsByFairness(false) },
-                                        onGenerateWeekSchedule = viewModel::generateWeeklySchedule,
-                                        onUpdateWeekSlots = viewModel::updateWeekSlots,
-                                        onCreateShift = viewModel::createShift,
-                                        onUpdateShift = viewModel::updateShift,
-                                        onDeleteShift = viewModel::deleteShift,
-                                        onSubmitScheduleChange = viewModel::submitScheduleChange,
-                                        onSubmitAvailability = viewModel::submitShiftAvailability,
-                                        onWithdrawSubmission = viewModel::withdrawSubmission
-                                    )
+                                            CadenceTab.SCHEDULE -> ScheduleFairnessScreen(
+                                                data = data,
+                                                weekSlots = weekSlots,
+                                                busyAction = busyAction,
+                                                onNavigateToMySchedule = { activeTab = CadenceTab.MY_SCHEDULE },
+                                                onArrangeOverlaps = viewModel::arrangeAllOverlapsByFairness,
+                                                onAssignOpenShifts = { viewModel.assignOpenShiftsByFairness(false) },
+                                                onGenerateWeekSchedule = viewModel::generateWeeklySchedule,
+                                                onUpdateWeekSlots = viewModel::updateWeekSlots,
+                                                onCreateShift = viewModel::createShift,
+                                                onUpdateShift = viewModel::updateShift,
+                                                onDeleteShift = viewModel::deleteShift,
+                                                onSubmitScheduleChange = viewModel::submitScheduleChange,
+                                                onSubmitAvailability = viewModel::submitShiftAvailability,
+                                                onWithdrawSubmission = viewModel::withdrawSubmission
+                                            )
 
-                                    CadenceTab.REPORTS -> ShiftReportsScreen(
-                                        data = data,
-                                        busyAction = busyAction,
-                                        openModalInitially = openReportModalFromOverview,
-                                        initialShiftForReport = reportPreselectedShift,
-                                        onConsumedInitialModal = {
-                                            openReportModalFromOverview = false
-                                            reportPreselectedShift = null
-                                        },
-                                        onSubmitReport = viewModel::submitShiftReport,
-                                        onVerifyOrFlag = viewModel::verifyOrFlagReport
-                                    )
+                                            CadenceTab.REPORTS -> ShiftReportsScreen(
+                                                data = data,
+                                                busyAction = busyAction,
+                                                openModalInitially = openReportModalFromOverview,
+                                                initialShiftForReport = reportPreselectedShift,
+                                                onConsumedInitialModal = {
+                                                    openReportModalFromOverview = false
+                                                    reportPreselectedShift = null
+                                                },
+                                                onSubmitReport = viewModel::submitShiftReport,
+                                                onVerifyOrFlag = viewModel::verifyOrFlagReport
+                                            )
 
-                                    CadenceTab.APPROVALS -> ManagerApprovalsScreen(
-                                        data = data,
-                                        busyAction = busyAction,
-                                        onAcceptAll = viewModel::acceptAllPendingChanges,
-                                        onDecide = viewModel::decideScheduleChange,
-                                        onSubmitScheduleChange = viewModel::submitScheduleChange,
-                                        onNavigateToHistory = { activeTab = CadenceTab.HISTORY }
-                                    )
+                                            CadenceTab.APPROVALS -> ManagerApprovalsScreen(
+                                                data = data,
+                                                busyAction = busyAction,
+                                                onAcceptAll = viewModel::acceptAllPendingChanges,
+                                                onDecide = viewModel::decideScheduleChange,
+                                                onSubmitScheduleChange = viewModel::submitScheduleChange,
+                                                onNavigateToHistory = { activeTab = CadenceTab.HISTORY }
+                                            )
 
-                                    CadenceTab.HISTORY -> ShiftHistoryScreen(
-                                        data = data
-                                    )
+                                            CadenceTab.HISTORY -> ShiftHistoryScreen(
+                                                data = data
+                                            )
 
-                                    CadenceTab.TIME_OFF -> TimeOffRequestsScreen(
-                                        data = data,
-                                        busyAction = busyAction,
-                                        onCreateTimeOff = viewModel::createTimeOffRequest,
-                                        onWithdrawTimeOff = viewModel::withdrawTimeOffRequest,
-                                        onDecideTimeOff = viewModel::decideTimeOffRequest
-                                    )
+                                            CadenceTab.TIME_OFF -> TimeOffRequestsScreen(
+                                                data = data,
+                                                busyAction = busyAction,
+                                                onCreateTimeOff = viewModel::createTimeOffRequest,
+                                                onWithdrawTimeOff = viewModel::withdrawTimeOffRequest,
+                                                onDecideTimeOff = viewModel::decideTimeOffRequest
+                                            )
 
-                                    CadenceTab.NOTIFICATIONS -> NotificationsScreen(
-                                        data = data,
-                                        hasOsNotificationPermission = hasOsNotifPermission,
-                                        isUnrestrictedBattery = isUnrestrictedBattery,
-                                        busyAction = busyAction,
-                                        onRequestOsPermission = {
-                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                            }
-                                        },
-                                        onOpenBatteryDialog = { showBatteryOptimizationDialog = true },
-                                        onSendTestAlert = viewModel::sendTestAlert,
-                                        onMarkAllRead = viewModel::markAllNotificationsRead,
-                                        onToggleRead = viewModel::markNotificationRead
-                                    )
+                                            CadenceTab.NOTIFICATIONS -> NotificationsScreen(
+                                                data = data,
+                                                hasOsNotificationPermission = hasOsNotifPermission,
+                                                isUnrestrictedBattery = isUnrestrictedBattery,
+                                                busyAction = busyAction,
+                                                onRequestOsPermission = {
+                                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                    }
+                                                },
+                                                onOpenBatteryDialog = { showBatteryOptimizationDialog = true },
+                                                onSendTestAlert = viewModel::sendTestAlert,
+                                                onMarkAllRead = viewModel::markAllNotificationsRead,
+                                                onToggleRead = viewModel::markNotificationRead
+                                            )
 
-                                    CadenceTab.TEAM -> TeamHoursScreen(
-                                        data = data,
-                                        busyAction = busyAction,
-                                        onSeedSampleData = viewModel::seedSampleData,
-                                        onAddRosterStaff = viewModel::addRosterMember,
-                                        onToggleManagerRole = viewModel::toggleManagerRole
-                                    )
+                                            CadenceTab.TEAM -> TeamHoursScreen(
+                                                data = data,
+                                                busyAction = busyAction,
+                                                onSeedSampleData = viewModel::seedSampleData,
+                                                onAddRosterStaff = viewModel::addRosterMember,
+                                                onToggleManagerRole = viewModel::toggleManagerRole
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -1011,17 +1192,63 @@ private fun ProfileSettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.profile_settings)) },
+        shape = RoundedCornerShape(24.dp),
+        containerColor = PureWhite,
+        title = { Text(stringResource(R.string.profile_settings), style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.email_role_format, data.profile.email, roleLabel),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Slate600
-                )
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = Blue50.copy(alpha = 0.6f),
+                    border = BorderStroke(1.dp, CadenceHairline)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        val initial = data.profile.displayName.trim().firstOrNull()?.uppercase() ?: "C"
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Brush.linearGradient(listOf(HeroMidnightStart, Blue700))),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = initial,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = PureWhite,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = data.profile.displayName,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = Slate900,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = data.profile.email,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Slate600,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        StatusPill(
+                            label = roleLabel,
+                            tone = if (data.isManager) BadgeTone.INFO else BadgeTone.NEUTRAL
+                        )
+                    }
+                }
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },

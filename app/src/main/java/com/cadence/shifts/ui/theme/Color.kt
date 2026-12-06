@@ -16,6 +16,18 @@ val Slate100 = Color(0xFFF1F5F9)
 val Slate50 = Color(0xFFF8FAFC)
 val PureWhite = Color(0xFFFFFFFF)
 
+// Modern Atmospheric Surfaces & Hero Accents
+val CadenceCanvas = Color(0xFFF3F6FB)
+val CadenceHairline = Color(0xFFE4EBF5)
+val HeroMidnightStart = Color(0xFF0B132B)
+val HeroMidnightMid = Color(0xFF16274F)
+val HeroIndigoEnd = Color(0xFF1D4ED8)
+val Indigo700 = Color(0xFF4338CA)
+val Indigo600 = Color(0xFF4F46E5)
+val Indigo50 = Color(0xFFEEF2FF)
+val Cyan500 = Color(0xFF06B6D4)
+val Cyan50 = Color(0xFFECFEFF)
+
 val Blue700 = Color(0xFF1D4ED8)
 val Blue600 = Color(0xFF2563EB)
 val Blue500 = Color(0xFF3B82F6)

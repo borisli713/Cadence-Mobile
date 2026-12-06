@@ -1,8 +1,14 @@
 package com.cadence.shifts.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +47,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,10 +55,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cadence.shifts.R
 import com.cadence.shifts.data.model.ScheduleChangeType
@@ -61,11 +75,15 @@ import com.cadence.shifts.data.model.WeekSlotConfig
 import com.cadence.shifts.domain.FairnessEngine
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.CadenceSectionHeaderCard
 import com.cadence.shifts.ui.components.EmptyStatePanel
 import com.cadence.shifts.ui.components.StaffHoursBalanceChart
+import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.theme.Blue50
+import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
+import com.cadence.shifts.ui.theme.CadenceHairline
 import com.cadence.shifts.ui.theme.Emerald50
 import com.cadence.shifts.ui.theme.Emerald700
 import com.cadence.shifts.ui.theme.PureWhite
@@ -160,105 +178,151 @@ fun ScheduleFairnessScreen(
     ) {
         // Header + SubTab + Toolbars
         item {
-            CadenceCard {
-                Text(stringResource(R.string.schedule_fairness_title), style = MaterialTheme.typography.headlineSmall, color = Slate900)
-                Text(
-                    text = stringResource(R.string.schedule_fairness_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Slate600
-                )
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ScheduleSubTab.entries.forEach { tab ->
-                        FilterChip(
-                            selected = subTab == tab,
-                            onClick = { subTab = tab },
-                            label = { Text(stringResource(tab.labelRes)) }
-                        )
-                    }
-                }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            StaggeredEntrance(index = 0) {
+                CadenceSectionHeaderCard(
+                    title = stringResource(R.string.schedule_fairness_title),
+                    subtitle = stringResource(R.string.schedule_fairness_subtitle),
+                    icon = Icons.Rounded.CalendarMonth,
+                    tone = BadgeTone.INFO
                 ) {
-                    FilledTonalButton(
-                        onClick = { showAvailabilityDialog = true },
-                        modifier = Modifier.testTag("submit_availability_button")
+                    Surface(
+                        color = Slate100.copy(alpha = 0.9f),
+                        shape = MaterialTheme.shapes.medium,
+                        border = BorderStroke(1.dp, CadenceHairline),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.EventAvailable, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.btn_submit_availability))
-                    }
-
-                    OutlinedButton(
-                        onClick = onNavigateToMySchedule,
-                        modifier = Modifier.testTag("schedule_my_schedule_button")
-                    ) {
-                        Icon(Icons.Rounded.Today, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.btn_my_schedule_count, data.myAssignedShifts.size))
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            if (data.shifts.isNotEmpty()) {
-                                CalendarExportHelper.shareIcsFile(context, data.shifts)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            ScheduleSubTab.entries.forEach { tab ->
+                                val selected = subTab == tab
+                                val bgColor by animateColorAsState(
+                                    targetValue = if (selected) PureWhite else Color.Transparent,
+                                    animationSpec = tween(220),
+                                    label = "schedule_subtab_bg"
+                                )
+                                val fgColor by animateColorAsState(
+                                    targetValue = if (selected) Slate900 else Slate600,
+                                    animationSpec = tween(220),
+                                    label = "schedule_subtab_fg"
+                                )
+                                Surface(
+                                    color = bgColor,
+                                    shape = MaterialTheme.shapes.small,
+                                    shadowElevation = if (selected) 2.dp else 0.dp,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .minimumInteractiveComponentSize()
+                                        .clip(MaterialTheme.shapes.small)
+                                        .clickable(role = Role.Tab) { subTab = tab }
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 8.dp, vertical = 8.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(tab.labelRes),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = fgColor,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
                             }
-                        },
-                        enabled = data.shifts.isNotEmpty()
-                    ) {
-                        Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.btn_export_ics))
+                        }
                     }
-                }
 
-                if (data.isManager) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Button(
-                            onClick = { onGenerateWeekSchedule(weekAnchorDate.format(isoFmt)) },
-                            enabled = busyAction == null,
-                            colors = ButtonDefaults.buttonColors(containerColor = Slate900, contentColor = PureWhite),
-                            modifier = Modifier.testTag("generate_week_button")
-                        ) {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.btn_generate_week))
-                        }
-
-                        Button(
-                            onClick = onArrangeOverlaps,
-                            enabled = busyAction == null && data.conflictShiftsCount > 0,
-                            colors = ButtonDefaults.buttonColors(containerColor = Blue700, contentColor = PureWhite),
-                            modifier = Modifier.testTag("arrange_overlaps_button")
-                        ) {
-                            Icon(Icons.Rounded.Balance, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.btn_arrange_overlaps_count, data.conflictShiftsCount))
-                        }
-
                         FilledTonalButton(
-                            onClick = onAssignOpenShifts,
-                            enabled = busyAction == null && openShiftsCount > 0,
-                            modifier = Modifier.testTag("assign_open_button")
+                            onClick = { showAvailabilityDialog = true },
+                            modifier = Modifier.testTag("submit_availability_button")
                         ) {
-                            Text(stringResource(R.string.btn_assign_open_count, openShiftsCount))
+                            Icon(Icons.Rounded.EventAvailable, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.btn_submit_availability))
                         }
 
-                        OutlinedButton(onClick = { showAddShiftDialog = true }) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.btn_add_shift))
+                        OutlinedButton(
+                            onClick = onNavigateToMySchedule,
+                            modifier = Modifier.testTag("schedule_my_schedule_button")
+                        ) {
+                            Icon(Icons.Rounded.Today, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.btn_my_schedule_count, data.myAssignedShifts.size))
                         }
 
-                        OutlinedButton(onClick = { showWeekSlotsDialog = true }) {
-                            Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.btn_week_slots))
+                        OutlinedButton(
+                            onClick = {
+                                if (data.shifts.isNotEmpty()) {
+                                    CalendarExportHelper.shareIcsFile(context, data.shifts)
+                                }
+                            },
+                            enabled = data.shifts.isNotEmpty()
+                        ) {
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.btn_export_ics))
+                        }
+                    }
+
+                    if (data.isManager) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = { onGenerateWeekSchedule(weekAnchorDate.format(isoFmt)) },
+                                enabled = busyAction == null,
+                                colors = ButtonDefaults.buttonColors(containerColor = Blue600, contentColor = PureWhite),
+                                modifier = Modifier.testTag("generate_week_button")
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.btn_generate_week))
+                            }
+
+                            Button(
+                                onClick = onArrangeOverlaps,
+                                enabled = busyAction == null && data.conflictShiftsCount > 0,
+                                colors = ButtonDefaults.buttonColors(containerColor = Blue700, contentColor = PureWhite),
+                                modifier = Modifier.testTag("arrange_overlaps_button")
+                            ) {
+                                Icon(Icons.Rounded.Balance, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.btn_arrange_overlaps_count, data.conflictShiftsCount))
+                            }
+
+                            FilledTonalButton(
+                                onClick = onAssignOpenShifts,
+                                enabled = busyAction == null && openShiftsCount > 0,
+                                modifier = Modifier.testTag("assign_open_button")
+                            ) {
+                                Text(stringResource(R.string.btn_assign_open_count, openShiftsCount))
+                            }
+
+                            OutlinedButton(onClick = { showAddShiftDialog = true }) {
+                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(stringResource(R.string.btn_add_shift))
+                            }
+
+                            OutlinedButton(onClick = { showWeekSlotsDialog = true }) {
+                                Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(stringResource(R.string.btn_week_slots))
+                            }
                         }
                     }
                 }
@@ -269,7 +333,15 @@ fun ScheduleFairnessScreen(
         when (subTab) {
             ScheduleSubTab.CALENDAR -> {
                 item {
-                    CadenceCard {
+                    StaggeredEntrance(index = 1) {
+                        CadenceCard(
+                            modifier = Modifier.animateContentSize(
+                                animationSpec = spring(
+                                    dampingRatio = 0.85f,
+                                    stiffness = Spring.StiffnessMediumLow
+                                )
+                            )
+                        ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -407,6 +479,7 @@ fun ScheduleFairnessScreen(
                             }
                         }
                     }
+                    }
                 }
             }
 
@@ -449,7 +522,10 @@ fun ScheduleFairnessScreen(
                             ShiftStatus.COMPLETED -> BadgeTone.SUCCESS
                             ShiftStatus.SCHEDULED -> BadgeTone.INFO
                         }
-                        CadenceCard(modifier = Modifier.clickable { detailShift = shift }) {
+                        CadenceCard(
+                            onClick = { detailShift = shift },
+                            modifier = Modifier.animateItem()
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -489,7 +565,7 @@ fun ScheduleFairnessScreen(
                     }
                 } else {
                     items(data.shiftSubmissions, key = { it.id }) { sub ->
-                        CadenceCard {
+                        CadenceCard(modifier = Modifier.animateItem()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,

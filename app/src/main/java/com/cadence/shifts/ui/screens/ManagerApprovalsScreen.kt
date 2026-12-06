@@ -49,7 +49,9 @@ import com.cadence.shifts.data.model.ScheduleChangeType
 import com.cadence.shifts.data.model.Shift
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.CadenceSectionHeaderCard
 import com.cadence.shifts.ui.components.EmptyStatePanel
+import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.theme.Blue700
 import com.cadence.shifts.ui.theme.Emerald600
@@ -101,82 +103,71 @@ fun ManagerApprovalsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            CadenceCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            StaggeredEntrance(index = 0) {
+                CadenceSectionHeaderCard(
+                    title = stringResource(if (data.isManager) R.string.approvals_title_manager else R.string.approvals_title_staff),
+                    subtitle = stringResource(if (data.isManager) R.string.approvals_subtitle_manager else R.string.approvals_subtitle_staff),
+                    icon = Icons.Rounded.FactCheck,
+                    tone = if (pendingCount > 0) BadgeTone.WARNING else BadgeTone.SUCCESS
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(if (data.isManager) R.string.approvals_title_manager else R.string.approvals_title_staff),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = Slate900
-                        )
-                        Text(
-                            text = stringResource(if (data.isManager) R.string.approvals_subtitle_manager else R.string.approvals_subtitle_staff),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Slate600
-                        )
-                    }
-                    if (data.isManager && pendingCount > 0) {
-                        Button(
-                            onClick = onAcceptAll,
-                            enabled = busyAction == null,
-                            colors = ButtonDefaults.buttonColors(containerColor = Emerald600, contentColor = PureWhite),
-                            modifier = Modifier.testTag("accept_all_button")
-                        ) {
-                            Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.accept_all_count, pendingCount))
-                        }
-                    }
-                }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (data.shifts.isNotEmpty()) {
-                        OutlinedButton(
-                            onClick = {
-                                requestDialogShift = data.shifts.firstOrNull { it.assignedUid == data.profile.uid }
-                                    ?: data.shifts.firstOrNull()
-                            },
-                            enabled = busyAction == null,
-                            modifier = Modifier.testTag("approvals_new_request_button")
-                        ) {
-                            Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.new_change_request))
-                        }
-                    }
-
-                    OutlinedButton(
-                        onClick = onNavigateToHistory,
-                        modifier = Modifier.testTag("approvals_shift_history_button")
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.nav_history))
-                    }
-                }
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ApprovalFilter.entries.forEach { item ->
-                        FilterChip(
-                            selected = filter == item,
-                            onClick = { filter = item },
-                            label = {
-                                val baseLabel = stringResource(item.labelRes)
-                                val label = if (item == ApprovalFilter.PENDING) {
-                                    stringResource(R.string.filter_count_format, baseLabel, pendingCount)
-                                } else {
-                                    baseLabel
-                                }
-                                Text(label)
+                        if (data.isManager && pendingCount > 0) {
+                            Button(
+                                onClick = onAcceptAll,
+                                enabled = busyAction == null,
+                                colors = ButtonDefaults.buttonColors(containerColor = Emerald600, contentColor = PureWhite),
+                                modifier = Modifier.testTag("accept_all_button")
+                            ) {
+                                Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.accept_all_count, pendingCount))
                             }
-                        )
+                        }
+
+                        if (data.shifts.isNotEmpty()) {
+                            OutlinedButton(
+                                onClick = {
+                                    requestDialogShift = data.shifts.firstOrNull { it.assignedUid == data.profile.uid }
+                                        ?: data.shifts.firstOrNull()
+                                },
+                                enabled = busyAction == null,
+                                modifier = Modifier.testTag("approvals_new_request_button")
+                            ) {
+                                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.new_change_request))
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = onNavigateToHistory,
+                            modifier = Modifier.testTag("approvals_shift_history_button")
+                        ) {
+                            Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.nav_history))
+                        }
+                    }
+
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ApprovalFilter.entries.forEach { item ->
+                            FilterChip(
+                                selected = filter == item,
+                                onClick = { filter = item },
+                                label = {
+                                    val baseLabel = stringResource(item.labelRes)
+                                    val label = if (item == ApprovalFilter.PENDING) {
+                                        stringResource(R.string.filter_count_format, baseLabel, pendingCount)
+                                    } else {
+                                        baseLabel
+                                    }
+                                    Text(label)
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -198,7 +189,7 @@ fun ManagerApprovalsScreen(
                     ApprovalStatus.PENDING -> BadgeTone.WARNING
                 }
 
-                CadenceCard {
+                CadenceCard(modifier = Modifier.animateItem()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

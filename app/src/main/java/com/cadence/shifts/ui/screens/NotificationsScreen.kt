@@ -37,13 +37,18 @@ import com.cadence.shifts.R
 import com.cadence.shifts.data.model.NotificationCategory
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.CadenceSectionHeaderCard
 import com.cadence.shifts.ui.components.EmptyStatePanel
+import com.cadence.shifts.ui.components.PulsingLiveBadge
+import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.theme.Amber600
 import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue700
+import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Slate200
+import com.cadence.shifts.ui.theme.Slate500
 import com.cadence.shifts.ui.theme.Slate600
 import com.cadence.shifts.ui.theme.Slate900
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
@@ -68,75 +73,83 @@ fun NotificationsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            CadenceCard {
-                Text(stringResource(R.string.notifications_title), style = MaterialTheme.typography.headlineSmall, color = Slate900)
-                Text(
-                    text = stringResource(R.string.notifications_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Slate600
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            StaggeredEntrance(index = 0) {
+                CadenceSectionHeaderCard(
+                    title = stringResource(R.string.notifications_title),
+                    subtitle = stringResource(R.string.notifications_subtitle),
+                    icon = Icons.Rounded.NotificationsActive,
+                    tone = if (bgSyncActive) BadgeTone.INFO else BadgeTone.NEUTRAL,
+                    trailing = {
+                        PulsingLiveBadge(
+                            label = stringResource(if (bgSyncActive) R.string.bg_sync_active else R.string.bg_sync_paused),
+                            dotColor = if (bgSyncActive) Emerald600 else Slate500,
+                            contentColor = if (bgSyncActive) Blue700 else Slate600
+                        )
+                    }
                 ) {
-                    StatusPill(
-                        label = stringResource(if (bgSyncActive) R.string.bg_sync_active else R.string.bg_sync_paused),
-                        tone = if (bgSyncActive) BadgeTone.INFO else BadgeTone.NEUTRAL
-                    )
-                    StatusPill(
-                        label = stringResource(if (isUnrestrictedBattery) R.string.battery_unrestricted else R.string.battery_restricted),
-                        tone = if (isUnrestrictedBattery) BadgeTone.SUCCESS else BadgeTone.WARNING
-                    )
-                }
-                if (!isUnrestrictedBattery) {
-                    Text(
-                        text = stringResource(R.string.battery_warning_inline),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Amber600
-                    )
-                }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (!hasOsNotificationPermission) {
-                        Button(
-                            onClick = onRequestOsPermission,
-                            colors = ButtonDefaults.buttonColors(containerColor = Blue700, contentColor = PureWhite),
-                            modifier = Modifier.testTag("enable_os_notifications_button")
-                        ) {
-                            Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.btn_enable_device_alerts))
-                        }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StatusPill(
+                            label = stringResource(if (bgSyncActive) R.string.bg_sync_active else R.string.bg_sync_paused),
+                            tone = if (bgSyncActive) BadgeTone.INFO else BadgeTone.NEUTRAL
+                        )
+                        StatusPill(
+                            label = stringResource(if (isUnrestrictedBattery) R.string.battery_unrestricted else R.string.battery_restricted),
+                            tone = if (isUnrestrictedBattery) BadgeTone.SUCCESS else BadgeTone.WARNING
+                        )
                     }
                     if (!isUnrestrictedBattery) {
-                        FilledTonalButton(
-                            onClick = onOpenBatteryDialog,
-                            modifier = Modifier.testTag("notifications_battery_fix_button")
-                        ) {
-                            Icon(Icons.Rounded.BatteryAlert, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.btn_set_battery_unrestricted))
-                        }
+                        Text(
+                            text = stringResource(R.string.battery_warning_inline),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Amber600
+                        )
                     }
-                    OutlinedButton(
-                        onClick = onSendTestAlert,
-                        enabled = busyAction == null,
-                        modifier = Modifier.testTag("test_alert_button")
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.btn_test_alert))
-                    }
-                    if (data.unreadNotificationsCount > 0) {
+                        if (!hasOsNotificationPermission) {
+                            Button(
+                                onClick = onRequestOsPermission,
+                                colors = ButtonDefaults.buttonColors(containerColor = Blue700, contentColor = PureWhite),
+                                modifier = Modifier.testTag("enable_os_notifications_button")
+                            ) {
+                                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.btn_enable_device_alerts))
+                            }
+                        }
+                        if (!isUnrestrictedBattery) {
+                            FilledTonalButton(
+                                onClick = onOpenBatteryDialog,
+                                modifier = Modifier.testTag("notifications_battery_fix_button")
+                            ) {
+                                Icon(Icons.Rounded.BatteryAlert, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.btn_set_battery_unrestricted))
+                            }
+                        }
                         OutlinedButton(
-                            onClick = onMarkAllRead,
-                            enabled = busyAction == null
+                            onClick = onSendTestAlert,
+                            enabled = busyAction == null,
+                            modifier = Modifier.testTag("test_alert_button")
                         ) {
-                            Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.btn_mark_all_read_count, data.unreadNotificationsCount))
+                            Text(stringResource(R.string.btn_test_alert))
+                        }
+                        if (data.unreadNotificationsCount > 0) {
+                            OutlinedButton(
+                                onClick = onMarkAllRead,
+                                enabled = busyAction == null
+                            ) {
+                                Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.btn_mark_all_read_count, data.unreadNotificationsCount))
+                            }
                         }
                     }
                 }
@@ -164,7 +177,8 @@ fun NotificationsScreen(
                 }
                 CadenceCard(
                     containerColor = if (!notif.isRead) Blue50.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surface,
-                    borderColor = if (!notif.isRead) Blue700.copy(alpha = 0.35f) else Slate200
+                    borderColor = if (!notif.isRead) Blue700.copy(alpha = 0.35f) else Slate200,
+                    modifier = Modifier.animateItem()
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

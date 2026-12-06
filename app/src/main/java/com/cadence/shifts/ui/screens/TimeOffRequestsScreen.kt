@@ -47,8 +47,11 @@ import com.cadence.shifts.data.model.ApprovalStatus
 import com.cadence.shifts.data.model.TimeOffRequest
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.CadenceSectionHeaderCard
 import com.cadence.shifts.ui.components.EmptyStatePanel
+import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
+import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose600
@@ -95,38 +98,32 @@ fun TimeOffRequestsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            CadenceCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            StaggeredEntrance(index = 0) {
+                CadenceSectionHeaderCard(
+                    title = stringResource(R.string.time_off_title),
+                    subtitle = stringResource(R.string.time_off_subtitle),
+                    icon = Icons.Rounded.EventBusy,
+                    tone = BadgeTone.VIOLET,
+                    trailing = {
+                        Button(
+                            onClick = { showCreateDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = Blue600, contentColor = PureWhite),
+                            modifier = Modifier.testTag("request_time_off_button")
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(stringResource(R.string.btn_request))
+                        }
+                    }
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.time_off_title), style = MaterialTheme.typography.headlineSmall, color = Slate900)
-                        Text(
-                            text = stringResource(R.string.time_off_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Slate600
-                        )
-                    }
-                    Button(
-                        onClick = { showCreateDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = Slate900, contentColor = PureWhite),
-                        modifier = Modifier.testTag("request_time_off_button")
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.btn_request))
-                    }
-                }
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TimeOffFilter.entries.forEach { item ->
-                        FilterChip(
-                            selected = filter == item,
-                            onClick = { filter = item },
-                            label = { Text(stringResource(item.labelRes)) }
-                        )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TimeOffFilter.entries.forEach { item ->
+                            FilterChip(
+                                selected = filter == item,
+                                onClick = { filter = item },
+                                label = { Text(stringResource(item.labelRes)) }
+                            )
+                        }
                     }
                 }
             }
@@ -153,7 +150,7 @@ fun TimeOffRequestsScreen(
                     ChronoUnit.DAYS.between(s, e) + 1
                 }.getOrDefault(1L)
 
-                CadenceCard {
+                CadenceCard(modifier = Modifier.animateItem()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

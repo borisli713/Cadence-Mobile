@@ -28,7 +28,6 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -56,11 +54,12 @@ import com.cadence.shifts.data.model.ScheduleChangeRequest
 import com.cadence.shifts.data.model.ScheduleChangeType
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.CadenceSectionHeaderCard
 import com.cadence.shifts.ui.components.EmptyStatePanel
 import com.cadence.shifts.ui.components.KpiTile
+import com.cadence.shifts.ui.components.PulsingLiveBadge
+import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
-import com.cadence.shifts.ui.theme.Blue50
-import com.cadence.shifts.ui.theme.Blue700
 import com.cadence.shifts.ui.theme.Emerald50
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.Emerald700
@@ -69,8 +68,6 @@ import com.cadence.shifts.ui.theme.Rose50
 import com.cadence.shifts.ui.theme.Rose600
 import com.cadence.shifts.ui.theme.Rose700
 import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.ui.theme.Slate50
 import com.cadence.shifts.ui.theme.Slate600
 import com.cadence.shifts.ui.theme.Slate900
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
@@ -138,99 +135,55 @@ fun ShiftHistoryScreen(
     ) {
         // Header Card with Live Sync Indicator & Filters
         item {
-            CadenceCard {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            brush = Brush.horizontalGradient(listOf(Blue50, Slate50)),
-                            shape = RoundedCornerShape(10.dp)
-                        )
-                        .padding(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.nav_history),
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = Slate900
-                            )
-                            Text(
-                                text = stringResource(if (data.isManager) R.string.history_subtitle_manager else R.string.history_subtitle_staff),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Slate600
-                            )
-                        }
-                        Surface(
-                            color = PureWhite,
-                            shape = RoundedCornerShape(999.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Slate200)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Sync,
-                                    contentDescription = stringResource(R.string.synced_with_web),
-                                    tint = Blue700,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.live_sync),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Blue700
-                                )
-                            }
-                        }
+            StaggeredEntrance(index = 0) {
+                CadenceSectionHeaderCard(
+                    title = stringResource(R.string.nav_history),
+                    subtitle = stringResource(if (data.isManager) R.string.history_subtitle_manager else R.string.history_subtitle_staff),
+                    icon = Icons.Rounded.History,
+                    tone = BadgeTone.VIOLET,
+                    trailing = {
+                        PulsingLiveBadge(label = stringResource(R.string.live_sync))
                     }
-                }
-
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    label = { Text(stringResource(R.string.search_history_label)) },
-                    leadingIcon = {
-                        Icon(Icons.Rounded.Search, contentDescription = null)
-                    },
-                    trailingIcon = {
-                        AnimatedVisibility(
-                            visible = searchQuery.isNotEmpty(),
-                            enter = fadeIn(),
-                            exit = fadeOut()
-                        ) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.clear_search))
+                ) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        label = { Text(stringResource(R.string.search_history_label)) },
+                        leadingIcon = {
+                            Icon(Icons.Rounded.Search, contentDescription = null)
+                        },
+                        trailingIcon = {
+                            AnimatedVisibility(
+                                visible = searchQuery.isNotEmpty(),
+                                enter = fadeIn(),
+                                exit = fadeOut()
+                            ) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.clear_search))
+                                }
                             }
-                        }
-                    },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("shift_history_search")
-                )
+                        },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("shift_history_search")
+                    )
 
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ShiftHistoryFilter.entries.forEach { option ->
-                        val count = when (option) {
-                            ShiftHistoryFilter.ALL -> resolvedRequests.size
-                            ShiftHistoryFilter.APPROVED -> approvedCount
-                            ShiftHistoryFilter.REJECTED -> rejectedCount
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ShiftHistoryFilter.entries.forEach { option ->
+                            val count = when (option) {
+                                ShiftHistoryFilter.ALL -> resolvedRequests.size
+                                ShiftHistoryFilter.APPROVED -> approvedCount
+                                ShiftHistoryFilter.REJECTED -> rejectedCount
+                            }
+                            FilterChip(
+                                selected = filter == option,
+                                onClick = { filter = option },
+                                label = { Text(stringResource(R.string.filter_count_format, stringResource(option.labelRes), count)) },
+                                modifier = Modifier.testTag(option.tag)
+                            )
                         }
-                        FilterChip(
-                            selected = filter == option,
-                            onClick = { filter = option },
-                            label = { Text(stringResource(R.string.filter_count_format, stringResource(option.labelRes), count)) },
-                            modifier = Modifier.testTag(option.tag)
-                        )
                     }
                 }
             }
@@ -238,26 +191,28 @@ fun ShiftHistoryScreen(
 
         // Summary KPI Row
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                KpiTile(
-                    title = stringResource(R.string.kpi_approved_requests),
-                    value = "$approvedCount",
-                    subtitle = stringResource(R.string.applied_to_schedule),
-                    icon = Icons.Rounded.CheckCircle,
-                    tone = BadgeTone.SUCCESS,
-                    modifier = Modifier.weight(1f)
-                )
-                KpiTile(
-                    title = stringResource(R.string.kpi_rejected_requests),
-                    value = "$rejectedCount",
-                    subtitle = stringResource(R.string.declined_by_manager),
-                    icon = Icons.Rounded.Cancel,
-                    tone = BadgeTone.DANGER,
-                    modifier = Modifier.weight(1f)
-                )
+            StaggeredEntrance(index = 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    KpiTile(
+                        title = stringResource(R.string.kpi_approved_requests),
+                        value = "$approvedCount",
+                        subtitle = stringResource(R.string.applied_to_schedule),
+                        icon = Icons.Rounded.CheckCircle,
+                        tone = BadgeTone.SUCCESS,
+                        modifier = Modifier.weight(1f)
+                    )
+                    KpiTile(
+                        title = stringResource(R.string.kpi_rejected_requests),
+                        value = "$rejectedCount",
+                        subtitle = stringResource(R.string.declined_by_manager),
+                        icon = Icons.Rounded.Cancel,
+                        tone = BadgeTone.DANGER,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 
@@ -279,7 +234,10 @@ fun ShiftHistoryScreen(
             }
         } else {
             items(filteredHistory, key = { it.id }) { req ->
-                ShiftHistoryItemCard(req = req)
+                ShiftHistoryItemCard(
+                    req = req,
+                    modifier = Modifier.animateItem()
+                )
             }
         }
 
@@ -289,7 +247,10 @@ fun ShiftHistoryScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ShiftHistoryItemCard(req: ScheduleChangeRequest) {
+private fun ShiftHistoryItemCard(
+    req: ScheduleChangeRequest,
+    modifier: Modifier = Modifier
+) {
     val isApproved = req.status == ApprovalStatus.APPROVED
     val statusLabel = stringResource(if (isApproved) R.string.approval_approved else R.string.status_rejected)
     val statusTone = if (isApproved) BadgeTone.SUCCESS else BadgeTone.DANGER
@@ -313,7 +274,7 @@ private fun ShiftHistoryItemCard(req: ScheduleChangeRequest) {
     CadenceCard(
         containerColor = PureWhite,
         borderColor = accentBorder,
-        modifier = Modifier.testTag("history_card_${req.id}")
+        modifier = modifier.testTag("history_card_${req.id}")
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
