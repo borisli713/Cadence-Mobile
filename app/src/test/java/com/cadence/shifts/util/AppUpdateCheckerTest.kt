@@ -178,4 +178,37 @@ class AppUpdateCheckerTest {
             assertEquals(InstallSource.FDROID, info.installSource)
         }
     }
+
+    @Test
+    fun fdroidUriHelpers_stripEmbeddedHttpSchemesAndExtractValidDeepLink() {
+        assertEquals(
+            "fdroidrepos://borisli713.github.io/Cadence-Mobile/repo?fingerprint=ABCDEF0123",
+            AppUpdateChecker.normalizeFdroidRepoUri(
+                "fdroidrepos://http://borisli713.github.io/Cadence-Mobile/repo?fingerprint=ABCDEF0123"
+            )
+        )
+        assertEquals(
+            "fdroidrepos://borisli713.github.io/Cadence-Mobile/repo?fingerprint=ABCDEF0123",
+            AppUpdateChecker.normalizeFdroidRepoUri(
+                "fdroidrepos://https://borisli713.github.io/Cadence-Mobile/repo?fingerprint=ABCDEF0123"
+            )
+        )
+        assertEquals(
+            "fdroidrepos://borisli713.github.io/Cadence-Mobile/repo?fingerprint=AA11BB22",
+            AppUpdateChecker.buildFdroidRepoUri(
+                repoUrl = "https://borisli713.github.io/Cadence-Mobile/repo",
+                fingerprint = "aa:11:bb:22"
+            )
+        )
+
+        val html = """
+            <div class="status-pill"><span>Latest Release • v1.3.0</span></div>
+            <a class="btn btn-primary" href="fdroidrepos://http://borisli713.github.io/Cadence-Mobile/repo?fingerprint=DEADBEEF">Open in F-Droid</a>
+        """.trimIndent()
+        val parsed = AppUpdateChecker.parsePagesIndexHtmlFallback(html)
+        assertEquals(
+            "fdroidrepos://borisli713.github.io/Cadence-Mobile/repo?fingerprint=DEADBEEF",
+            parsed?.fdroidRepoUri
+        )
+    }
 }

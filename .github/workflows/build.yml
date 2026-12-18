@@ -290,8 +290,14 @@ jobs:
           FINGERPRINT=$(keytool -list -v -keystore keystore.jks -alias "$ALIAS" -storepass "$KEY_STORE_PASSWORD" \
             | sed -n 's/.*SHA256:[[:space:]]*//p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')
 
-          REPO_URL="http://borisli713.github.io/Cadence-Mobile/repo"
-          FDROID_URI="fdroidrepos://${REPO_URL}?fingerprint=${FINGERPRINT}"
+          REPO_URL="https://borisli713.github.io/Cadence-Mobile/repo"
+          REPO_HOST_PATH="${REPO_URL#https://}"
+          REPO_HOST_PATH="${REPO_HOST_PATH#http://}"
+          if [ -n "$FINGERPRINT" ]; then
+            FDROID_URI="fdroidrepos://${REPO_HOST_PATH}?fingerprint=${FINGERPRINT}"
+          else
+            FDROID_URI="fdroidrepos://${REPO_HOST_PATH}"
+          fi
 
           cd site
           cat > config.yml <<EOF

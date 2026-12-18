@@ -36,7 +36,8 @@ data class RemoteReleaseInfo(
     val versionCode: Long? = null,
     val releaseNotes: String = "",
     val downloadPageUrl: String,
-    val checkedFromSource: InstallSource
+    val checkedFromSource: InstallSource,
+    val fdroidRepoUri: String? = null
 )
 
 data class UpdateCheckResult(
@@ -54,6 +55,8 @@ object AppUpdateChecker {
         "https://github.com/borisli713/Cadence-Mobile/releases/latest"
     const val FDROID_REPO_PAGE_URL =
         "https://borisli713.github.io/Cadence-Mobile/"
+    const val FDROID_REPO_URL =
+        "https://borisli713.github.io/Cadence-Mobile/repo"
     const val FDROID_INDEX_V2_URL =
         "https://borisli713.github.io/Cadence-Mobile/repo/index-v2.json"
     const val FDROID_INDEX_V1_URL =
@@ -351,8 +354,54 @@ object AppUpdateChecker {
             versionCode = null,
             releaseNotes = "",
             downloadPageUrl = FDROID_REPO_PAGE_URL,
-            checkedFromSource = InstallSource.FDROID
+            checkedFromSource = InstallSource.FDROID,
+            fdroidRepoUri = extractFdroidUriFromHtml(htmlText)
         )
+    }
+
+    internal fun extractFdroidUriFromHtml(htmlText: String): String? {
+        val match = Regex("""href\s*=\s*["'](fdroidrepos?://[^"']+)["']""", RegexOption.IGNORE_CASE)
+            .find(htmlText)
+            ?: return null
+        return normalizeFdroidRepoUri(match.groupValues[1]).takeIf { it.isNotBlank() }
+    }
+
+    fun buildFdroidRepoUri(
+        repoUrl: String = FDROID_REPO_URL,
+        fingerprint: String? = null
+    ): String {
+        val trimmed = repoUrl.trim()
+            .removePrefix("fdroidrepos://")
+            .removePrefix("fdroidrepo://")
+            .removePrefix("https://")
+            .removePrefix("http://")
+            .trimStart('/')
+        if (trimmed.isBlank()) return ""
+        val cleanFp = fingerprint?.trim()
+            ?.replace(":", "")
+            ?.uppercase()
+            ?.takeIf { it.isNotBlank() }
+        return if (cleanFp != null) {
+            "fdroidrepos://$trimmed?fingerprint=$cleanFp"
+        } else {
+            "fdroidrepos://$trimmed"
+        }
+    }
+
+    fun normalizeFdroidRepoUri(rawUri: String): String {
+        val trimmed = rawUri.trim()
+        if (trimmed.isBlank()) return ""
+        val lower = trimmed.lowercase()
+        val scheme = when {
+            lower.startsWith("fdroidrepos://") -> "fdroidrepos://"
+            lower.startsWith("fdroidrepo://") -> "fdroidrepo://"
+            else -> return trimmed
+        }
+        val remainder = trimmed.substring(scheme.length)
+            .replaceFirst(Regex("^https?://", RegexOption.IGNORE_CASE), "")
+            .trimStart('/')
+        if (remainder.isBlank()) return ""
+        return scheme + remainder
     }
 
     private fun isRemoteNewer(candidate: RemoteReleaseInfo, currentBest: RemoteReleaseInfo): Boolean {
@@ -419,14 +468,62 @@ object AppUpdateChecker {
         return if (joined.length > 260) joined.take(257).trimEnd() + "…" else joined
     }
 
+    fun openFdroidRepo(
+        context: Context,
+        installSource: InstallSource,
+        preferredClientPackage: String? = null,
+        fdroidRepoUri: String? = null
+    ) {
+        val normalizedClient = preferredClientPackage?.trim()?.takeIf { pkg ->
+            val lower = pkg.lowercase()
+            lower in FDROID_CLIENT_PACKAGES ||
+                lower.contains("fdroid") ||
+                lower.contains("droidify") ||
+                lower.contains("neostore")
+        }
+
+        if (installSource == InstallSource.FDROID && normalizedClient != null) {
+            val detailsIntent = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("market://details?id=${context.packageName}")
+            ).apply {
+                setPackage(normalizedClient)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            val openedDetails = runCatching {
+                context.startActivity(detailsIntent)
+            }.isSuccess
+            if (openedDetails) return
+        }
+
+        val normalizedDeepLink = fdroidRepoUri
+            ?.let(::normalizeFdroidRepoUri)
+            ?.takeIf { it.isNotBlank() }
+        if (normalizedDeepLink != null) {
+            val repoIntent = Intent(Intent.ACTION_VIEW, Uri.parse(normalizedDeepLink)).apply {
+                if (normalizedClient != null) {
+                    setPackage(normalizedClient)
+                }
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            val openedRepo = runCatching {
+                context.startActivity(repoIntent)
+            }.isSuccess
+            if (openedRepo) return
+        }
+
+        openUrl(context, FDROID_REPO_PAGE_URL)
+    }
+
     fun openUrl(context: Context, url: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        val targetUrl = normalizeFdroidRepoUri(url)
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching {
             context.startActivity(intent)
         }.onFailure { error ->
-            Log.w(TAG, "Unable to open update URL $url: ${error.message}")
+            Log.w(TAG, "Unable to open update URL $targetUrl: ${error.message}")
         }
     }
 }

@@ -350,6 +350,15 @@ fun CadenceApp(
                 showUpdateDialog = false
                 AppUpdateChecker.openUrl(context, url)
             },
+            onOpenFdroid = {
+                showUpdateDialog = false
+                AppUpdateChecker.openFdroidRepo(
+                    context = context,
+                    installSource = activeUpdate.installed.installSource,
+                    preferredClientPackage = activeUpdate.installed.primaryInstallerPackage,
+                    fdroidRepoUri = activeUpdate.latest.fdroidRepoUri
+                )
+            },
             onDismiss = { showUpdateDialog = false }
         )
     }
@@ -1093,6 +1102,7 @@ private fun BatteryOptimizationDialog(
 private fun AppUpdateDialog(
     result: UpdateCheckResult,
     onOpenUrl: (String) -> Unit,
+    onOpenFdroid: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val source = result.installed.installSource
@@ -1163,7 +1173,7 @@ private fun AppUpdateDialog(
 
                 if (source == InstallSource.DIRECT_OR_UNKNOWN) {
                     OutlinedButton(
-                        onClick = { onOpenUrl(AppUpdateChecker.FDROID_REPO_PAGE_URL) },
+                        onClick = onOpenFdroid,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("update_dialog_open_fdroid_secondary")
@@ -1181,13 +1191,14 @@ private fun AppUpdateDialog(
                 InstallSource.GITHUB -> stringResource(R.string.update_open_github)
                 InstallSource.DIRECT_OR_UNKNOWN -> stringResource(R.string.update_open_github)
             }
-            val primaryUrl = when (source) {
-                InstallSource.FDROID -> AppUpdateChecker.FDROID_REPO_PAGE_URL
-                InstallSource.GITHUB -> result.latest.downloadPageUrl
-                InstallSource.DIRECT_OR_UNKNOWN -> result.latest.downloadPageUrl
-            }
             Button(
-                onClick = { onOpenUrl(primaryUrl) },
+                onClick = {
+                    if (source == InstallSource.FDROID) {
+                        onOpenFdroid()
+                    } else {
+                        onOpenUrl(result.latest.downloadPageUrl)
+                    }
+                },
                 modifier = Modifier.testTag("update_dialog_open_primary")
             ) {
                 Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
