@@ -139,9 +139,9 @@
     <string name="install_source_direct">直接安装 APK</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">允许无限制电池使用</string>
-    <string name="battery_dialog_body">Android 电池优化可能会在后台暂停 Cadence，导致班次审批和提醒需等您打开应用后才会显示。</string>
-    <string name="battery_dialog_steps">如需即时接收班次通知：\n1. 点击“打开应用设置”\n2. 选择“应用电池用量”（或“电池”）\n3. 选择“无限制”</string>
+    <string name="battery_dialog_title">使用“优化”电池模式</string>
+    <string name="battery_dialog_body">Cadence 采用低功耗后台同步检查班次审批与通知。选择“优化”模式即可在应用关闭时可靠接收通知，同时避免过度耗电。</string>
+    <string name="battery_dialog_steps">建议的电池设置：\n1. 点击“打开应用设置”\n2. 选择“电池”（或“应用电池用量”）\n3. 选择“优化”</string>
     <string name="battery_dialog_open_settings">打开应用设置</string>
     <string name="battery_dialog_all_list">电池优化列表</string>
     <string name="battery_dialog_later">稍后</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">当班次获批、被拒、按公平性重排或汇报通过验证时，在后台实时推送通知。</string>
     <string name="bg_sync_active">后台同步：运行中</string>
     <string name="bg_sync_paused">后台同步：已暂停</string>
+    <string name="battery_optimised">电池：已优化</string>
     <string name="battery_unrestricted">电池：无限制</string>
     <string name="battery_restricted">电池：受限</string>
-    <string name="battery_warning_inline">Android 电池优化可能会延迟通知，直到您打开应用。请将电池用量设为“无限制”以实现即时送达。</string>
+    <string name="battery_warning_inline">Cadence 当前处于“受限”电池模式，应用关闭时将拦截班次通知。请切换为“优化”模式，以低功耗可靠接收提醒。</string>
+    <string name="battery_unrestricted_tip">当前电池用量为“无限制”。您可在系统设置中切换为“优化”，在保持通知正常送达的同时更省电。</string>
     <string name="btn_enable_device_alerts">启用设备通知</string>
     <string name="btn_set_battery_unrestricted">将电池设为无限制</string>
+    <string name="btn_set_battery_optimised">将电池设为优化</string>
+    <string name="btn_battery_settings">电池设置</string>
     <string name="btn_test_alert">测试通知</string>
     <string name="btn_mark_all_read_count">全部标为已读 (%1$d)</string>
     <string name="btn_mark_unread">标为未读</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">运营部</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">早上好</string>
+    <string name="welcome_greeting_afternoon">下午好</string>
+    <string name="welcome_greeting_evening">晚上好</string>
+    <string name="welcome_opening_personal">欢迎回来，%1$s</string>
+    <string name="welcome_opening_generic">欢迎使用 Cadence</string>
 </resources>

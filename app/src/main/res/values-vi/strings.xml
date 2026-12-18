@@ -139,9 +139,9 @@
     <string name="install_source_direct">APK trực tiếp</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">Cho phép dùng pin không hạn chế</string>
-    <string name="battery_dialog_body">Tính năng tối ưu hóa pin của Android có thể tạm dừng Cadence ở chế độ nền, khiến phê duyệt và cảnh báo ca làm chỉ hiện khi bạn mở ứng dụng.</string>
-    <string name="battery_dialog_steps">Để nhận thông báo ca làm tức thì:\n1. Nhấn Mở cài đặt ứng dụng\n2. Chọn Mức sử dụng pin của ứng dụng (hoặc Pin)\n3. Chọn Không hạn chế</string>
+    <string name="battery_dialog_title">Dùng chế độ pin Tối ưu hóa</string>
+    <string name="battery_dialog_body">Cadence kiểm tra phê duyệt và thông báo ca làm bằng đồng bộ nền tiết kiệm pin. Chọn Tối ưu hóa giúp thông báo vẫn đến khi đóng ứng dụng mà không hao pin.</string>
+    <string name="battery_dialog_steps">Thiết lập pin khuyến nghị:\n1. Nhấn Mở cài đặt ứng dụng\n2. Chọn Pin (hoặc Mức sử dụng pin của ứng dụng)\n3. Chọn Tối ưu hóa</string>
     <string name="battery_dialog_open_settings">Mở cài đặt ứng dụng</string>
     <string name="battery_dialog_all_list">Danh sách pin</string>
     <string name="battery_dialog_later">Để sau</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">Gửi thông báo nền theo thời gian thực khi ca được duyệt, từ chối, điều phối lại hoặc báo cáo được xác minh.</string>
     <string name="bg_sync_active">Đồng bộ nền: Hoạt động</string>
     <string name="bg_sync_paused">Đồng bộ nền: Tạm dừng</string>
+    <string name="battery_optimised">Pin: Tối ưu hóa</string>
     <string name="battery_unrestricted">Pin: Không hạn chế</string>
     <string name="battery_restricted">Pin: Bị hạn chế</string>
-    <string name="battery_warning_inline">Tối ưu hóa pin Android có thể làm trễ thông báo đến khi bạn mở ứng dụng. Hãy đặt mức sử dụng pin thành Không hạn chế để nhận tức thì.</string>
+    <string name="battery_warning_inline">Cadence đang ở chế độ pin Bị hạn chế, chặn thông báo ca làm khi đóng ứng dụng. Hãy chuyển sang Tối ưu hóa để nhận thông báo ổn định mà không hao pin.</string>
+    <string name="battery_unrestricted_tip">Mức dùng pin đang là Không hạn chế. Bạn có thể chuyển sang Tối ưu hóa trong cài đặt Android để tiết kiệm pin mà vẫn nhận đủ thông báo.</string>
     <string name="btn_enable_device_alerts">Bật cảnh báo thiết bị</string>
     <string name="btn_set_battery_unrestricted">Đặt pin không hạn chế</string>
+    <string name="btn_set_battery_optimised">Đặt pin sang Tối ưu hóa</string>
+    <string name="btn_battery_settings">Cài đặt pin</string>
     <string name="btn_test_alert">Thử thông báo</string>
     <string name="btn_mark_all_read_count">Đánh dấu đã đọc hết (%1$d)</string>
     <string name="btn_mark_unread">Đánh dấu chưa đọc</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">Vận hành</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">Chào buổi sáng</string>
+    <string name="welcome_greeting_afternoon">Chào buổi chiều</string>
+    <string name="welcome_greeting_evening">Chào buổi tối</string>
+    <string name="welcome_opening_personal">Chào mừng trở lại, %1$s</string>
+    <string name="welcome_opening_generic">Chào mừng đến với Cadence</string>
 </resources>

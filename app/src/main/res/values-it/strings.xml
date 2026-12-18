@@ -139,9 +139,9 @@
     <string name="install_source_direct">APK diretto</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">Consenti utilizzo batteria senza restrizioni</string>
-    <string name="battery_dialog_body">L\'ottimizzazione della batteria di Android può mettere in pausa Cadence in background, ritardando approvazioni e avvisi finché non apri l\'app.</string>
-    <string name="battery_dialog_steps">Per ricevere notifiche istantanee sui turni:\n1. Tocca Apri impostazioni app\n2. Seleziona Utilizzo batteria app (o Batteria)\n3. Scegli Senza restrizioni</string>
+    <string name="battery_dialog_title">Usa modalità batteria Ottimizzata</string>
+    <string name="battery_dialog_body">Cadence controlla approvazioni e avvisi tramite una sincronizzazione in background a basso consumo. Scegliendo Ottimizzata le notifiche arrivano anche ad app chiusa senza scaricare la batteria.</string>
+    <string name="battery_dialog_steps">Impostazione consigliata:\n1. Tocca Apri impostazioni app\n2. Seleziona Batteria (o Utilizzo batteria app)\n3. Scegli Ottimizzata</string>
     <string name="battery_dialog_open_settings">Apri impostazioni app</string>
     <string name="battery_dialog_all_list">Elenco batteria</string>
     <string name="battery_dialog_later">Più tardi</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">Consegna in tempo reale in background quando i turni vengono approvati, rifiutati, riassegnati o i report verificati.</string>
     <string name="bg_sync_active">Sync in background: Attiva</string>
     <string name="bg_sync_paused">Sync in background: In pausa</string>
+    <string name="battery_optimised">Batteria: Ottimizzata</string>
     <string name="battery_unrestricted">Batteria: Senza restrizioni</string>
     <string name="battery_restricted">Batteria: Limitata</string>
-    <string name="battery_warning_inline">L\'ottimizzazione batteria di Android può ritardare le notifiche finché non apri l\'app. Imposta su Senza restrizioni per avvisi istantanei.</string>
+    <string name="battery_warning_inline">Cadence è impostato su Batteria Limitata, che blocca le notifiche quando l\'app è chiusa. Passa a Ottimizzata per avvisi affidabili senza consumare la batteria.</string>
+    <string name="battery_unrestricted_tip">La batteria è su Senza restrizioni. Puoi passare a Ottimizzata nelle impostazioni Android per risparmiare batteria mantenendo attivi gli avvisi.</string>
     <string name="btn_enable_device_alerts">Attiva avvisi dispositivo</string>
     <string name="btn_set_battery_unrestricted">Imposta batteria senza restrizioni</string>
+    <string name="btn_set_battery_optimised">Imposta batteria su Ottimizzata</string>
+    <string name="btn_battery_settings">Impostazioni batteria</string>
     <string name="btn_test_alert">Avviso di test</string>
     <string name="btn_mark_all_read_count">Segna tutti letti (%1$d)</string>
     <string name="btn_mark_unread">Segna non letto</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">Operazioni</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">Buongiorno</string>
+    <string name="welcome_greeting_afternoon">Buon pomeriggio</string>
+    <string name="welcome_greeting_evening">Buonasera</string>
+    <string name="welcome_opening_personal">Bentornato, %1$s</string>
+    <string name="welcome_opening_generic">Benvenuto in Cadence</string>
 </resources>

@@ -34,11 +34,11 @@ class ServiceRestartReceiver : BroadcastReceiver() {
                     runCatching { RealtimeAlertMonitor.pollServerOnce(appContext) }.getOrNull()
                 }
                 completed = polled != null
-                if (polled != false) {
+                if (polled != false && !RealtimeAlertMonitor.isForeground()) {
                     BackgroundSyncScheduler.scheduleNextBackgroundAlarm(appContext, forceReschedule = true)
                 }
             } finally {
-                if (!completed) {
+                if (!completed && !RealtimeAlertMonitor.isForeground()) {
                     BackgroundSyncScheduler.enqueueImmediateSync(appContext)
                     BackgroundSyncScheduler.scheduleNextBackgroundAlarm(appContext, forceReschedule = true)
                 }

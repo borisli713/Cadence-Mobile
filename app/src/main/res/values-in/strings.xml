@@ -139,9 +139,9 @@
     <string name="install_source_direct">APK Langsung</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">Izinkan Penggunaan Baterai Tanpa Batas</string>
-    <string name="battery_dialog_body">Pengoptimalan baterai Android dapat menjeda Cadence di latar belakang sehingga persetujuan dan notifikasi shift tertunda hingga aplikasi dibuka.</string>
-    <string name="battery_dialog_steps">Untuk menerima notifikasi shift secara instan:\n1. Ketuk Buka Pengaturan Aplikasi\n2. Pilih Penggunaan baterai aplikasi (atau Baterai)\n3. Pilih Tanpa Batas (Unrestricted)</string>
+    <string name="battery_dialog_title">Gunakan Mode Baterai Dioptimalkan</string>
+    <string name="battery_dialog_body">Cadence memeriksa persetujuan dan notifikasi shift dengan sinkronisasi latar belakang hemat daya. Memilih Dioptimalkan menjaga notifikasi tetap masuk saat aplikasi ditutup tanpa menguras baterai.</string>
+    <string name="battery_dialog_steps">Setelan baterai yang disarankan:\n1. Ketuk Buka Pengaturan Aplikasi\n2. Pilih Baterai (atau Penggunaan baterai aplikasi)\n3. Pilih Dioptimalkan</string>
     <string name="battery_dialog_open_settings">Buka Pengaturan Aplikasi</string>
     <string name="battery_dialog_all_list">Daftar Baterai</string>
     <string name="battery_dialog_later">Nanti</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">Pengiriman latar belakang real-time saat shift disetujui, ditolak, diatur ulang secara adil, atau laporan diverifikasi.</string>
     <string name="bg_sync_active">Sinkron Latar Belakang: Aktif</string>
     <string name="bg_sync_paused">Sinkron Latar Belakang: Dijeda</string>
+    <string name="battery_optimised">Baterai: Dioptimalkan</string>
     <string name="battery_unrestricted">Baterai: Tanpa Batas</string>
     <string name="battery_restricted">Baterai: Dibatasi</string>
-    <string name="battery_warning_inline">Pengoptimalan baterai Android dapat menunda notifikasi hingga Anda membuka aplikasi. Atur penggunaan baterai ke Tanpa Batas agar diterima instan.</string>
+    <string name="battery_warning_inline">Cadence berada dalam mode baterai Dibatasi, yang memblokir notifikasi shift saat aplikasi ditutup. Ubah ke Dioptimalkan agar notifikasi tetap masuk dengan hemat baterai.</string>
+    <string name="battery_unrestricted_tip">Penggunaan baterai disetel ke Tanpa Batas. Anda dapat beralih ke Dioptimalkan di setelan Android untuk menghemat baterai sementara notifikasi tetap aktif.</string>
     <string name="btn_enable_device_alerts">Aktifkan Notifikasi Perangkat</string>
     <string name="btn_set_battery_unrestricted">Atur Baterai Tanpa Batas</string>
+    <string name="btn_set_battery_optimised">Ubah Baterai ke Dioptimalkan</string>
+    <string name="btn_battery_settings">Setelan Baterai</string>
     <string name="btn_test_alert">Uji Notifikasi</string>
     <string name="btn_mark_all_read_count">Tandai Semua Dibaca (%1$d)</string>
     <string name="btn_mark_unread">Tandai Belum Dibaca</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">Operasional</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">Selamat pagi</string>
+    <string name="welcome_greeting_afternoon">Selamat siang</string>
+    <string name="welcome_greeting_evening">Selamat malam</string>
+    <string name="welcome_opening_personal">Selamat datang kembali, %1$s</string>
+    <string name="welcome_opening_generic">Selamat datang di Cadence</string>
 </resources>

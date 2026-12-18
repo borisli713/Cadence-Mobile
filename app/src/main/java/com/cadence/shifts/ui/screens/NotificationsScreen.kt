@@ -52,13 +52,14 @@ import com.cadence.shifts.ui.theme.Slate500
 import com.cadence.shifts.ui.theme.Slate600
 import com.cadence.shifts.ui.theme.Slate900
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
+import com.cadence.shifts.util.BatteryMode
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NotificationsScreen(
     data: WorkspaceUiData,
     hasOsNotificationPermission: Boolean,
-    isUnrestrictedBattery: Boolean,
+    batteryMode: BatteryMode,
     busyAction: String?,
     onRequestOsPermission: () -> Unit,
     onOpenBatteryDialog: () -> Unit,
@@ -67,6 +68,16 @@ fun NotificationsScreen(
     onToggleRead: (id: String, isRead: Boolean) -> Unit
 ) {
     val bgSyncActive = data.profile.pushNotificationsEnabled && hasOsNotificationPermission
+    val batteryLabelRes = when (batteryMode) {
+        BatteryMode.OPTIMISED -> R.string.battery_optimised
+        BatteryMode.UNRESTRICTED -> R.string.battery_unrestricted
+        BatteryMode.RESTRICTED -> R.string.battery_restricted
+    }
+    val batteryTone = when (batteryMode) {
+        BatteryMode.OPTIMISED -> BadgeTone.SUCCESS
+        BatteryMode.UNRESTRICTED -> BadgeTone.INFO
+        BatteryMode.RESTRICTED -> BadgeTone.WARNING
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -96,16 +107,26 @@ fun NotificationsScreen(
                             tone = if (bgSyncActive) BadgeTone.INFO else BadgeTone.NEUTRAL
                         )
                         StatusPill(
-                            label = stringResource(if (isUnrestrictedBattery) R.string.battery_unrestricted else R.string.battery_restricted),
-                            tone = if (isUnrestrictedBattery) BadgeTone.SUCCESS else BadgeTone.WARNING
+                            label = stringResource(batteryLabelRes),
+                            tone = batteryTone
                         )
                     }
-                    if (!isUnrestrictedBattery) {
-                        Text(
-                            text = stringResource(R.string.battery_warning_inline),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Amber600
-                        )
+                    when (batteryMode) {
+                        BatteryMode.RESTRICTED -> {
+                            Text(
+                                text = stringResource(R.string.battery_warning_inline),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Amber600
+                            )
+                        }
+                        BatteryMode.UNRESTRICTED -> {
+                            Text(
+                                text = stringResource(R.string.battery_unrestricted_tip),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Slate600
+                            )
+                        }
+                        BatteryMode.OPTIMISED -> Unit
                     }
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -122,14 +143,22 @@ fun NotificationsScreen(
                                 Text(stringResource(R.string.btn_enable_device_alerts))
                             }
                         }
-                        if (!isUnrestrictedBattery) {
+                        if (batteryMode != BatteryMode.OPTIMISED) {
                             FilledTonalButton(
                                 onClick = onOpenBatteryDialog,
                                 modifier = Modifier.testTag("notifications_battery_fix_button")
                             ) {
                                 Icon(Icons.Rounded.BatteryAlert, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(R.string.btn_set_battery_unrestricted))
+                                Text(
+                                    stringResource(
+                                        if (batteryMode == BatteryMode.RESTRICTED) {
+                                            R.string.btn_set_battery_optimised
+                                        } else {
+                                            R.string.btn_battery_settings
+                                        }
+                                    )
+                                )
                             }
                         }
                         OutlinedButton(

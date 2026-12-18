@@ -19,6 +19,8 @@ import androidx.work.WorkManager
 import com.cadence.shifts.util.BatteryOptimizationHelper
 import com.cadence.shifts.util.NotificationHelper
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import java.util.concurrent.TimeUnit
 
@@ -31,21 +33,94 @@ object BackgroundSyncScheduler {
     private const val PERIODIC_WORK_NAME = "cadence_notif_periodic_sync"
     private const val IMMEDIATE_WORK_NAME = "cadence_notif_immediate_sync"
     private const val ALARM_REQUEST_CODE = 4105
-    private const val UNRESTRICTED_POLL_INTERVAL_MS = 30_000L
-    private const val RESTRICTED_POLL_INTERVAL_MS = 5 * 60 * 1000L
-    private const val ALARM_RESCHEDULE_DEBOUNCE_MS = 10_000L
+    internal const val NORMAL_BACKGROUND_POLL_INTERVAL_MS = 5 * 60 * 1000L
+    internal const val POWER_SAVE_BACKGROUND_POLL_INTERVAL_MS = 15 * 60 * 1000L
+    private const val ALARM_RESCHEDULE_DEBOUNCE_MS = 15_000L
+
+    internal fun computeBackgroundPollIntervalMs(isPowerSaveMode: Boolean): Long =
+        if (isPowerSaveMode) POWER_SAVE_BACKGROUND_POLL_INTERVAL_MS else NORMAL_BACKGROUND_POLL_INTERVAL_MS
+
+    private fun verifiedCurrentUser(appContext: Context): FirebaseUser? {
+        if (FirebaseApp.getApps(appContext).isEmpty()) {
+            runCatching { FirebaseApp.initializeApp(appContext) }
+        }
+        if (FirebaseApp.getApps(appContext).isEmpty()) return null
+        val user = runCatching { Firebase.auth.currentUser }.getOrNull() ?: return null
+        return if (user.isEmailVerified) user else null
+    }
 
     fun restoreFromPersistedSession(context: Context) {
         val appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val pushEnabled = prefs.getBoolean(KEY_PUSH_ENABLED, true)
-        val user = Firebase.auth.currentUser
-        if (pushEnabled && user != null && user.isEmailVerified) {
-            RealtimeAlertMonitor.startOrUpdate(appContext)
+        val user = verifiedCurrentUser(appContext)
+        if (pushEnabled && user != null) {
             schedulePeriodicWork(appContext)
-            if (NotificationHelper.hasNotificationPermission(appContext)) {
+            if (!RealtimeAlertMonitor.isForeground() && NotificationHelper.hasNotificationPermission(appContext)) {
                 scheduleNextBackgroundAlarm(appContext, forceReschedule = false)
             }
+        }
+    }
+
+    fun restoreAfterBoot(context: Context) {
+        val appContext = context.applicationContext
+        val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val pushEnabled = prefs.getBoolean(KEY_PUSH_ENABLED, true)
+        val user = verifiedCurrentUser(appContext)
+        if (!pushEnabled || user == null) {
+            stopBackgroundSync(appContext)
+            return
+        }
+        schedulePeriodicWork(appContext)
+        if (NotificationHelper.hasNotificationPermission(appContext)) {
+            enqueueImmediateSync(appContext)
+            scheduleNextBackgroundAlarm(appContext, forceReschedule = true)
+        } else {
+            cancelScheduledSyncAlarm(appContext)
+        }
+    }
+
+    fun onAppForegrounded(context: Context, pushEnabled: Boolean) {
+        val appContext = context.applicationContext
+        NotificationHelper.ensureChannel(appContext)
+        NotificationHelper.clearPersistentSyncNotification(appContext)
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_PUSH_ENABLED, pushEnabled)
+            .apply()
+
+        val user = verifiedCurrentUser(appContext)
+        if (!pushEnabled || user == null) {
+            RealtimeAlertMonitor.onAppBackgrounded()
+            stopBackgroundSync(appContext)
+            return
+        }
+
+        RealtimeAlertMonitor.onAppForegrounded(appContext)
+        // Live snapshot streams deliver instant alerts while open; no background alarm needed
+        cancelScheduledSyncAlarm(appContext)
+        schedulePeriodicWork(appContext)
+    }
+
+    fun onAppBackgrounded(context: Context, pushEnabled: Boolean) {
+        val appContext = context.applicationContext
+        RealtimeAlertMonitor.onAppBackgrounded()
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_PUSH_ENABLED, pushEnabled)
+            .apply()
+
+        val user = verifiedCurrentUser(appContext)
+        if (!pushEnabled || user == null) {
+            stopBackgroundSync(appContext)
+            return
+        }
+
+        schedulePeriodicWork(appContext)
+        if (NotificationHelper.hasNotificationPermission(appContext)) {
+            scheduleNextBackgroundAlarm(appContext, forceReschedule = false)
+        } else {
+            cancelScheduledSyncAlarm(appContext)
         }
     }
 
@@ -61,18 +136,23 @@ object BackgroundSyncScheduler {
             .putBoolean(KEY_PUSH_ENABLED, pushEnabled)
             .apply()
 
-        val user = Firebase.auth.currentUser
-        if (!pushEnabled || user == null || !user.isEmailVerified) {
+        val user = verifiedCurrentUser(appContext)
+        if (!pushEnabled || user == null) {
             stopBackgroundSync(appContext)
             return
         }
 
-        RealtimeAlertMonitor.startOrUpdate(appContext)
         schedulePeriodicWork(appContext)
-        if (NotificationHelper.hasNotificationPermission(appContext)) {
-            scheduleNextBackgroundAlarm(appContext, forceReschedule = false)
-        } else {
+        if (RealtimeAlertMonitor.isForeground()) {
+            RealtimeAlertMonitor.startOrUpdate(appContext)
             cancelScheduledSyncAlarm(appContext)
+        } else {
+            RealtimeAlertMonitor.stop()
+            if (NotificationHelper.hasNotificationPermission(appContext)) {
+                scheduleNextBackgroundAlarm(appContext, forceReschedule = false)
+            } else {
+                cancelScheduledSyncAlarm(appContext)
+            }
         }
     }
 
@@ -129,8 +209,12 @@ object BackgroundSyncScheduler {
         forceReschedule: Boolean = true
     ) {
         val appContext = context.applicationContext
-        val user = Firebase.auth.currentUser
-        if (user == null || !user.isEmailVerified || !NotificationHelper.hasNotificationPermission(appContext)) {
+        if (RealtimeAlertMonitor.isForeground()) {
+            cancelScheduledSyncAlarm(appContext)
+            return
+        }
+        val user = verifiedCurrentUser(appContext)
+        if (user == null || !NotificationHelper.hasNotificationPermission(appContext)) {
             cancelScheduledSyncAlarm(appContext)
             return
         }
@@ -159,11 +243,7 @@ object BackgroundSyncScheduler {
                 syncIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val delayMs = if (BatteryOptimizationHelper.isUnrestrictedBattery(appContext)) {
-                UNRESTRICTED_POLL_INTERVAL_MS
-            } else {
-                RESTRICTED_POLL_INTERVAL_MS
-            }
+            val delayMs = computeBackgroundPollIntervalMs(BatteryOptimizationHelper.isPowerSaveMode(appContext))
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.ELAPSED_REALTIME_WAKEUP,
                 SystemClock.elapsedRealtime() + delayMs,
@@ -200,7 +280,7 @@ object BackgroundSyncScheduler {
 
     fun stopBackgroundSync(context: Context) {
         val appContext = context.applicationContext
-        RealtimeAlertMonitor.stop()
+        RealtimeAlertMonitor.onAppBackgrounded()
         cancelScheduledSyncAlarm(appContext)
         NotificationHelper.clearPersistentSyncNotification(appContext)
         runCatching {

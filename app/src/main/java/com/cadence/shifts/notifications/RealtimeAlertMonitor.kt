@@ -3,6 +3,8 @@ package com.cadence.shifts.notifications
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.Build
 import android.util.Log
 import com.cadence.shifts.R
 import com.cadence.shifts.data.firebase.toPushNotification
@@ -51,13 +53,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Process-wide real-time alert monitor that stays active while the app is open, minimized, or
- * screen-off without requiring a persistent foreground notification.
+ * Coordinates foreground real-time Firestore listeners and battery-friendly closed-app alert
+ * checks without holding persistent gRPC sockets open in the background.
  *
- * All foreground, minimized, and background WorkManager/AlarmManager alert checks share [syncMutex]
- * so alerts fire once in real time without pauses during Activity ON_STOP or duplicate dispatches.
+ * Live `.snapshots()` streams stay active only while the app UI is in the foreground. When the
+ * app is closed or backgrounded, streams are closed immediately and WorkManager / Doze-coalesced
+ * background checks invoke [pollServerOnce] under [syncMutex] so alerts stay reliable on
+ * "Optimised" battery mode without draining battery.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 object RealtimeAlertMonitor {
@@ -71,11 +76,15 @@ object RealtimeAlertMonitor {
     private const val TAG = "RealtimeAlertMonitor"
     private const val INITIAL_RETRY_BACKOFF_MS = 2_000L
     private const val MAX_RETRY_BACKOFF_MS = 30_000L
-    private const val NETWORK_DEBOUNCE_MS = 2_500L
+    private const val FOREGROUND_NETWORK_DEBOUNCE_MS = 2_500L
+    private const val BACKGROUND_NETWORK_DEBOUNCE_MS = 3 * 60 * 1000L
+    private const val MIN_POLL_COOLDOWN_MS = 45_000L
+    private const val QUIET_WIDGET_REFRESH_INTERVAL_MS = 30 * 60 * 1000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val syncMutex = Mutex()
     private val stateLock = Any()
+    private val isAppInForeground = AtomicBoolean(false)
 
     private val _incomingBannerEvents = MutableSharedFlow<String>(extraBufferCapacity = 16)
     val incomingBannerEvents: SharedFlow<String> = _incomingBannerEvents.asSharedFlow()
@@ -84,24 +93,53 @@ object RealtimeAlertMonitor {
     private var activeUid: String? = null
     private var appContextRef: Context? = null
     private var networkRegistered = false
+
     @Volatile
     private var lastNetworkPollMs: Long = 0L
+
+    @Volatile
+    private var lastPollCompletedWallMs: Long = 0L
+
+    @Volatile
+    private var lastWidgetRefreshWallMs: Long = 0L
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             val ctx = appContextRef ?: return
+            val inForeground = isAppInForeground.get()
+            val minGap = if (inForeground) FOREGROUND_NETWORK_DEBOUNCE_MS else BACKGROUND_NETWORK_DEBOUNCE_MS
             val now = System.currentTimeMillis()
-            if (now - lastNetworkPollMs < NETWORK_DEBOUNCE_MS) return
+            if (now - lastNetworkPollMs < minGap) return
             lastNetworkPollMs = now
             scope.launch {
                 delay(800L)
-                pollServerOnce(ctx)
+                if (isAppInForeground.get()) {
+                    startOrUpdate(ctx)
+                } else {
+                    pollServerOnce(ctx)
+                }
             }
         }
     }
 
+    fun isForeground(): Boolean = isAppInForeground.get()
+
+    fun onAppForegrounded(context: Context) {
+        isAppInForeground.set(true)
+        startOrUpdate(context)
+    }
+
+    fun onAppBackgrounded() {
+        isAppInForeground.set(false)
+        stop()
+    }
+
     fun startOrUpdate(context: Context) {
         val appContext = context.applicationContext
+        if (!isAppInForeground.get()) {
+            stop()
+            return
+        }
         val user = Firebase.auth.currentUser
         if (user == null || !user.isEmailVerified) {
             stop()
@@ -144,13 +182,25 @@ object RealtimeAlertMonitor {
         }
     }
 
+    private fun isNetworkConnected(appContext: Context): Boolean {
+        val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val network = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(network) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } else {
+            @Suppress("DEPRECATION")
+            cm.activeNetworkInfo?.isConnected == true
+        }
+    }
+
     private suspend fun runRealtimeLoop(appContext: Context, uid: String, email: String) {
         val databaseId = appContext.getString(R.string.firestore_database_id)
         val db = FirebaseFirestore.getInstance(databaseId)
         val isBootstrapAdmin = email.trim().equals(CadenceRepository.BOOTSTRAPPED_ADMIN_EMAIL, ignoreCase = true)
 
         var backoffMs = INITIAL_RETRY_BACKOFF_MS
-        while (currentCoroutineContext().isActive) {
+        while (currentCoroutineContext().isActive && isAppInForeground.get()) {
             val currentUser = Firebase.auth.currentUser
             if (currentUser == null || !currentUser.isEmailVerified || currentUser.uid != uid) {
                 stop()
@@ -217,7 +267,7 @@ object RealtimeAlertMonitor {
 
                 eventFlow.collect { event ->
                     backoffMs = INITIAL_RETRY_BACKOFF_MS
-                    if (Firebase.auth.currentUser?.uid != uid) {
+                    if (!isAppInForeground.get() || Firebase.auth.currentUser?.uid != uid) {
                         stop()
                         return@collect
                     }
@@ -239,19 +289,31 @@ object RealtimeAlertMonitor {
                 Log.d(TAG, "Realtime listener interrupted; retrying in ${backoffMs}ms: ${e.message}")
             }
 
+            if (!isAppInForeground.get()) break
             delay(backoffMs)
             backoffMs = (backoffMs * 2).coerceAtMost(MAX_RETRY_BACKOFF_MS)
         }
     }
 
     /**
-     * Queries Firestore directly from server (with cache fallback) for any unread alerts or
-     * incoming manager work items, used by WorkManager, AlarmManager wakeups, and network reconnects.
+     * One-shot Firestore check for unread alerts and pending manager work items, used by
+     * WorkManager and Doze-safe background checks without keeping background listeners open.
      */
-    suspend fun pollServerOnce(context: Context): Boolean = coroutineScope {
+    suspend fun pollServerOnce(
+        context: Context,
+        force: Boolean = false
+    ): Boolean = coroutineScope {
         val appContext = context.applicationContext
         val currentUser = Firebase.auth.currentUser ?: return@coroutineScope true
         if (!currentUser.isEmailVerified) {
+            return@coroutineScope true
+        }
+        if (!isNetworkConnected(appContext)) {
+            return@coroutineScope true
+        }
+
+        val now = System.currentTimeMillis()
+        if (!force && (now - lastPollCompletedWallMs) < MIN_POLL_COOLDOWN_MS) {
             return@coroutineScope true
         }
 
@@ -272,7 +334,15 @@ object RealtimeAlertMonitor {
             runCatching { getDocServerOrCache(db.collection("managers").document(uid)) }.getOrNull()
         }
         val alertsDeferred = async {
-            queryServerOrCache(db.collection("notifications").whereEqualTo("recipientUid", uid))
+            runCatching {
+                queryServerOrCache(
+                    db.collection("notifications")
+                        .whereEqualTo("recipientUid", uid)
+                        .whereEqualTo("isRead", false)
+                )
+            }.getOrElse {
+                queryServerOrCache(db.collection("notifications").whereEqualTo("recipientUid", uid))
+            }
         }
 
         val profileSnap = profileDeferred.await()
@@ -288,7 +358,7 @@ object RealtimeAlertMonitor {
         val records = alertsSnap.documents
             .mapNotNull { it.toPushNotification() }
             .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
-        processPersonalAlerts(appContext, uid, records, pushEnabled = true)
+        var hadNewDeliveries = processPersonalAlerts(appContext, uid, records, pushEnabled = true)
 
         val managerSnap = managerDeferred.await()
         val isManager = isBootstrapAdmin || managerSnap?.exists() == true || profile?.role == UserRole.MANAGER
@@ -309,15 +379,26 @@ object RealtimeAlertMonitor {
                 timeOffRequests = toDeferred.await().documents.mapNotNull { it.toTimeOffRequest() },
                 shiftReports = repDeferred.await().documents.mapNotNull { it.toShiftReport() }
             )
-            processManagerWork(appContext, uid, payloads, pushEnabled = true)
+            if (processManagerWork(appContext, uid, payloads, pushEnabled = true)) {
+                hadNewDeliveries = true
+            }
         }
 
-        if (WidgetSnapshotStore.refreshFromFirestore(appContext)) {
-            CadenceWidgetUpdater.updateAll(appContext)
+        val completedWallMs = System.currentTimeMillis()
+        lastPollCompletedWallMs = completedWallMs
+
+        if (!hadNewDeliveries &&
+            (isAppInForeground.get() || completedWallMs - lastWidgetRefreshWallMs >= QUIET_WIDGET_REFRESH_INTERVAL_MS)
+        ) {
+            if (WidgetSnapshotStore.refreshFromFirestore(appContext)) {
+                CadenceWidgetUpdater.updateAll(appContext)
+            }
+            lastWidgetRefreshWallMs = System.currentTimeMillis()
         }
 
-        // Keep live listener open for as long as the OS lets this process remain resident
-        startOrUpdate(appContext)
+        if (isAppInForeground.get()) {
+            startOrUpdate(appContext)
+        }
         true
     }
 
@@ -326,7 +407,7 @@ object RealtimeAlertMonitor {
         uid: String,
         records: List<PushNotificationRecord>,
         pushEnabled: Boolean
-    ) {
+    ): Boolean {
         val newAlerts = syncMutex.withLock {
             NotificationHelper.filterUnnotifiedAlerts(
                 context = appContext,
@@ -342,7 +423,10 @@ object RealtimeAlertMonitor {
             if (WidgetSnapshotStore.refreshFromFirestore(appContext)) {
                 CadenceWidgetUpdater.updateAll(appContext)
             }
+            lastWidgetRefreshWallMs = System.currentTimeMillis()
+            return true
         }
+        return false
     }
 
     private suspend fun processManagerWork(
@@ -350,7 +434,7 @@ object RealtimeAlertMonitor {
         uid: String,
         payloads: List<PendingAlertPayload>,
         pushEnabled: Boolean
-    ) {
+    ): Boolean {
         val newItems = syncMutex.withLock {
             NotificationHelper.filterNewManagerWorkAlerts(
                 context = appContext,
@@ -366,7 +450,10 @@ object RealtimeAlertMonitor {
             if (WidgetSnapshotStore.refreshFromFirestore(appContext)) {
                 CadenceWidgetUpdater.updateAll(appContext)
             }
+            lastWidgetRefreshWallMs = System.currentTimeMillis()
+            return true
         }
+        return false
     }
 
     private suspend fun getDocServerOrCache(ref: DocumentReference): DocumentSnapshot {

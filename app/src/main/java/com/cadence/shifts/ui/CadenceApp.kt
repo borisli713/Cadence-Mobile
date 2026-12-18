@@ -95,6 +95,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -131,6 +132,7 @@ import com.cadence.shifts.notifications.RealtimeAlertMonitor
 import com.cadence.shifts.ui.auth.AuthScreen
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceAmbientBackground
+import com.cadence.shifts.ui.components.CadenceAppRevealContainer
 import com.cadence.shifts.ui.components.CadenceCard
 import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSettingsRow
@@ -168,6 +170,7 @@ import com.cadence.shifts.ui.viewmodel.ProfileUiState
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.cadence.shifts.util.AppUpdateChecker
 import com.cadence.shifts.util.AppVersionInfo
+import com.cadence.shifts.util.BatteryMode
 import com.cadence.shifts.util.BatteryOptimizationHelper
 import com.cadence.shifts.util.GoogleAuthHelper
 import com.cadence.shifts.util.InstallSource
@@ -258,58 +261,84 @@ fun CadenceApp(
         (Firebase.auth.currentUser ?: user)?.isEmailVerified == true
     }
 
+    val appLifecycleOwner = LocalLifecycleOwner.current
+    var welcomeTriggerKey by remember { mutableIntStateOf(1) }
+    var wasAppStopped by remember { mutableStateOf(false) }
+
+    DisposableEffect(appLifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> {
+                    wasAppStopped = true
+                }
+                Lifecycle.Event.ON_START -> {
+                    if (wasAppStopped) {
+                        wasAppStopped = false
+                        welcomeTriggerKey++
+                    }
+                }
+                else -> Unit
+            }
+        }
+        appLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { appLifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     LaunchedEffect(user, isVerified) {
         if (user == null || !isVerified) {
             BackgroundSyncScheduler.stopBackgroundSync(context)
             if (WidgetSnapshotStore.saveSignedOut(context)) {
                 CadenceWidgetUpdater.updateAllAsync(context)
             }
-        } else {
-            RealtimeAlertMonitor.startOrUpdate(context)
         }
     }
 
-    if (user == null || !isVerified) {
-        AuthScreen(
-            unverifiedUser = user,
-            onAuthSuccess = { verificationTick++ },
-            onVerificationConfirmed = { verificationTick++ }
-        )
-    } else {
-        val uid = user.uid
-        key(uid) {
-            WorkspaceRoot(
-                currentUserId = uid,
-                requestedTabRoute = requestedTabRoute,
-                onConsumedRequestedTab = onConsumedRequestedTab,
-                requestedWidgetAction = requestedWidgetAction,
-                onConsumedRequestedWidgetAction = onConsumedRequestedWidgetAction,
-                installedAppInfo = installedAppInfo,
-                updateResult = updateResult,
-                isCheckingUpdates = isCheckingUpdates,
-                isUpdateDialogShowing = showUpdateDialog,
-                onOpenUpdateDialog = { showUpdateDialog = true },
-                onCheckForUpdates = { onFeedback ->
-                    if (!isCheckingUpdates) {
-                        isCheckingUpdates = true
-                        val loc = LocaleHelper.localizedContext(context)
-                        scope.launch {
-                            val result = AppUpdateChecker.checkForUpdate(context)
-                            isCheckingUpdates = false
-                            if (result == null) {
-                                onFeedback(loc.getString(R.string.update_server_unreachable))
-                            } else {
-                                updateResult = result
-                                if (result.updateAvailable) {
-                                    showUpdateDialog = true
+    CadenceAppRevealContainer(
+        triggerKey = welcomeTriggerKey,
+        displayName = if (isVerified) user?.displayName else null
+    ) {
+        if (user == null || !isVerified) {
+            AuthScreen(
+                unverifiedUser = user,
+                onAuthSuccess = { verificationTick++ },
+                onVerificationConfirmed = { verificationTick++ }
+            )
+        } else {
+            val uid = user.uid
+            key(uid) {
+                WorkspaceRoot(
+                    currentUserId = uid,
+                    requestedTabRoute = requestedTabRoute,
+                    onConsumedRequestedTab = onConsumedRequestedTab,
+                    requestedWidgetAction = requestedWidgetAction,
+                    onConsumedRequestedWidgetAction = onConsumedRequestedWidgetAction,
+                    installedAppInfo = installedAppInfo,
+                    updateResult = updateResult,
+                    isCheckingUpdates = isCheckingUpdates,
+                    isUpdateDialogShowing = showUpdateDialog,
+                    onOpenUpdateDialog = { showUpdateDialog = true },
+                    onCheckForUpdates = { onFeedback ->
+                        if (!isCheckingUpdates) {
+                            isCheckingUpdates = true
+                            val loc = LocaleHelper.localizedContext(context)
+                            scope.launch {
+                                val result = AppUpdateChecker.checkForUpdate(context)
+                                isCheckingUpdates = false
+                                if (result == null) {
+                                    onFeedback(loc.getString(R.string.update_server_unreachable))
                                 } else {
-                                    onFeedback(loc.getString(R.string.latest_version_banner, result.installed.versionName))
+                                    updateResult = result
+                                    if (result.updateAvailable) {
+                                        showUpdateDialog = true
+                                    } else {
+                                        onFeedback(loc.getString(R.string.latest_version_banner, result.installed.versionName))
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            )
+                )
+            }
         }
     }
 
@@ -372,8 +401,8 @@ private fun WorkspaceRoot(
     var hasOsNotifPermission by remember {
         mutableStateOf(NotificationHelper.hasNotificationPermission(context))
     }
-    var isUnrestrictedBattery by remember {
-        mutableStateOf(BatteryOptimizationHelper.isUnrestrictedBattery(context))
+    var batteryMode by remember {
+        mutableStateOf(BatteryOptimizationHelper.getBatteryMode(context))
     }
     var showBatteryOptimizationDialog by remember(currentUserId) { mutableStateOf(false) }
     var batteryPromptedThisSession by remember(currentUserId) { mutableStateOf(false) }
@@ -396,14 +425,27 @@ private fun WorkspaceRoot(
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, profileState) {
+        val currentPushEnabled = (profileState as? ProfileUiState.Ready)?.profile?.pushNotificationsEnabled ?: true
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            BackgroundSyncScheduler.onAppForegrounded(context, currentPushEnabled)
+        }
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                hasOsNotifPermission = NotificationHelper.hasNotificationPermission(context)
-                isUnrestrictedBattery = BatteryOptimizationHelper.isUnrestrictedBattery(context)
-                val ready = profileState as? ProfileUiState.Ready
-                if (ready != null) {
-                    BackgroundSyncScheduler.ensureBackgroundSync(context, ready.profile.pushNotificationsEnabled)
+            val push = (profileState as? ProfileUiState.Ready)?.profile?.pushNotificationsEnabled ?: true
+            when (event) {
+                Lifecycle.Event.ON_START -> {
+                    BackgroundSyncScheduler.onAppForegrounded(context, push)
                 }
+                Lifecycle.Event.ON_RESUME -> {
+                    hasOsNotifPermission = NotificationHelper.hasNotificationPermission(context)
+                    batteryMode = BatteryOptimizationHelper.getBatteryMode(context)
+                    if (profileState is ProfileUiState.Ready) {
+                        BackgroundSyncScheduler.onAppForegrounded(context, push)
+                    }
+                }
+                Lifecycle.Event.ON_STOP -> {
+                    BackgroundSyncScheduler.onAppBackgrounded(context, push)
+                }
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -431,7 +473,7 @@ private fun WorkspaceRoot(
         }
     }
 
-    LaunchedEffect(profileState, hasOsNotifPermission, isUnrestrictedBattery, isUpdateDialogShowing) {
+    LaunchedEffect(profileState, hasOsNotifPermission, batteryMode, isUpdateDialogShowing) {
         val ready = profileState as? ProfileUiState.Ready ?: return@LaunchedEffect
         BackgroundSyncScheduler.ensureBackgroundSync(context, ready.profile.pushNotificationsEnabled)
 
@@ -447,7 +489,7 @@ private fun WorkspaceRoot(
 
         if (!isUpdateDialogShowing &&
             ready.profile.pushNotificationsEnabled &&
-            !isUnrestrictedBattery &&
+            batteryMode == BatteryMode.RESTRICTED &&
             !batteryPromptedThisSession
         ) {
             batteryPromptedThisSession = true
@@ -909,7 +951,7 @@ private fun WorkspaceRoot(
                                             CadenceTab.NOTIFICATIONS -> NotificationsScreen(
                                                 data = data,
                                                 hasOsNotificationPermission = hasOsNotifPermission,
-                                                isUnrestrictedBattery = isUnrestrictedBattery,
+                                                batteryMode = batteryMode,
                                                 busyAction = busyAction,
                                                 onRequestOsPermission = {
                                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

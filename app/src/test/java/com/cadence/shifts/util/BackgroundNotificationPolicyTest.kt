@@ -9,6 +9,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cadence.shifts.data.model.NotificationCategory
 import com.cadence.shifts.data.model.PushNotificationRecord
+import com.cadence.shifts.notifications.BackgroundSyncScheduler
+import com.cadence.shifts.notifications.RealtimeAlertMonitor
 import com.google.firebase.Timestamp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,16 +24,31 @@ import java.util.Date
 class BackgroundNotificationPolicyTest {
 
     @Test
-    fun isUnrestrictedBattery_reflectsSystemIgnoringBatteryOptimizationsState() {
+    fun batteryMode_distinguishesOptimisedAndUnrestrictedWithoutAggressivePolling() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val shadowPowerManager = Shadows.shadowOf(powerManager)
 
         shadowPowerManager.setIgnoringBatteryOptimizations(context.packageName, false)
         assertFalse(BatteryOptimizationHelper.isUnrestrictedBattery(context))
+        assertEquals(BatteryMode.OPTIMISED, BatteryOptimizationHelper.getBatteryMode(context))
 
         shadowPowerManager.setIgnoringBatteryOptimizations(context.packageName, true)
         assertTrue(BatteryOptimizationHelper.isUnrestrictedBattery(context))
+        assertEquals(BatteryMode.UNRESTRICTED, BatteryOptimizationHelper.getBatteryMode(context))
+    }
+
+    @Test
+    fun backgroundPollInterval_avoidsFrequentWakeupsAndThrottlesInPowerSaveMode() {
+        val normalInterval = BackgroundSyncScheduler.computeBackgroundPollIntervalMs(isPowerSaveMode = false)
+        val powerSaveInterval = BackgroundSyncScheduler.computeBackgroundPollIntervalMs(isPowerSaveMode = true)
+
+        assertTrue(normalInterval >= 5 * 60 * 1000L)
+        assertTrue(powerSaveInterval >= 15 * 60 * 1000L)
+        assertTrue(powerSaveInterval > normalInterval)
+
+        RealtimeAlertMonitor.onAppBackgrounded()
+        assertFalse(RealtimeAlertMonitor.isForeground())
     }
 
     @Test

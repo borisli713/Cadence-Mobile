@@ -8,8 +8,8 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
 /**
- * Re-schedules silent background notification sync and starts [RealtimeAlertMonitor] after
- * device reboot or app update without showing a persistent ongoing notification.
+ * Re-schedules battery-optimized background notification sync after device reboot or app update
+ * without opening persistent foreground streams or notifications.
  */
 class BootCompletedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
@@ -26,9 +26,6 @@ class BootCompletedReceiver : BroadcastReceiver() {
             return
         }
 
-        RealtimeAlertMonitor.startOrUpdate(appContext)
-        BackgroundSyncScheduler.schedulePeriodicWork(appContext)
-        BackgroundSyncScheduler.enqueueImmediateSync(appContext)
-        BackgroundSyncScheduler.scheduleNextBackgroundAlarm(appContext, forceReschedule = true)
+        BackgroundSyncScheduler.restoreAfterBoot(appContext)
     }
 }

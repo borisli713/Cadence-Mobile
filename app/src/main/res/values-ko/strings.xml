@@ -139,9 +139,9 @@
     <string name="install_source_direct">직접 APK</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">제한 없는 배터리 사용 허용</string>
-    <string name="battery_dialog_body">Android 배터리 최적화 기능이 백그라운드에서 Cadence를 일시 중지하면 앱을 열 때까지 근무 승인 및 알림이 지연될 수 있습니다.</string>
-    <string name="battery_dialog_steps">즉시 근무 알림을 받으려면:\n1. &quot;앱 설정 열기&quot; 탭하기\n2. &quot;앱 배터리 사용량&quot;(또는 &quot;배터리&quot;) 선택\n3. &quot;제한 없음&quot; 선택</string>
+    <string name="battery_dialog_title">배터리 최적화 모드 사용</string>
+    <string name="battery_dialog_body">Cadence는 배터리를 아끼는 백그라운드 동기화로 근무 승인 및 알림을 확인합니다. &quot;최적화&quot;를 선택하면 앱이 닫혀 있어도 배터리를 크게 소모하지 않고 알림을 받을 수 있습니다.</string>
+    <string name="battery_dialog_steps">권장 배터리 설정:\n1. &quot;앱 설정 열기&quot; 탭하기\n2. &quot;배터리&quot;(또는 &quot;앱 배터리 사용량&quot;) 선택\n3. &quot;최적화&quot; 선택</string>
     <string name="battery_dialog_open_settings">앱 설정 열기</string>
     <string name="battery_dialog_all_list">배터리 목록</string>
     <string name="battery_dialog_later">나중에</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">근무 승인, 거절, 공정성 재배정 및 보고서 확인 시 백그라운드에서 실시간으로 알림을 전달합니다.</string>
     <string name="bg_sync_active">백그라운드 동기화: 활성</string>
     <string name="bg_sync_paused">백그라운드 동기화: 일시중지</string>
+    <string name="battery_optimised">배터리: 최적화됨</string>
     <string name="battery_unrestricted">배터리: 제한 없음</string>
     <string name="battery_restricted">배터리: 제한됨</string>
-    <string name="battery_warning_inline">Android 배터리 최적화로 인해 앱을 열 때까지 알림이 지연될 수 있습니다. 즉시 수신하려면 배터리 사용량을 &quot;제한 없음&quot;으로 설정하세요.</string>
+    <string name="battery_warning_inline">현재 Cadence가 &quot;제한됨&quot; 배터리 모드로 설정되어 앱이 닫혀 있을 때 알림이 차단됩니다. 배터리 소모 없이 안정적으로 알림을 받으려면 &quot;최적화&quot;로 전환하세요.</string>
+    <string name="battery_unrestricted_tip">배터리 사용량이 &quot;제한 없음&quot;으로 설정되어 있습니다. Android 설정에서 &quot;최적화&quot;로 변경해도 알림은 계속 수신되며 배터리를 절약할 수 있습니다.</string>
     <string name="btn_enable_device_alerts">기기 알림 활성화</string>
     <string name="btn_set_battery_unrestricted">배터리를 제한 없음으로 설정</string>
+    <string name="btn_set_battery_optimised">배터리를 최적화로 설정</string>
+    <string name="btn_battery_settings">배터리 설정</string>
     <string name="btn_test_alert">테스트 알림</string>
     <string name="btn_mark_all_read_count">모두 읽음 처리 (%1$d)</string>
     <string name="btn_mark_unread">읽지 않음으로 표시</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">운영팀</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">좋은 아침입니다</string>
+    <string name="welcome_greeting_afternoon">안녕하세요</string>
+    <string name="welcome_greeting_evening">좋은 저녁입니다</string>
+    <string name="welcome_opening_personal">다시 오신 것을 환영합니다, %1$s님</string>
+    <string name="welcome_opening_generic">Cadence에 오신 것을 환영합니다</string>
 </resources>

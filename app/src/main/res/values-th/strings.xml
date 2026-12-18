@@ -139,9 +139,9 @@
     <string name="install_source_direct">APK โดยตรง</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">อนุญาตการใช้แบตเตอรี่แบบไม่จำกัด</string>
-    <string name="battery_dialog_body">การประหยัดแบตเตอรี่ของ Android อาจหยุด Cadence ในพื้นหลัง ทำให้คำอนุมัติและการแจ้งเตือนกะรอนานจนกว่าคุณจะเปิดแอป</string>
-    <string name="battery_dialog_steps">เพื่อรับการแจ้งเตือนกะงานทันที:\n1. แตะ เปิดการตั้งค่าแอป\n2. เลือก การใช้แบตเตอรี่ของแอป (หรือ แบตเตอรี่)\n3. เลือก ไม่จำกัด</string>
+    <string name="battery_dialog_title">ใช้โหมดแบตเตอรี่แบบปรับให้เหมาะสม</string>
+    <string name="battery_dialog_body">Cadence ตรวจสอบคำอนุมัติและการแจ้งเตือนกะงานด้วยการซิงค์พื้นหลังที่ประหยัดพลังงาน การเลือก ปรับให้เหมาะสม ช่วยให้รับการแจ้งเตือนได้แม้ปิดแอปโดยไม่เปลืองแบตเตอรี่</string>
+    <string name="battery_dialog_steps">การตั้งค่าแบตเตอรี่ที่แนะนำ:\n1. แตะ เปิดการตั้งค่าแอป\n2. เลือก แบตเตอรี่ (หรือ การใช้แบตเตอรี่ของแอป)\n3. เลือก ปรับให้เหมาะสม (Optimised)</string>
     <string name="battery_dialog_open_settings">เปิดการตั้งค่าแอป</string>
     <string name="battery_dialog_all_list">รายการแบตเตอรี่</string>
     <string name="battery_dialog_later">ภายหลัง</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">ส่งการแจ้งเตือนพื้นหลังแบบเรียลไทม์เมื่อกะได้รับการอนุมัติ ปฏิเสธ จัดสรรใหม่ หรือยืนยันรายงาน</string>
     <string name="bg_sync_active">ซิงค์พื้นหลัง: ทำงาน</string>
     <string name="bg_sync_paused">ซิงค์พื้นหลัง: หยุดชั่วคราว</string>
+    <string name="battery_optimised">แบตเตอรี่: ปรับให้เหมาะสม</string>
     <string name="battery_unrestricted">แบตเตอรี่: ไม่จำกัด</string>
     <string name="battery_restricted">แบตเตอรี่: จำกัด</string>
-    <string name="battery_warning_inline">การประหยัดแบตเตอรี่ของ Android อาจทำให้การแจ้งเตือนล่าช้าจนกว่าคุณจะเปิดแอป ตั้งค่าการใช้แบตเตอรี่เป็น ไม่จำกัด เพื่อรับทันที</string>
+    <string name="battery_warning_inline">Cadence อยู่ในโหมดแบตเตอรี่แบบจำกัด ซึ่งจะบล็อกการแจ้งเตือนเมื่อปิดแอป โปรดสลับเป็น ปรับให้เหมาะสม เพื่อรับการแจ้งเตือนอย่างต่อเนื่องโดยไม่เปลืองแบตเตอรี่</string>
+    <string name="battery_unrestricted_tip">การใช้แบตเตอรี่ตั้งเป็น ไม่จำกัด คุณสามารถสลับเป็น ปรับให้เหมาะสม ในการตั้งค่า Android เพื่อประหยัดแบตเตอรี่โดยยังรับการแจ้งเตือนได้ตามปกติ</string>
     <string name="btn_enable_device_alerts">เปิดการแจ้งเตือนอุปกรณ์</string>
     <string name="btn_set_battery_unrestricted">ตั้งค่าแบตเตอรี่ไม่จำกัด</string>
+    <string name="btn_set_battery_optimised">ตั้งค่าแบตเตอรี่เป็นปรับให้เหมาะสม</string>
+    <string name="btn_battery_settings">การตั้งค่าแบตเตอรี่</string>
     <string name="btn_test_alert">ทดสอบแจ้งเตือน</string>
     <string name="btn_mark_all_read_count">อ่านทั้งหมดแล้ว (%1$d)</string>
     <string name="btn_mark_unread">ทำเครื่องหมายยังไม่อ่าน</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">ปฏิบัติการ</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">สวัสดีตอนเช้า</string>
+    <string name="welcome_greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="welcome_greeting_evening">สวัสดีตอนเย็น</string>
+    <string name="welcome_opening_personal">ยินดีต้อนรับกลับมา %1$s</string>
+    <string name="welcome_opening_generic">ยินดีต้อนรับสู่ Cadence</string>
 </resources>

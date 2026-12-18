@@ -139,9 +139,9 @@
     <string name="install_source_direct">Direkte APK</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">Uneingeschränkte Akkunutzung erlauben</string>
-    <string name="battery_dialog_body">Die Android-Akkuoptimierung kann Cadence im Hintergrund anhalten, sodass Freigaben und Alarme erst beim Öffnen der App erscheinen.</string>
-    <string name="battery_dialog_steps">Für sofortige Schichtbenachrichtigungen:\n1. Auf App-Einstellungen öffnen tippen\n2. App-Akkunutzung (oder Akku) wählen\n3. Uneingeschränkt wählen</string>
+    <string name="battery_dialog_title">Optimierten Akkumodus nutzen</string>
+    <string name="battery_dialog_body">Cadence prüft Schichtfreigaben und Hinweise über eine akkuschonende Hintergrund-Synchronisierung. Mit „Optimiert“ kommen Benachrichtigungen auch bei geschlossener App zuverlässig an, ohne den Akku zu belasten.</string>
+    <string name="battery_dialog_steps">Empfohlene Akkueinstellung:\n1. Auf App-Einstellungen öffnen tippen\n2. Akku (oder App-Akkunutzung) wählen\n3. Optimiert wählen</string>
     <string name="battery_dialog_open_settings">App-Einstellungen öffnen</string>
     <string name="battery_dialog_all_list">Akkuliste</string>
     <string name="battery_dialog_later">Später</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">Echtzeit-Zustellung im Hintergrund bei Genehmigung, Ablehnung, fairer Neuzuweisung oder Berichtsbestätigung.</string>
     <string name="bg_sync_active">Hintergrund-Sync: Aktiv</string>
     <string name="bg_sync_paused">Hintergrund-Sync: Pausiert</string>
+    <string name="battery_optimised">Akku: Optimiert</string>
     <string name="battery_unrestricted">Akku: Uneingeschränkt</string>
     <string name="battery_restricted">Akku: Eingeschränkt</string>
-    <string name="battery_warning_inline">Die Android-Akkuoptimierung kann Hinweise verzögern, bis du die App öffnest. Wähle Uneingeschränkt für sofortige Zustellung.</string>
+    <string name="battery_warning_inline">Cadence ist auf „Eingeschränkt“ gestellt, wodurch Benachrichtigungen bei geschlossener App blockiert werden. Wechsle zu „Optimiert“ für zuverlässige Hinweise ohne hohen Akkuverbrauch.</string>
+    <string name="battery_unrestricted_tip">Die Akkunutzung ist auf „Uneingeschränkt“ gestellt. Du kannst in den Android-Einstellungen zu „Optimiert“ wechseln, um Akku zu sparen und Hinweise aktiv zu halten.</string>
     <string name="btn_enable_device_alerts">Gerätehinweise aktivieren</string>
     <string name="btn_set_battery_unrestricted">Akku auf Uneingeschränkt</string>
+    <string name="btn_set_battery_optimised">Akku auf Optimiert</string>
+    <string name="btn_battery_settings">Akkueinstellungen</string>
     <string name="btn_test_alert">Testhinweis</string>
     <string name="btn_mark_all_read_count">Alle gelesen (%1$d)</string>
     <string name="btn_mark_unread">Als ungelesen</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">Betrieb</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">Guten Morgen</string>
+    <string name="welcome_greeting_afternoon">Guten Tag</string>
+    <string name="welcome_greeting_evening">Guten Abend</string>
+    <string name="welcome_opening_personal">Willkommen zurück, %1$s</string>
+    <string name="welcome_opening_generic">Willkommen bei Cadence</string>
 </resources>

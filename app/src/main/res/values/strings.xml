@@ -139,9 +139,9 @@
     <string name="install_source_direct">Direct APK</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">Allow Unrestricted Battery Usage</string>
-    <string name="battery_dialog_body">Android battery optimization can pause Cadence in the background so shift approvals and alerts wait until you open the app.</string>
-    <string name="battery_dialog_steps">To receive instant shift notifications:\n1. Tap Open App Settings\n2. Select App battery usage (or Battery)\n3. Choose Unrestricted</string>
+    <string name="battery_dialog_title">Use Optimised Battery Mode</string>
+    <string name="battery_dialog_body">Cadence checks for shift approvals and alerts using battery-friendly background sync. Choosing Optimised keeps notifications arriving when closed without draining your battery.</string>
+    <string name="battery_dialog_steps">Recommended battery setting:\n1. Tap Open App Settings\n2. Select Battery (or App battery usage)\n3. Choose Optimised</string>
     <string name="battery_dialog_open_settings">Open App Settings</string>
     <string name="battery_dialog_all_list">Battery List</string>
     <string name="battery_dialog_later">Later</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">Real-time background delivery when shifts are approved, denied, reassigned by fairness, or reports are verified.</string>
     <string name="bg_sync_active">Background Sync: Active</string>
     <string name="bg_sync_paused">Background Sync: Paused</string>
+    <string name="battery_optimised">Battery: Optimised</string>
     <string name="battery_unrestricted">Battery: Unrestricted</string>
     <string name="battery_restricted">Battery: Restricted</string>
-    <string name="battery_warning_inline">Android battery optimization may delay notifications until you open the app. Set battery usage to Unrestricted for instant delivery.</string>
+    <string name="battery_warning_inline">Cadence is set to Restricted battery mode, which blocks shift notifications when the app is closed. Switch to Optimised for reliable alerts without draining battery.</string>
+    <string name="battery_unrestricted_tip">Battery usage is set to Unrestricted. You can switch to Optimised in Android settings to save battery while keeping notifications active.</string>
     <string name="btn_enable_device_alerts">Enable Device Alerts</string>
     <string name="btn_set_battery_unrestricted">Set Battery to Unrestricted</string>
+    <string name="btn_set_battery_optimised">Set Battery to Optimised</string>
+    <string name="btn_battery_settings">Battery Settings</string>
     <string name="btn_test_alert">Test Alert</string>
     <string name="btn_mark_all_read_count">Mark All Read (%1$d)</string>
     <string name="btn_mark_unread">Mark Unread</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">Operations</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">Good morning</string>
+    <string name="welcome_greeting_afternoon">Good afternoon</string>
+    <string name="welcome_greeting_evening">Good evening</string>
+    <string name="welcome_opening_personal">Welcome back, %1$s</string>
+    <string name="welcome_opening_generic">Welcome to Cadence</string>
 </resources>

@@ -139,9 +139,9 @@
     <string name="install_source_direct">直接APK</string>
 
     <!-- Battery & Update Dialogs -->
-    <string name="battery_dialog_title">制限なしのバッテリー使用を許可</string>
-    <string name="battery_dialog_body">Androidのバッテリー最適化によりCadenceのバックグラウンド動作が停止され、アプリを開くまで承認や通知が届かない場合があります。</string>
-    <string name="battery_dialog_steps">シフト通知をリアルタイムで受け取るには：\n1.「アプリ設定を開く」をタップ\n2.「アプリのバッテリー使用量」（または「バッテリー」）を選択\n3.「制限なし」を選択</string>
+    <string name="battery_dialog_title">バッテリー設定を「最適化」にする</string>
+    <string name="battery_dialog_body">Cadence は省電力なバックグラウンド同期でシフト承認や通知を確認します。「最適化」を選択すると、バッテリー消耗を抑えながらアプリ終了中も通知を受信できます。</string>
+    <string name="battery_dialog_steps">推奨のバッテリー設定：\n1.「アプリ設定を開く」をタップ\n2.「バッテリー」（または「アプリのバッテリー使用量」）を選択\n3.「最適化」を選択</string>
     <string name="battery_dialog_open_settings">アプリ設定を開く</string>
     <string name="battery_dialog_all_list">バッテリー一覧</string>
     <string name="battery_dialog_later">後で</string>
@@ -446,11 +446,15 @@
     <string name="notifications_subtitle">シフトの承認・却下、公平性による再割り当て、勤務報告の承認をバックグラウンドでリアルタイム配信します。</string>
     <string name="bg_sync_active">バックグラウンド同期：有効</string>
     <string name="bg_sync_paused">バックグラウンド同期：停止中</string>
+    <string name="battery_optimised">バッテリー：最適化</string>
     <string name="battery_unrestricted">バッテリー：制限なし</string>
     <string name="battery_restricted">バッテリー：制限あり</string>
-    <string name="battery_warning_inline">Androidの省電力設定により、アプリを開くまで通知が遅延する場合があります。即時受信するためバッテリー使用量を「制限なし」に設定してください。</string>
+    <string name="battery_warning_inline">現在「制限あり」になっているため、アプリを閉じていると通知がブロックされます。省電力を保ちつつ確実に通知を受け取るため「最適化」に切り替えてください。</string>
+    <string name="battery_unrestricted_tip">現在バッテリー使用量は「制限なし」です。Android 設定で「最適化」に切り替えても通知はそのまま受信でき、電池消費も抑えられます。</string>
     <string name="btn_enable_device_alerts">端末通知を有効化</string>
     <string name="btn_set_battery_unrestricted">バッテリーを制限なしに設定</string>
+    <string name="btn_set_battery_optimised">バッテリーを最適化に設定</string>
+    <string name="btn_battery_settings">バッテリー設定</string>
     <string name="btn_test_alert">テスト通知</string>
     <string name="btn_mark_all_read_count">すべて既読にする (%1$d)</string>
     <string name="btn_mark_unread">未読にする</string>
@@ -573,4 +577,11 @@
     <string name="widget_preview_sample_time">09:00–17:00 (8h)</string>
     <string name="widget_preview_sample_hours">32/40h</string>
     <string name="default_department">オペレーション</string>
+
+    <!-- App Open Welcome Animation -->
+    <string name="welcome_greeting_morning">おはようございます</string>
+    <string name="welcome_greeting_afternoon">こんにちは</string>
+    <string name="welcome_greeting_evening">こんばんは</string>
+    <string name="welcome_opening_personal">おかえりなさい、%1$s さん</string>
+    <string name="welcome_opening_generic">Cadence へようこそ</string>
 </resources>
