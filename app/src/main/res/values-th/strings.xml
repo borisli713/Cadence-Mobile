@@ -584,4 +584,16 @@
     <string name="welcome_greeting_evening">สวัสดีตอนเย็น</string>
     <string name="welcome_opening_personal">ยินดีต้อนรับกลับมา %1$s</string>
     <string name="welcome_opening_generic">ยินดีต้อนรับสู่ Cadence</string>
+
+    <!-- Theme Selector -->
+    <string name="theme_label">ธีม</string>
+    <string name="theme_short_auto">อัตโนมัติ</string>
+    <string name="theme_picker_title">เลือกธีมของแอป</string>
+    <string name="theme_picker_subtitle">ปรับตามการตั้งค่าอุปกรณ์อัตโนมัติ หรือเลือกโหมดสว่างและมืด</string>
+    <string name="theme_system_default">อัตโนมัติ (ตามระบบ)</string>
+    <string name="theme_system_subtitle">ตรวจจับธีมของอุปกรณ์หรือคอมพิวเตอร์โดยอัตโนมัติ</string>
+    <string name="theme_light">สว่าง</string>
+    <string name="theme_light_subtitle">โทนสีสว่างสำหรับกลางวัน</string>
+    <string name="theme_dark">มืด</string>
+    <string name="theme_dark_subtitle">โทนสีมืดสบายตา</string>
 </resources>

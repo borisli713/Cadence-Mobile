@@ -36,9 +36,7 @@ import com.cadence.shifts.data.model.StaffDirectoryEntry
 import com.cadence.shifts.domain.FairnessEngine
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Emerald600
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import kotlin.math.max
 
 @Composable
@@ -72,6 +70,7 @@ fun StaffHoursBalanceChart(
         label = "chart_bar_reveal"
     )
 
+    val palette = MaterialTheme.cadenceColors
     CadenceCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
@@ -82,7 +81,7 @@ fun StaffHoursBalanceChart(
                 Text(
                     text = stringResource(R.string.chart_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -103,14 +102,14 @@ fun StaffHoursBalanceChart(
                     Box(
                         modifier = Modifier
                             .size(width = 3.dp, height = 10.dp)
-                            .background(Slate900)
+                            .background(palette.textPrimary)
                     )
                 }
             }
             Text(
                 text = stringResource(R.string.chart_legend),
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate600
+                color = palette.textSecondary
             )
         }
 
@@ -118,7 +117,7 @@ fun StaffHoursBalanceChart(
             Text(
                 text = stringResource(R.string.chart_empty),
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate600,
+                color = palette.textSecondary,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
         } else {
@@ -135,7 +134,7 @@ fun StaffHoursBalanceChart(
                             Text(
                                 text = row.name,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = Slate900
+                                color = palette.textPrimary
                             )
                             Text(
                                 text = stringResource(
@@ -145,7 +144,7 @@ fun StaffHoursBalanceChart(
                                     row.target.toInt()
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
 
@@ -160,7 +159,7 @@ fun StaffHoursBalanceChart(
 
                             // Track
                             drawRoundRect(
-                                color = Slate100,
+                                color = palette.surfaceMuted,
                                 topLeft = Offset.Zero,
                                 size = Size(w, h),
                                 cornerRadius = radius
@@ -192,7 +191,7 @@ fun StaffHoursBalanceChart(
                             // Target marker
                             val targetX = ((row.target / maxAxis) * w).toFloat().coerceIn(2f, w - 2f)
                             drawLine(
-                                color = Slate900,
+                                color = palette.textPrimary,
                                 start = Offset(targetX, 0f),
                                 end = Offset(targetX, h),
                                 strokeWidth = 3f

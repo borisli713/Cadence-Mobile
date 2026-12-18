@@ -54,9 +54,7 @@ import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Rose600
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -77,6 +75,7 @@ fun TimeOffRequestsScreen(
     onWithdrawTimeOff: (String) -> Unit,
     onDecideTimeOff: (TimeOffRequest, ApprovalStatus, String) -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     var filter by remember { mutableStateOf(TimeOffFilter.PENDING) }
     var showCreateDialog by remember { mutableStateOf(false) }
     val reviewNotes = remember { mutableStateMapOf<String, String>() }
@@ -157,7 +156,7 @@ fun TimeOffRequestsScreen(
                         verticalAlignment = Alignment.Top
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(req.staffName, style = MaterialTheme.typography.titleMedium, color = Slate900)
+                            Text(req.staffName, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                             Text(
                                 text = stringResource(
                                     if (days == 1L) R.string.time_off_dates_singular_format else R.string.time_off_dates_plural_format,
@@ -167,7 +166,7 @@ fun TimeOffRequestsScreen(
                                     req.department
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                         StatusPill(label = stringResource(req.status.labelRes), tone = tone)
@@ -176,14 +175,14 @@ fun TimeOffRequestsScreen(
                     Text(
                         text = req.reason,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate900
+                        color = palette.textPrimary
                     )
 
                     if (req.reviewNote.isNotBlank()) {
                         Text(
                             text = stringResource(R.string.note_reviewer_format, req.reviewedByName, req.reviewNote),
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate600
+                            color = palette.textSecondary
                         )
                     }
 
@@ -225,7 +224,7 @@ fun TimeOffRequestsScreen(
                                 OutlinedButton(
                                     onClick = { onDecideTimeOff(req, ApprovalStatus.DENIED, note) },
                                     enabled = busyAction == null,
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Rose600),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.dangerFg),
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(16.dp))

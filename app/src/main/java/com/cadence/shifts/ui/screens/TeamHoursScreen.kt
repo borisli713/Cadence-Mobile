@@ -64,9 +64,7 @@ import com.cadence.shifts.ui.theme.Amber600
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -80,6 +78,7 @@ fun TeamHoursScreen(
     onAddRosterStaff: (name: String, dept: String, weeklyTarget: Double, role: UserRole) -> Unit,
     onToggleManagerRole: (StaffDirectoryEntry, Boolean) -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     var showAddStaffDialog by remember { mutableStateOf(false) }
 
     val sortedLedger = remember(data.staffDirectory, data.shifts) {
@@ -177,11 +176,11 @@ fun TeamHoursScreen(
                         verticalAlignment = Alignment.Top
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(member.displayName, style = MaterialTheme.typography.titleMedium, color = Slate900)
+                            Text(member.displayName, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                             Text(
                                 text = "${member.department} • ${stringResource(member.role.labelRes)}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                         StatusPill(label = stringResource(R.string.ratio_percent_format, pct), tone = tone)
@@ -195,7 +194,7 @@ fun TeamHoursScreen(
                             FairnessEngine.formatHours(member.weeklyHoursTarget)
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate900
+                        color = palette.textPrimary
                     )
 
                     Box(
@@ -203,7 +202,7 @@ fun TeamHoursScreen(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(999.dp))
-                            .background(Slate100)
+                            .background(palette.surfaceMuted)
                     ) {
                         Box(
                             modifier = Modifier

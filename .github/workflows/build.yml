@@ -359,15 +359,41 @@ jobs:
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
             <title>Cadence Mobile — Android Release & F-Droid Repository</title>
+            <script>
+              (function () {
+                try {
+                  var saved = localStorage.getItem("cadence_site_theme");
+                  document.documentElement.dataset.theme =
+                    saved === "light" || saved === "dark" ? saved : "auto";
+                } catch (e) {
+                  document.documentElement.dataset.theme = "auto";
+                }
+              })();
+            </script>
             <link rel="preconnect" href="https://fonts.googleapis.com" />
             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
             <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
             <style>
               :root {
+                color-scheme: light dark;
                 --bg: #f8fafc;
                 --surface: #ffffff;
                 --surface-soft: #f1f5f9;
+                --surface-hover: #e2e8f0;
                 --border: #e2e8f0;
+                --border-hover: #cbd5e1;
+                --nav-bg: rgba(248, 250, 252, 0.82);
+                --nav-border: rgba(226, 232, 240, 0.85);
+                --hero-bg: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+                --status-bg: #f0fdf4;
+                --status-border: #bbf7d0;
+                --status-text: #15803d;
+                --badge-bg: #dbeafe;
+                --badge-text: #1d4ed8;
+                --soft-blue-bg: #eff6ff;
+                --copied-bg: #dcfce7;
+                --copied-border: #86efac;
+                --copied-text: #15803d;
                 --text: #0f172a;
                 --text-secondary: #475569;
                 --text-muted: #64748b;
@@ -378,6 +404,76 @@ jobs:
                 --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
                 --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
                 --shadow-lg: 0 20px 45px -15px rgba(37, 99, 235, 0.16);
+              }
+
+              :root[data-theme="light"] {
+                color-scheme: light;
+              }
+
+              :root[data-theme="dark"] {
+                color-scheme: dark;
+                --bg: #0b1120;
+                --surface: #111827;
+                --surface-soft: #1e293b;
+                --surface-hover: #334155;
+                --border: #1e293b;
+                --border-hover: #334155;
+                --nav-bg: rgba(11, 17, 32, 0.84);
+                --nav-border: rgba(30, 41, 59, 0.9);
+                --hero-bg: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+                --status-bg: rgba(22, 163, 74, 0.14);
+                --status-border: rgba(74, 222, 128, 0.32);
+                --status-text: #86efac;
+                --badge-bg: rgba(59, 130, 246, 0.22);
+                --badge-text: #93c5fd;
+                --soft-blue-bg: rgba(37, 99, 235, 0.16);
+                --copied-bg: rgba(22, 163, 74, 0.22);
+                --copied-border: rgba(74, 222, 128, 0.45);
+                --copied-text: #86efac;
+                --text: #f8fafc;
+                --text-secondary: #cbd5e1;
+                --text-muted: #94a3b8;
+                --primary: #3b82f6;
+                --primary-dark: #93c5fd;
+                --accent: #38bdf8;
+                --success: #22c55e;
+                --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.35);
+                --shadow-md: 0 14px 34px -10px rgba(2, 6, 23, 0.55), 0 4px 12px -4px rgba(2, 6, 23, 0.35);
+                --shadow-lg: 0 20px 45px -15px rgba(59, 130, 246, 0.28);
+              }
+
+              @media (prefers-color-scheme: dark) {
+                :root:not([data-theme="light"]) {
+                  color-scheme: dark;
+                  --bg: #0b1120;
+                  --surface: #111827;
+                  --surface-soft: #1e293b;
+                  --surface-hover: #334155;
+                  --border: #1e293b;
+                  --border-hover: #334155;
+                  --nav-bg: rgba(11, 17, 32, 0.84);
+                  --nav-border: rgba(30, 41, 59, 0.9);
+                  --hero-bg: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+                  --status-bg: rgba(22, 163, 74, 0.14);
+                  --status-border: rgba(74, 222, 128, 0.32);
+                  --status-text: #86efac;
+                  --badge-bg: rgba(59, 130, 246, 0.22);
+                  --badge-text: #93c5fd;
+                  --soft-blue-bg: rgba(37, 99, 235, 0.16);
+                  --copied-bg: rgba(22, 163, 74, 0.22);
+                  --copied-border: rgba(74, 222, 128, 0.45);
+                  --copied-text: #86efac;
+                  --text: #f8fafc;
+                  --text-secondary: #cbd5e1;
+                  --text-muted: #94a3b8;
+                  --primary: #3b82f6;
+                  --primary-dark: #93c5fd;
+                  --accent: #38bdf8;
+                  --success: #22c55e;
+                  --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.35);
+                  --shadow-md: 0 14px 34px -10px rgba(2, 6, 23, 0.55), 0 4px 12px -4px rgba(2, 6, 23, 0.35);
+                  --shadow-lg: 0 20px 45px -15px rgba(59, 130, 246, 0.28);
+                }
               }
 
               * { box-sizing: border-box; }
@@ -391,6 +487,7 @@ jobs:
                 -webkit-font-smoothing: antialiased;
                 overflow-x: hidden;
                 position: relative;
+                transition: background-color 0.25s ease, color 0.25s ease;
               }
 
               .bg-ambient {
@@ -445,10 +542,10 @@ jobs:
                 position: sticky;
                 top: 0;
                 z-index: 20;
-                background: rgba(248, 250, 252, 0.8);
+                background: var(--nav-bg);
                 backdrop-filter: blur(14px);
                 -webkit-backdrop-filter: blur(14px);
-                border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+                border-bottom: 1px solid var(--nav-border);
               }
 
               .nav-inner {
@@ -458,7 +555,52 @@ jobs:
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 16px;
+                flex-wrap: wrap;
+                gap: 12px;
+              }
+
+              .nav-actions {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+              }
+
+              .theme-switcher {
+                display: inline-flex;
+                align-items: center;
+                gap: 3px;
+                padding: 3px;
+                border-radius: 9999px;
+                background: var(--surface-soft);
+                border: 1px solid var(--border);
+                box-shadow: var(--shadow-sm);
+              }
+
+              .theme-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border: none;
+                background: transparent;
+                color: var(--text-secondary);
+                font-family: inherit;
+                font-size: 0.78rem;
+                font-weight: 600;
+                padding: 6px 11px;
+                border-radius: 9999px;
+                cursor: pointer;
+                transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+              }
+
+              .theme-btn:hover {
+                color: var(--text);
+              }
+
+              .theme-btn.active {
+                background: var(--surface);
+                color: var(--text);
+                box-shadow: var(--shadow-sm);
               }
 
               .brand {
@@ -501,7 +643,7 @@ jobs:
 
               .nav-link:hover {
                 color: var(--text);
-                border-color: #cbd5e1;
+                border-color: var(--border-hover);
                 transform: translateY(-1px);
                 box-shadow: var(--shadow-md);
               }
@@ -519,7 +661,7 @@ jobs:
                 padding: 32px;
                 margin-bottom: 24px;
                 box-shadow: var(--shadow-md);
-                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background-color 0.25s ease, border-color 0.25s ease;
                 animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
               }
 
@@ -529,11 +671,11 @@ jobs:
 
               .card:hover {
                 transform: translateY(-2px);
-                box-shadow: 0 20px 40px -16px rgba(15, 23, 42, 0.11);
+                box-shadow: var(--shadow-md);
               }
 
               .hero-card {
-                background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+                background: var(--hero-bg);
                 position: relative;
                 overflow: hidden;
               }
@@ -544,9 +686,9 @@ jobs:
                 gap: 8px;
                 padding: 6px 13px;
                 border-radius: 9999px;
-                background: #f0fdf4;
-                border: 1px solid #bbf7d0;
-                color: #15803d;
+                background: var(--status-bg);
+                border: 1px solid var(--status-border);
+                color: var(--status-text);
                 font-size: 0.82rem;
                 font-weight: 600;
                 margin-bottom: 18px;
@@ -634,14 +776,14 @@ jobs:
               }
 
               .btn-secondary:hover {
-                background: #e2e8f0;
+                background: var(--surface-hover);
                 transform: translateY(-1px);
               }
 
               .btn-secondary.copied {
-                background: #dcfce7;
-                border-color: #86efac;
-                color: #15803d;
+                background: var(--copied-bg);
+                border-color: var(--copied-border);
+                color: var(--copied-text);
               }
 
               .feature-chips {
@@ -710,7 +852,7 @@ jobs:
 
               .qr-frame:hover {
                 transform: translateY(-4px) scale(1.02);
-                box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.14);
+                box-shadow: var(--shadow-lg);
               }
 
               .qr-frame img {
@@ -724,7 +866,7 @@ jobs:
                 margin-top: 8px;
                 font-size: 0.76rem;
                 font-weight: 600;
-                color: var(--text-muted);
+                color: #475569;
               }
 
               .versions-head {
@@ -760,13 +902,13 @@ jobs:
                 padding: 12px 16px;
                 border-radius: 12px;
                 border: 1px solid var(--border);
-                background: #ffffff;
+                background: var(--surface);
                 transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
               }
 
               .version-row:hover {
-                background: #f8fafc;
-                border-color: #cbd5e1;
+                background: var(--surface-soft);
+                border-color: var(--border-hover);
                 transform: translateX(4px);
               }
 
@@ -782,7 +924,7 @@ jobs:
                 width: 32px;
                 height: 32px;
                 border-radius: 8px;
-                background: #eff6ff;
+                background: var(--soft-blue-bg);
                 color: var(--primary);
                 display: grid;
                 place-items: center;
@@ -803,8 +945,8 @@ jobs:
                 letter-spacing: 0.04em;
                 padding: 3px 8px;
                 border-radius: 9999px;
-                background: #dbeafe;
-                color: var(--primary-dark);
+                background: var(--badge-bg);
+                color: var(--badge-text);
               }
 
               .row-download {
@@ -816,7 +958,7 @@ jobs:
                 font-size: 0.84rem;
                 font-weight: 600;
                 color: var(--primary);
-                background: #eff6ff;
+                background: var(--soft-blue-bg);
                 text-decoration: none;
                 flex-shrink: 0;
                 transition: background 0.2s ease, color 0.2s ease;
@@ -872,10 +1014,17 @@ jobs:
                   </span>
                   <span>Cadence Mobile</span>
                 </a>
-                <a class="nav-link" href="https://github.com/borisli713/Cadence-Mobile" target="_blank" rel="noopener">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-                  <span>View on GitHub</span>
-                </a>
+                <div class="nav-actions">
+                  <div class="theme-switcher" role="group" aria-label="Theme selection">
+                    <button type="button" class="theme-btn" data-theme-choice="auto" aria-pressed="true">Auto</button>
+                    <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+                    <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+                  </div>
+                  <a class="nav-link" href="https://github.com/borisli713/Cadence-Mobile" target="_blank" rel="noopener">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                    <span>View on GitHub</span>
+                  </a>
+                </div>
               </div>
             </header>
 
@@ -938,6 +1087,63 @@ jobs:
             </main>
 
             <script>
+              (function () {
+                var storageKey = "cadence_site_theme";
+                var root = document.documentElement;
+                var mediaQuery = window.matchMedia
+                  ? window.matchMedia("(prefers-color-scheme: dark)")
+                  : null;
+                var buttons = Array.prototype.slice.call(
+                  document.querySelectorAll("[data-theme-choice]")
+                );
+
+                function normalizeChoice(value) {
+                  return value === "light" || value === "dark" ? value : "auto";
+                }
+
+                function applyTheme(choice, persist) {
+                  var mode = normalizeChoice(choice);
+                  root.dataset.theme = mode;
+
+                  if (persist) {
+                    try {
+                      localStorage.setItem(storageKey, mode);
+                    } catch (e) {}
+                  }
+
+                  buttons.forEach(function (btn) {
+                    var active = btn.getAttribute("data-theme-choice") === mode;
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-pressed", active ? "true" : "false");
+                  });
+                }
+
+                var initial = "auto";
+                try {
+                  initial = normalizeChoice(localStorage.getItem(storageKey));
+                } catch (e) {}
+                applyTheme(initial, false);
+
+                buttons.forEach(function (btn) {
+                  btn.addEventListener("click", function () {
+                    applyTheme(btn.getAttribute("data-theme-choice"), true);
+                  });
+                });
+
+                if (mediaQuery) {
+                  var onSystemThemeChange = function () {
+                    if ((root.dataset.theme || "auto") === "auto") {
+                      applyTheme("auto", false);
+                    }
+                  };
+                  if (typeof mediaQuery.addEventListener === "function") {
+                    mediaQuery.addEventListener("change", onSystemThemeChange);
+                  } else if (typeof mediaQuery.addListener === "function") {
+                    mediaQuery.addListener(onSystemThemeChange);
+                  }
+                }
+              })();
+
               function copyRepoUrl() {
                 var text = document.getElementById("repo-url").textContent;
                 var btn = document.getElementById("copy-btn");

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -37,17 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cadence.shifts.R
-import com.cadence.shifts.ui.theme.Blue50
-import com.cadence.shifts.ui.theme.Blue700
-import com.cadence.shifts.ui.theme.Emerald50
-import com.cadence.shifts.ui.theme.Emerald700
-import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.ui.theme.Slate50
-import com.cadence.shifts.ui.theme.Slate500
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.util.AppUpdateChecker
 
 object CadenceExternalLinks {
@@ -62,12 +53,13 @@ fun PlatformLinksCard(
     modifier: Modifier = Modifier,
     compact: Boolean = false
 ) {
+    val palette = MaterialTheme.cadenceColors
     if (compact) {
         Surface(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(10.dp),
-            color = Slate50,
-            border = BorderStroke(1.dp, Slate200)
+            color = palette.surfaceSubtle,
+            border = BorderStroke(1.dp, palette.borderStrong)
         ) {
             Column(
                 modifier = Modifier
@@ -88,17 +80,18 @@ fun PlatformLinksCard(
 @Composable
 private fun PlatformLinksBody(compact: Boolean) {
     val context = LocalContext.current
+    val palette = MaterialTheme.cadenceColors
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             text = stringResource(R.string.platforms_section_title),
             style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-            color = Slate900
+            color = palette.textPrimary
         )
         Text(
             text = stringResource(R.string.platforms_section_subtitle),
             style = MaterialTheme.typography.bodySmall,
-            color = Slate600
+            color = palette.textSecondary
         )
     }
 
@@ -107,7 +100,7 @@ private fun PlatformLinksBody(compact: Boolean) {
             title = stringResource(R.string.platform_web_title),
             subtitle = stringResource(R.string.platform_web_subtitle),
             contentDescriptionText = stringResource(R.string.platform_web_cd),
-            iconContainerColor = Blue50,
+            iconContainerColor = palette.infoBg,
             compact = compact,
             testTagName = "platform_web_button",
             onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.WEB_APP_URL) }
@@ -115,7 +108,7 @@ private fun PlatformLinksBody(compact: Boolean) {
             Icon(
                 imageVector = Icons.Rounded.Language,
                 contentDescription = null,
-                tint = Blue700,
+                tint = palette.infoFg,
                 modifier = Modifier.size(if (compact) 18.dp else 20.dp)
             )
         }
@@ -124,7 +117,7 @@ private fun PlatformLinksBody(compact: Boolean) {
             title = stringResource(R.string.platform_windows_title),
             subtitle = stringResource(R.string.platform_windows_subtitle),
             contentDescriptionText = stringResource(R.string.platform_windows_cd),
-            iconContainerColor = Blue50,
+            iconContainerColor = palette.infoBg,
             compact = compact,
             testTagName = "platform_windows_button",
             onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.WINDOWS_APP_URL) }
@@ -140,7 +133,7 @@ private fun PlatformLinksBody(compact: Boolean) {
             title = stringResource(R.string.platform_support_title),
             subtitle = stringResource(R.string.platform_support_subtitle),
             contentDescriptionText = stringResource(R.string.platform_support_cd),
-            iconContainerColor = Emerald50,
+            iconContainerColor = palette.successBg,
             compact = compact,
             testTagName = "platform_support_button",
             onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.SUPPORT_URL) }
@@ -148,7 +141,7 @@ private fun PlatformLinksBody(compact: Boolean) {
             Icon(
                 imageVector = Icons.Rounded.SupportAgent,
                 contentDescription = null,
-                tint = Emerald700,
+                tint = palette.successFg,
                 modifier = Modifier.size(if (compact) 18.dp else 20.dp)
             )
         }
@@ -157,7 +150,7 @@ private fun PlatformLinksBody(compact: Boolean) {
             title = stringResource(R.string.platform_github_title),
             subtitle = stringResource(R.string.platform_github_subtitle),
             contentDescriptionText = stringResource(R.string.platform_github_cd),
-            iconContainerColor = Slate100,
+            iconContainerColor = palette.surfaceMuted,
             compact = compact,
             testTagName = "platform_github_button",
             onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.GITHUB_PROJECT_URL) }
@@ -165,6 +158,7 @@ private fun PlatformLinksBody(compact: Boolean) {
             Image(
                 painter = painterResource(id = R.drawable.ic_github_logo),
                 contentDescription = null,
+                colorFilter = ColorFilter.tint(palette.textPrimary),
                 modifier = Modifier.size(if (compact) 18.dp else 20.dp)
             )
         }
@@ -183,12 +177,13 @@ private fun PlatformLinkButton(
     icon: @Composable () -> Unit
 ) {
     val (interactionSource, scale) = rememberPressScale()
+    val palette = MaterialTheme.cadenceColors
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
         shape = RoundedCornerShape(14.dp),
-        color = PureWhite,
-        border = BorderStroke(1.dp, Slate200),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.borderStrong),
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = if (compact) 48.dp else 54.dp)
@@ -224,14 +219,14 @@ private fun PlatformLinkButton(
                     text = title,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = Slate900,
+                    color = palette.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate600,
+                    color = palette.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -239,7 +234,7 @@ private fun PlatformLinkButton(
             Icon(
                 imageVector = Icons.Rounded.OpenInNew,
                 contentDescription = null,
-                tint = Slate500,
+                tint = palette.textMuted,
                 modifier = Modifier.size(16.dp)
             )
         }

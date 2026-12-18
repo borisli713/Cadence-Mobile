@@ -34,6 +34,7 @@ import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
+import androidx.glance.color.ColorProvider as DayNightColorProvider
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -58,26 +59,44 @@ import com.cadence.shifts.R
 import com.cadence.shifts.data.model.ShiftStatus
 import com.cadence.shifts.domain.FairnessEngine
 import com.cadence.shifts.ui.theme.Amber100
+import com.cadence.shifts.ui.theme.Amber300
 import com.cadence.shifts.ui.theme.Amber700
 import com.cadence.shifts.ui.theme.Blue100
+import com.cadence.shifts.ui.theme.Blue300
 import com.cadence.shifts.ui.theme.Blue50
+import com.cadence.shifts.ui.theme.Blue500
 import com.cadence.shifts.ui.theme.Blue700
+import com.cadence.shifts.ui.theme.DarkDangerBg
+import com.cadence.shifts.ui.theme.DarkInfoBg
+import com.cadence.shifts.ui.theme.DarkSuccessBg
+import com.cadence.shifts.ui.theme.DarkSurface
+import com.cadence.shifts.ui.theme.DarkSurfaceMuted
+import com.cadence.shifts.ui.theme.DarkSurfaceSubtle
+import com.cadence.shifts.ui.theme.DarkVioletBg
+import com.cadence.shifts.ui.theme.DarkWarningBg
 import com.cadence.shifts.ui.theme.Emerald100
+import com.cadence.shifts.ui.theme.Emerald300
 import com.cadence.shifts.ui.theme.Emerald700
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose100
+import com.cadence.shifts.ui.theme.Rose300
 import com.cadence.shifts.ui.theme.Rose700
 import com.cadence.shifts.ui.theme.Slate100
 import com.cadence.shifts.ui.theme.Slate200
+import com.cadence.shifts.ui.theme.Slate300
 import com.cadence.shifts.ui.theme.Slate400
 import com.cadence.shifts.ui.theme.Slate50
+import com.cadence.shifts.ui.theme.Slate500
 import com.cadence.shifts.ui.theme.Slate600
 import com.cadence.shifts.ui.theme.Slate800
 import com.cadence.shifts.ui.theme.Slate900
 import com.cadence.shifts.ui.theme.Violet100
+import com.cadence.shifts.ui.theme.Violet300
 import com.cadence.shifts.ui.theme.Violet700
+import com.cadence.shifts.util.AppThemeMode
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
+import com.cadence.shifts.util.ThemeHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -131,6 +150,7 @@ class CadenceWidget : GlanceAppWidget() {
             val languageTag = prefs[KEY_LANGUAGE_TAG].orEmpty()
             val loc = LocaleHelper.localizedContext(context)
             val activeLocale = LocaleHelper.currentLocale(context)
+            val themeMode = ThemeHelper.getSelectedThemeMode(context)
             val snapshot = WidgetSnapshotStore.loadSnapshot(context)
             val size = LocalSize.current
 
@@ -139,6 +159,7 @@ class CadenceWidget : GlanceAppWidget() {
                     context = context,
                     loc = loc,
                     activeLocale = activeLocale,
+                    themeMode = themeMode,
                     snapshot = snapshot,
                     size = size,
                     activeMode = activeMode,
@@ -173,11 +194,18 @@ class CadenceWidget : GlanceAppWidget() {
     }
 }
 
+private fun themeColor(mode: AppThemeMode, day: Color, night: Color): ColorProvider = when (mode) {
+    AppThemeMode.LIGHT -> ColorProvider(day)
+    AppThemeMode.DARK -> ColorProvider(night)
+    AppThemeMode.SYSTEM -> DayNightColorProvider(day = day, night = night)
+}
+
 @Composable
 private fun CadenceWidgetContent(
     context: Context,
     loc: Context,
     activeLocale: Locale,
+    themeMode: AppThemeMode,
     snapshot: CadenceWidgetSnapshot,
     size: DpSize,
     activeMode: Int,
@@ -190,13 +218,14 @@ private fun CadenceWidgetContent(
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(PureWhite)
+            .background(themeColor(themeMode, PureWhite, DarkSurface))
             .cornerRadius(20.dp)
             .padding(if (isCompact) 10.dp else 13.dp)
     ) {
         WidgetHeaderBar(
             context = context,
             loc = loc,
+            themeMode = themeMode,
             snapshot = snapshot,
             isCompact = isCompact,
             revision = revision,
@@ -209,6 +238,7 @@ private fun CadenceWidgetContent(
             SignedOutCard(
                 context = context,
                 loc = loc,
+                themeMode = themeMode,
                 modifier = GlanceModifier.fillMaxSize()
             )
             return@Column
@@ -217,6 +247,7 @@ private fun CadenceWidgetContent(
         if (!isCompact) {
             WidgetModeTabBar(
                 loc = loc,
+                themeMode = themeMode,
                 snapshot = snapshot,
                 activeMode = activeMode
             )
@@ -229,6 +260,7 @@ private fun CadenceWidgetContent(
                 AlertsModeSection(
                     context = context,
                     loc = loc,
+                    themeMode = themeMode,
                     snapshot = snapshot,
                     modifier = GlanceModifier.fillMaxWidth().defaultWeight()
                 )
@@ -238,6 +270,7 @@ private fun CadenceWidgetContent(
                     context = context,
                     loc = loc,
                     activeLocale = activeLocale,
+                    themeMode = themeMode,
                     snapshot = snapshot,
                     modifier = GlanceModifier.fillMaxWidth().defaultWeight()
                 )
@@ -247,6 +280,7 @@ private fun CadenceWidgetContent(
                     context = context,
                     loc = loc,
                     activeLocale = activeLocale,
+                    themeMode = themeMode,
                     snapshot = snapshot,
                     isCompact = isCompact,
                     isExpanded = isExpanded,
@@ -261,6 +295,7 @@ private fun CadenceWidgetContent(
                 context = context,
                 loc = loc,
                 activeLocale = activeLocale,
+                themeMode = themeMode,
                 updatedAtMillis = snapshot.updatedAtMillis,
                 isExpanded = true,
                 hasShifts = snapshot.upcomingShifts.isNotEmpty() || snapshot.openShifts.isNotEmpty()
@@ -273,6 +308,7 @@ private fun CadenceWidgetContent(
 private fun WidgetHeaderBar(
     context: Context,
     loc: Context,
+    themeMode: AppThemeMode,
     snapshot: CadenceWidgetSnapshot,
     isCompact: Boolean,
     revision: Int,
@@ -292,7 +328,7 @@ private fun WidgetHeaderBar(
             Box(
                 modifier = GlanceModifier
                     .size(if (isCompact) 24.dp else 28.dp)
-                    .background(Blue700)
+                    .background(themeColor(themeMode, Blue700, Blue500))
                     .cornerRadius(8.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -308,7 +344,7 @@ private fun WidgetHeaderBar(
                 Text(
                     text = loc.getString(R.string.app_name),
                     style = TextStyle(
-                        color = ColorProvider(Slate900),
+                        color = themeColor(themeMode, Slate900, Slate50),
                         fontSize = if (isCompact) 13.sp else 15.sp,
                         fontWeight = FontWeight.Bold
                     ),
@@ -321,7 +357,7 @@ private fun WidgetHeaderBar(
                     Text(
                         text = loc.getString(R.string.email_role_format, snapshot.displayName, roleText),
                         style = TextStyle(
-                            color = ColorProvider(Slate600),
+                            color = themeColor(themeMode, Slate600, Slate300),
                             fontSize = 11.sp
                         ),
                         maxLines = 1
@@ -333,7 +369,7 @@ private fun WidgetHeaderBar(
         if (snapshot.conflictCount > 0 && !isCompact) {
             Box(
                 modifier = GlanceModifier
-                    .background(Rose100)
+                    .background(themeColor(themeMode, Rose100, DarkDangerBg))
                     .cornerRadius(8.dp)
                     .padding(horizontal = 7.dp, vertical = 3.dp)
                     .clickable(openTabAction(context, "schedule"))
@@ -341,7 +377,7 @@ private fun WidgetHeaderBar(
                 Text(
                     text = "${snapshot.conflictCount} ${loc.getString(R.string.widget_kpi_overlaps)}",
                     style = TextStyle(
-                        color = ColorProvider(Rose700),
+                        color = themeColor(themeMode, Rose700, Rose300),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     ),
@@ -354,7 +390,7 @@ private fun WidgetHeaderBar(
         Box(
             modifier = GlanceModifier
                 .size(if (isCompact) 28.dp else 30.dp)
-                .background(Slate100)
+                .background(themeColor(themeMode, Slate100, DarkSurfaceMuted))
                 .cornerRadius(9.dp)
                 .clickable(actionRunCallback<RefreshCadenceWidgetAction>()),
             contentAlignment = Alignment.Center
@@ -362,7 +398,7 @@ private fun WidgetHeaderBar(
             Image(
                 provider = ImageProvider(R.drawable.ic_widget_refresh),
                 contentDescription = "${loc.getString(R.string.widget_cd_refresh)} #$revision-$languageTag",
-                colorFilter = ColorFilter.tint(ColorProvider(Slate800)),
+                colorFilter = ColorFilter.tint(themeColor(themeMode, Slate800, Slate200)),
                 modifier = GlanceModifier.size(15.dp)
             )
         }
@@ -372,6 +408,7 @@ private fun WidgetHeaderBar(
 @Composable
 private fun WidgetModeTabBar(
     loc: Context,
+    themeMode: AppThemeMode,
     snapshot: CadenceWidgetSnapshot,
     activeMode: Int
 ) {
@@ -380,6 +417,7 @@ private fun WidgetModeTabBar(
             label = loc.getString(R.string.widget_tab_shifts),
             selected = activeMode == CadenceWidget.MODE_SHIFTS,
             targetMode = CadenceWidget.MODE_SHIFTS,
+            themeMode = themeMode,
             modifier = GlanceModifier.defaultWeight()
         )
         Spacer(modifier = GlanceModifier.width(5.dp))
@@ -396,6 +434,7 @@ private fun WidgetModeTabBar(
             label = alertsLabel,
             selected = activeMode == CadenceWidget.MODE_ALERTS,
             targetMode = CadenceWidget.MODE_ALERTS,
+            themeMode = themeMode,
             modifier = GlanceModifier.defaultWeight()
         )
         Spacer(modifier = GlanceModifier.width(5.dp))
@@ -412,6 +451,7 @@ private fun WidgetModeTabBar(
             label = openLabel,
             selected = activeMode == CadenceWidget.MODE_OPEN,
             targetMode = CadenceWidget.MODE_OPEN,
+            themeMode = themeMode,
             modifier = GlanceModifier.defaultWeight()
         )
     }
@@ -422,11 +462,15 @@ private fun ModeTabPill(
     label: String,
     selected: Boolean,
     targetMode: Int,
+    themeMode: AppThemeMode,
     modifier: GlanceModifier = GlanceModifier
 ) {
     Box(
         modifier = modifier
-            .background(if (selected) Blue700 else Slate100)
+            .background(
+                if (selected) themeColor(themeMode, Blue700, Blue500)
+                else themeColor(themeMode, Slate100, DarkSurfaceMuted)
+            )
             .cornerRadius(9.dp)
             .padding(horizontal = 6.dp, vertical = 5.dp)
             .clickable(
@@ -439,7 +483,7 @@ private fun ModeTabPill(
         Text(
             text = label,
             style = TextStyle(
-                color = ColorProvider(if (selected) PureWhite else Slate600),
+                color = if (selected) ColorProvider(PureWhite) else themeColor(themeMode, Slate600, Slate300),
                 fontSize = 11.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 textAlign = TextAlign.Center
@@ -454,6 +498,7 @@ private fun ShiftsModeSection(
     context: Context,
     loc: Context,
     activeLocale: Locale,
+    themeMode: AppThemeMode,
     snapshot: CadenceWidgetSnapshot,
     isCompact: Boolean,
     isExpanded: Boolean,
@@ -465,6 +510,7 @@ private fun ShiftsModeSection(
                 context = context,
                 loc = loc,
                 activeLocale = activeLocale,
+                themeMode = themeMode,
                 shift = snapshot.upcomingShifts.firstOrNull(),
                 isCompact = true
             )
@@ -472,6 +518,7 @@ private fun ShiftsModeSection(
             WidgetKpiRow(
                 context = context,
                 loc = loc,
+                themeMode = themeMode,
                 snapshot = snapshot,
                 isCompact = true
             )
@@ -487,6 +534,7 @@ private fun ShiftsModeSection(
                     context = context,
                     loc = loc,
                     activeLocale = activeLocale,
+                    themeMode = themeMode,
                     shift = snapshot.upcomingShifts.firstOrNull(),
                     isCompact = false
                 )
@@ -498,6 +546,7 @@ private fun ShiftsModeSection(
                 WeeklyHoursProgressStrip(
                     context = context,
                     loc = loc,
+                    themeMode = themeMode,
                     snapshot = snapshot
                 )
             }
@@ -508,6 +557,7 @@ private fun ShiftsModeSection(
                 WidgetKpiRow(
                     context = context,
                     loc = loc,
+                    themeMode = themeMode,
                     snapshot = snapshot,
                     isCompact = false
                 )
@@ -520,7 +570,7 @@ private fun ShiftsModeSection(
                     Text(
                         text = loc.getString(R.string.widget_upcoming_header),
                         style = TextStyle(
-                            color = ColorProvider(Slate600),
+                            color = themeColor(themeMode, Slate600, Slate300),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         ),
@@ -534,6 +584,7 @@ private fun ShiftsModeSection(
                         context = context,
                         loc = loc,
                         activeLocale = activeLocale,
+                        themeMode = themeMode,
                         shift = remainingShifts[idx]
                     )
                 }
@@ -546,6 +597,7 @@ private fun ShiftsModeSection(
                     LatestAlertBanner(
                         context = context,
                         loc = loc,
+                        themeMode = themeMode,
                         title = snapshot.latestAlertTitle,
                         message = snapshot.latestAlertMessage,
                         unreadCount = snapshot.unreadAlertsCount
@@ -561,6 +613,7 @@ private fun ShiftsModeSection(
                         context = context,
                         loc = loc,
                         activeLocale = activeLocale,
+                        themeMode = themeMode,
                         updatedAtMillis = snapshot.updatedAtMillis,
                         isExpanded = false,
                         hasShifts = snapshot.upcomingShifts.isNotEmpty() || snapshot.openShifts.isNotEmpty()
@@ -575,6 +628,7 @@ private fun ShiftsModeSection(
 private fun WeeklyHoursProgressStrip(
     context: Context,
     loc: Context,
+    themeMode: AppThemeMode,
     snapshot: CadenceWidgetSnapshot
 ) {
     val target = snapshot.weeklyTarget.coerceAtLeast(1.0)
@@ -584,7 +638,7 @@ private fun WeeklyHoursProgressStrip(
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .background(Slate50)
+            .background(themeColor(themeMode, Slate50, DarkSurfaceSubtle))
             .cornerRadius(10.dp)
             .padding(horizontal = 10.dp, vertical = 7.dp)
             .clickable(openTabAction(context, "my_schedule"))
@@ -601,7 +655,7 @@ private fun WeeklyHoursProgressStrip(
                     FairnessEngine.formatHours(snapshot.weeklyTarget)
                 ),
                 style = TextStyle(
-                    color = ColorProvider(Slate800),
+                    color = themeColor(themeMode, Slate800, Slate200),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium
                 ),
@@ -612,7 +666,7 @@ private fun WeeklyHoursProgressStrip(
             Text(
                 text = "$percent%",
                 style = TextStyle(
-                    color = ColorProvider(Emerald700),
+                    color = themeColor(themeMode, Emerald700, Emerald300),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -626,8 +680,8 @@ private fun WeeklyHoursProgressStrip(
                 .fillMaxWidth()
                 .height(6.dp)
                 .cornerRadius(3.dp),
-            color = ColorProvider(Emerald700),
-            backgroundColor = ColorProvider(Slate200)
+            color = themeColor(themeMode, Emerald700, Emerald300),
+            backgroundColor = themeColor(themeMode, Slate200, DarkSurfaceMuted)
         )
     }
 }
@@ -636,6 +690,7 @@ private fun WeeklyHoursProgressStrip(
 private fun AlertsModeSection(
     context: Context,
     loc: Context,
+    themeMode: AppThemeMode,
     snapshot: CadenceWidgetSnapshot,
     modifier: GlanceModifier = GlanceModifier
 ) {
@@ -647,7 +702,7 @@ private fun AlertsModeSection(
             Text(
                 text = loc.getString(R.string.widget_alerts_inbox_header),
                 style = TextStyle(
-                    color = ColorProvider(Slate800),
+                    color = themeColor(themeMode, Slate800, Slate200),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -657,7 +712,7 @@ private fun AlertsModeSection(
             if (snapshot.unreadAlertsCount > 0) {
                 Box(
                     modifier = GlanceModifier
-                        .background(Blue100)
+                        .background(themeColor(themeMode, Blue100, DarkInfoBg))
                         .cornerRadius(7.dp)
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                         .clickable(actionRunCallback<MarkAllReadWidgetAction>())
@@ -665,7 +720,7 @@ private fun AlertsModeSection(
                     Text(
                         text = loc.getString(R.string.widget_btn_mark_read),
                         style = TextStyle(
-                            color = ColorProvider(Blue700),
+                            color = themeColor(themeMode, Blue700, Blue300),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         ),
@@ -683,7 +738,10 @@ private fun AlertsModeSection(
                     Row(
                         modifier = GlanceModifier
                             .fillMaxWidth()
-                            .background(if (snapshot.pendingApprovalsCount > 0) Amber100 else Slate50)
+                            .background(
+                                if (snapshot.pendingApprovalsCount > 0) themeColor(themeMode, Amber100, DarkWarningBg)
+                                else themeColor(themeMode, Slate50, DarkSurfaceSubtle)
+                            )
                             .cornerRadius(11.dp)
                             .padding(horizontal = 10.dp, vertical = 7.dp)
                             .clickable(openTabAction(context, NotificationHelper.TAB_APPROVALS)),
@@ -693,7 +751,11 @@ private fun AlertsModeSection(
                             Text(
                                 text = loc.getString(R.string.widget_pending_queue_format, snapshot.pendingApprovalsCount),
                                 style = TextStyle(
-                                    color = ColorProvider(if (snapshot.pendingApprovalsCount > 0) Amber700 else Slate800),
+                                    color = if (snapshot.pendingApprovalsCount > 0) {
+                                        themeColor(themeMode, Amber700, Amber300)
+                                    } else {
+                                        themeColor(themeMode, Slate800, Slate200)
+                                    },
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 ),
@@ -703,7 +765,7 @@ private fun AlertsModeSection(
                                 Text(
                                     text = loc.getString(R.string.widget_pending_timeoff_format, snapshot.pendingTimeOffCount),
                                     style = TextStyle(
-                                        color = ColorProvider(Slate600),
+                                        color = themeColor(themeMode, Slate600, Slate300),
                                         fontSize = 10.sp
                                     ),
                                     maxLines = 1
@@ -714,7 +776,7 @@ private fun AlertsModeSection(
                             Spacer(modifier = GlanceModifier.width(6.dp))
                             Box(
                                 modifier = GlanceModifier
-                                    .background(Slate900)
+                                    .background(themeColor(themeMode, Slate900, Blue500))
                                     .cornerRadius(8.dp)
                                     .padding(horizontal = 9.dp, vertical = 5.dp)
                                     .clickable(actionRunCallback<AcceptAllApprovalsWidgetAction>())
@@ -740,7 +802,7 @@ private fun AlertsModeSection(
                     Box(
                         modifier = GlanceModifier
                             .fillMaxWidth()
-                            .background(Slate50)
+                            .background(themeColor(themeMode, Slate50, DarkSurfaceSubtle))
                             .cornerRadius(11.dp)
                             .padding(10.dp)
                             .clickable(openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS)),
@@ -749,7 +811,7 @@ private fun AlertsModeSection(
                         Text(
                             text = loc.getString(R.string.widget_no_alerts),
                             style = TextStyle(
-                                color = ColorProvider(Slate600),
+                                color = themeColor(themeMode, Slate600, Slate300),
                                 fontSize = 11.sp
                             ),
                             maxLines = 1
@@ -763,7 +825,10 @@ private fun AlertsModeSection(
                         Row(
                             modifier = GlanceModifier
                                 .fillMaxWidth()
-                                .background(if (!alert.isRead) Blue50 else Slate50)
+                                .background(
+                                    if (!alert.isRead) themeColor(themeMode, Blue50, DarkInfoBg)
+                                    else themeColor(themeMode, Slate50, DarkSurfaceSubtle)
+                                )
                                 .cornerRadius(10.dp)
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                                 .clickable(openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS)),
@@ -772,7 +837,10 @@ private fun AlertsModeSection(
                             Image(
                                 provider = ImageProvider(R.drawable.ic_widget_bell),
                                 contentDescription = loc.getString(R.string.widget_latest_alert_label),
-                                colorFilter = ColorFilter.tint(ColorProvider(if (!alert.isRead) Blue700 else Slate400)),
+                                colorFilter = ColorFilter.tint(
+                                    if (!alert.isRead) themeColor(themeMode, Blue700, Blue300)
+                                    else themeColor(themeMode, Slate400, Slate500)
+                                ),
                                 modifier = GlanceModifier.size(14.dp)
                             )
                             Spacer(modifier = GlanceModifier.width(7.dp))
@@ -780,7 +848,7 @@ private fun AlertsModeSection(
                                 Text(
                                     text = alert.title.ifBlank { loc.getString(R.string.notif_fallback_title) },
                                     style = TextStyle(
-                                        color = ColorProvider(Slate900),
+                                        color = themeColor(themeMode, Slate900, Slate50),
                                         fontSize = 11.sp,
                                         fontWeight = if (!alert.isRead) FontWeight.Bold else FontWeight.Medium
                                     ),
@@ -790,7 +858,7 @@ private fun AlertsModeSection(
                                     Text(
                                         text = alert.message,
                                         style = TextStyle(
-                                            color = ColorProvider(Slate600),
+                                            color = themeColor(themeMode, Slate600, Slate300),
                                             fontSize = 10.sp
                                         ),
                                         maxLines = 1
@@ -810,6 +878,7 @@ private fun OpenShiftsModeSection(
     context: Context,
     loc: Context,
     activeLocale: Locale,
+    themeMode: AppThemeMode,
     snapshot: CadenceWidgetSnapshot,
     modifier: GlanceModifier = GlanceModifier
 ) {
@@ -823,7 +892,7 @@ private fun OpenShiftsModeSection(
             Text(
                 text = loc.getString(R.string.widget_open_shifts_header),
                 style = TextStyle(
-                    color = ColorProvider(Slate800),
+                    color = themeColor(themeMode, Slate800, Slate200),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -833,7 +902,7 @@ private fun OpenShiftsModeSection(
             Text(
                 text = "${snapshot.openShiftsCount}",
                 style = TextStyle(
-                    color = ColorProvider(Violet700),
+                    color = themeColor(themeMode, Violet700, Violet300),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -848,7 +917,7 @@ private fun OpenShiftsModeSection(
             Box(
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .background(Slate50)
+                    .background(themeColor(themeMode, Slate50, DarkSurfaceSubtle))
                     .cornerRadius(12.dp)
                     .padding(12.dp)
                     .clickable(openTabAction(context, "schedule")),
@@ -857,7 +926,7 @@ private fun OpenShiftsModeSection(
                 Text(
                     text = loc.getString(R.string.widget_no_open_shifts),
                     style = TextStyle(
-                        color = ColorProvider(Slate600),
+                        color = themeColor(themeMode, Slate600, Slate300),
                         fontSize = 12.sp
                     ),
                     maxLines = 1
@@ -871,7 +940,7 @@ private fun OpenShiftsModeSection(
                         Row(
                             modifier = GlanceModifier
                                 .fillMaxWidth()
-                                .background(Violet100)
+                                .background(themeColor(themeMode, Violet100, DarkVioletBg))
                                 .cornerRadius(11.dp)
                                 .padding(horizontal = 10.dp, vertical = 7.dp)
                                 .clickable(openTabAction(context, "schedule")),
@@ -881,7 +950,7 @@ private fun OpenShiftsModeSection(
                                 Text(
                                     text = shift.title,
                                     style = TextStyle(
-                                        color = ColorProvider(Slate900),
+                                        color = themeColor(themeMode, Slate900, Slate50),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     ),
@@ -897,7 +966,7 @@ private fun OpenShiftsModeSection(
                                         FairnessEngine.formatHours(shift.durationHours)
                                     ),
                                     style = TextStyle(
-                                        color = ColorProvider(Violet700),
+                                        color = themeColor(themeMode, Violet700, Violet300),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Medium
                                     ),
@@ -914,7 +983,7 @@ private fun OpenShiftsModeSection(
                             }
                             Box(
                                 modifier = GlanceModifier
-                                    .background(Violet700)
+                                    .background(themeColor(themeMode, Violet700, Color(0xFF7C3AED)))
                                     .cornerRadius(8.dp)
                                     .padding(horizontal = 9.dp, vertical = 5.dp)
                                     .clickable(chipAction)
@@ -943,11 +1012,12 @@ private fun OpenShiftsModeSection(
 private fun SignedOutCard(
     context: Context,
     loc: Context,
+    themeMode: AppThemeMode,
     modifier: GlanceModifier = GlanceModifier
 ) {
     Box(
         modifier = modifier
-            .background(Blue50)
+            .background(themeColor(themeMode, Blue50, DarkInfoBg))
             .cornerRadius(14.dp)
             .padding(14.dp)
             .clickable(openTabAction(context, "overview")),
@@ -957,7 +1027,7 @@ private fun SignedOutCard(
             Text(
                 text = loc.getString(R.string.widget_sign_in_title),
                 style = TextStyle(
-                    color = ColorProvider(Blue700),
+                    color = themeColor(themeMode, Blue700, Blue300),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -967,7 +1037,7 @@ private fun SignedOutCard(
             Text(
                 text = loc.getString(R.string.widget_sign_in_body),
                 style = TextStyle(
-                    color = ColorProvider(Slate600),
+                    color = themeColor(themeMode, Slate600, Slate300),
                     fontSize = 12.sp
                 ),
                 maxLines = 2
@@ -981,6 +1051,7 @@ private fun HeroNextShiftCard(
     context: Context,
     loc: Context,
     activeLocale: Locale,
+    themeMode: AppThemeMode,
     shift: WidgetShiftItem?,
     isCompact: Boolean
 ) {
@@ -988,7 +1059,7 @@ private fun HeroNextShiftCard(
         Column(
             modifier = GlanceModifier
                 .fillMaxWidth()
-                .background(Slate50)
+                .background(themeColor(themeMode, Slate50, DarkSurfaceSubtle))
                 .cornerRadius(14.dp)
                 .padding(if (isCompact) 8.dp else 11.dp)
                 .clickable(openTabAction(context, "schedule"))
@@ -996,7 +1067,7 @@ private fun HeroNextShiftCard(
             Text(
                 text = loc.getString(R.string.widget_no_upcoming_title),
                 style = TextStyle(
-                    color = ColorProvider(Slate900),
+                    color = themeColor(themeMode, Slate900, Slate50),
                     fontSize = if (isCompact) 12.sp else 13.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -1007,7 +1078,7 @@ private fun HeroNextShiftCard(
                 Text(
                     text = loc.getString(R.string.widget_no_upcoming_subtitle),
                     style = TextStyle(
-                        color = ColorProvider(Slate600),
+                        color = themeColor(themeMode, Slate600, Slate300),
                         fontSize = 11.sp
                     ),
                     maxLines = 1
@@ -1020,35 +1091,35 @@ private fun HeroNextShiftCard(
     val statusEnum = ShiftStatus.from(shift.statusRaw)
     val relLabel = relativeDayLabel(loc, shift.date)
     val formattedDate = formatShortDate(activeLocale, shift.date)
-    val statusBg: Color
-    val statusFg: Color
+    val statusBg: ColorProvider
+    val statusFg: ColorProvider
     when (statusEnum) {
         ShiftStatus.CONFLICT -> {
-            statusBg = Rose100
-            statusFg = Rose700
+            statusBg = themeColor(themeMode, Rose100, DarkDangerBg)
+            statusFg = themeColor(themeMode, Rose700, Rose300)
         }
         ShiftStatus.PENDING_CHANGE -> {
-            statusBg = Amber100
-            statusFg = Amber700
+            statusBg = themeColor(themeMode, Amber100, DarkWarningBg)
+            statusFg = themeColor(themeMode, Amber700, Amber300)
         }
         ShiftStatus.COMPLETED -> {
-            statusBg = Emerald100
-            statusFg = Emerald700
+            statusBg = themeColor(themeMode, Emerald100, DarkSuccessBg)
+            statusFg = themeColor(themeMode, Emerald700, Emerald300)
         }
         ShiftStatus.OPEN -> {
-            statusBg = Violet100
-            statusFg = Violet700
+            statusBg = themeColor(themeMode, Violet100, DarkVioletBg)
+            statusFg = themeColor(themeMode, Violet700, Violet300)
         }
         ShiftStatus.SCHEDULED -> {
-            statusBg = Blue100
-            statusFg = Blue700
+            statusBg = themeColor(themeMode, Blue100, DarkInfoBg)
+            statusFg = themeColor(themeMode, Blue700, Blue300)
         }
     }
 
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .background(Blue50)
+            .background(themeColor(themeMode, Blue50, DarkInfoBg))
             .cornerRadius(14.dp)
             .padding(if (isCompact) 8.dp else 10.dp)
             .clickable(openTabAction(context, "my_schedule"))
@@ -1059,7 +1130,7 @@ private fun HeroNextShiftCard(
         ) {
             Box(
                 modifier = GlanceModifier
-                    .background(Blue700)
+                    .background(themeColor(themeMode, Blue700, Blue500))
                     .cornerRadius(6.dp)
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
@@ -1077,7 +1148,7 @@ private fun HeroNextShiftCard(
             Text(
                 text = loc.getString(R.string.widget_next_shift_label),
                 style = TextStyle(
-                    color = ColorProvider(Blue700),
+                    color = themeColor(themeMode, Blue700, Blue300),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium
                 ),
@@ -1094,7 +1165,7 @@ private fun HeroNextShiftCard(
                     Text(
                         text = loc.getString(statusEnum.labelRes),
                         style = TextStyle(
-                            color = ColorProvider(statusFg),
+                            color = statusFg,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Medium
                         ),
@@ -1109,7 +1180,7 @@ private fun HeroNextShiftCard(
         Text(
             text = shift.title,
             style = TextStyle(
-                color = ColorProvider(Slate900),
+                color = themeColor(themeMode, Slate900, Slate50),
                 fontSize = if (isCompact) 13.sp else 14.sp,
                 fontWeight = FontWeight.Bold
             ),
@@ -1127,7 +1198,7 @@ private fun HeroNextShiftCard(
                 FairnessEngine.formatHours(shift.durationHours)
             ),
             style = TextStyle(
-                color = ColorProvider(Blue700),
+                color = themeColor(themeMode, Blue700, Blue300),
                 fontSize = if (isCompact) 11.sp else 12.sp,
                 fontWeight = FontWeight.Medium
             ),
@@ -1140,6 +1211,7 @@ private fun HeroNextShiftCard(
 private fun WidgetKpiRow(
     context: Context,
     loc: Context,
+    themeMode: AppThemeMode,
     snapshot: CadenceWidgetSnapshot,
     isCompact: Boolean
 ) {
@@ -1150,9 +1222,9 @@ private fun WidgetKpiRow(
         KpiPillCard(
             label = loc.getString(R.string.widget_kpi_hours),
             value = loc.getString(R.string.widget_kpi_hours_pair, activeHoursText, targetHoursText),
-            bgColor = Emerald100,
-            valueColor = Emerald700,
-            labelColor = Slate600,
+            bgColor = themeColor(themeMode, Emerald100, DarkSuccessBg),
+            valueColor = themeColor(themeMode, Emerald700, Emerald300),
+            labelColor = themeColor(themeMode, Slate600, Slate300),
             isCompact = isCompact,
             action = openTabAction(context, "my_schedule"),
             modifier = GlanceModifier.defaultWeight()
@@ -1161,9 +1233,9 @@ private fun WidgetKpiRow(
         KpiPillCard(
             label = loc.getString(R.string.widget_kpi_alerts),
             value = snapshot.unreadAlertsCount.toString(),
-            bgColor = if (snapshot.unreadAlertsCount > 0) Blue100 else Slate100,
-            valueColor = if (snapshot.unreadAlertsCount > 0) Blue700 else Slate800,
-            labelColor = Slate600,
+            bgColor = if (snapshot.unreadAlertsCount > 0) themeColor(themeMode, Blue100, DarkInfoBg) else themeColor(themeMode, Slate100, DarkSurfaceMuted),
+            valueColor = if (snapshot.unreadAlertsCount > 0) themeColor(themeMode, Blue700, Blue300) else themeColor(themeMode, Slate800, Slate200),
+            labelColor = themeColor(themeMode, Slate600, Slate300),
             isCompact = isCompact,
             action = openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS),
             modifier = GlanceModifier.defaultWeight()
@@ -1172,9 +1244,9 @@ private fun WidgetKpiRow(
         KpiPillCard(
             label = loc.getString(R.string.widget_kpi_pending),
             value = snapshot.pendingApprovalsCount.toString(),
-            bgColor = if (snapshot.pendingApprovalsCount > 0) Amber100 else Slate100,
-            valueColor = if (snapshot.pendingApprovalsCount > 0) Amber700 else Slate800,
-            labelColor = Slate600,
+            bgColor = if (snapshot.pendingApprovalsCount > 0) themeColor(themeMode, Amber100, DarkWarningBg) else themeColor(themeMode, Slate100, DarkSurfaceMuted),
+            valueColor = if (snapshot.pendingApprovalsCount > 0) themeColor(themeMode, Amber700, Amber300) else themeColor(themeMode, Slate800, Slate200),
+            labelColor = themeColor(themeMode, Slate600, Slate300),
             isCompact = isCompact,
             action = openTabAction(context, NotificationHelper.TAB_APPROVALS),
             modifier = GlanceModifier.defaultWeight()
@@ -1186,9 +1258,9 @@ private fun WidgetKpiRow(
 private fun KpiPillCard(
     label: String,
     value: String,
-    bgColor: Color,
-    valueColor: Color,
-    labelColor: Color,
+    bgColor: ColorProvider,
+    valueColor: ColorProvider,
+    labelColor: ColorProvider,
     isCompact: Boolean,
     action: Action,
     modifier: GlanceModifier = GlanceModifier
@@ -1204,7 +1276,7 @@ private fun KpiPillCard(
         Text(
             text = value,
             style = TextStyle(
-                color = ColorProvider(valueColor),
+                color = valueColor,
                 fontSize = if (isCompact) 12.sp else 13.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -1214,7 +1286,7 @@ private fun KpiPillCard(
         Text(
             text = label,
             style = TextStyle(
-                color = ColorProvider(labelColor),
+                color = labelColor,
                 fontSize = 10.sp,
                 textAlign = TextAlign.Center
             ),
@@ -1228,12 +1300,13 @@ private fun UpcomingShiftRow(
     context: Context,
     loc: Context,
     activeLocale: Locale,
+    themeMode: AppThemeMode,
     shift: WidgetShiftItem
 ) {
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .background(Slate50)
+            .background(themeColor(themeMode, Slate50, DarkSurfaceSubtle))
             .cornerRadius(10.dp)
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .clickable(openTabAction(context, "my_schedule")),
@@ -1243,7 +1316,7 @@ private fun UpcomingShiftRow(
             Text(
                 text = shift.title,
                 style = TextStyle(
-                    color = ColorProvider(Slate900),
+                    color = themeColor(themeMode, Slate900, Slate50),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 ),
@@ -1258,7 +1331,7 @@ private fun UpcomingShiftRow(
                     FairnessEngine.formatHours(shift.durationHours)
                 ),
                 style = TextStyle(
-                    color = ColorProvider(Slate600),
+                    color = themeColor(themeMode, Slate600, Slate300),
                     fontSize = 10.sp
                 ),
                 maxLines = 1
@@ -1268,7 +1341,7 @@ private fun UpcomingShiftRow(
         Text(
             text = relativeDayLabel(loc, shift.date),
             style = TextStyle(
-                color = ColorProvider(Blue700),
+                color = themeColor(themeMode, Blue700, Blue300),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold
             ),
@@ -1281,6 +1354,7 @@ private fun UpcomingShiftRow(
 private fun LatestAlertBanner(
     context: Context,
     loc: Context,
+    themeMode: AppThemeMode,
     title: String,
     message: String,
     unreadCount: Int
@@ -1288,7 +1362,10 @@ private fun LatestAlertBanner(
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .background(if (unreadCount > 0) Amber100 else Slate100)
+            .background(
+                if (unreadCount > 0) themeColor(themeMode, Amber100, DarkWarningBg)
+                else themeColor(themeMode, Slate100, DarkSurfaceMuted)
+            )
             .cornerRadius(10.dp)
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .clickable(openTabAction(context, NotificationHelper.TAB_NOTIFICATIONS)),
@@ -1297,7 +1374,10 @@ private fun LatestAlertBanner(
         Image(
             provider = ImageProvider(R.drawable.ic_widget_bell),
             contentDescription = loc.getString(R.string.widget_latest_alert_label),
-            colorFilter = ColorFilter.tint(ColorProvider(if (unreadCount > 0) Amber700 else Slate600)),
+            colorFilter = ColorFilter.tint(
+                if (unreadCount > 0) themeColor(themeMode, Amber700, Amber300)
+                else themeColor(themeMode, Slate600, Slate300)
+            ),
             modifier = GlanceModifier.size(14.dp)
         )
         Spacer(modifier = GlanceModifier.width(8.dp))
@@ -1305,7 +1385,7 @@ private fun LatestAlertBanner(
             Text(
                 text = title,
                 style = TextStyle(
-                    color = ColorProvider(Slate900),
+                    color = themeColor(themeMode, Slate900, Slate50),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 ),
@@ -1315,7 +1395,7 @@ private fun LatestAlertBanner(
                 Text(
                     text = message,
                     style = TextStyle(
-                        color = ColorProvider(Slate600),
+                        color = themeColor(themeMode, Slate600, Slate300),
                         fontSize = 10.sp
                     ),
                     maxLines = 1
@@ -1330,6 +1410,7 @@ private fun WidgetBottomBar(
     context: Context,
     loc: Context,
     activeLocale: Locale,
+    themeMode: AppThemeMode,
     updatedAtMillis: Long,
     isExpanded: Boolean,
     hasShifts: Boolean
@@ -1340,7 +1421,7 @@ private fun WidgetBottomBar(
     ) {
         Box(
             modifier = GlanceModifier
-                .background(Slate900)
+                .background(themeColor(themeMode, Slate900, Blue500))
                 .cornerRadius(8.dp)
                 .padding(horizontal = 9.dp, vertical = 5.dp)
                 .clickable(
@@ -1364,7 +1445,7 @@ private fun WidgetBottomBar(
         Spacer(modifier = GlanceModifier.width(5.dp))
         Box(
             modifier = GlanceModifier
-                .background(Slate100)
+                .background(themeColor(themeMode, Slate100, DarkSurfaceMuted))
                 .cornerRadius(8.dp)
                 .padding(horizontal = 9.dp, vertical = 5.dp)
                 .clickable(
@@ -1382,7 +1463,7 @@ private fun WidgetBottomBar(
             Text(
                 text = loc.getString(R.string.widget_action_change),
                 style = TextStyle(
-                    color = ColorProvider(Slate900),
+                    color = themeColor(themeMode, Slate900, Slate50),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium
                 ),
@@ -1392,7 +1473,7 @@ private fun WidgetBottomBar(
         Spacer(modifier = GlanceModifier.width(5.dp))
         Box(
             modifier = GlanceModifier
-                .background(Slate100)
+                .background(themeColor(themeMode, Slate100, DarkSurfaceMuted))
                 .cornerRadius(8.dp)
                 .padding(horizontal = 9.dp, vertical = 5.dp)
                 .clickable(openTabAction(context, NotificationHelper.TAB_TIME_OFF))
@@ -1400,7 +1481,7 @@ private fun WidgetBottomBar(
             Text(
                 text = loc.getString(R.string.widget_action_time_off),
                 style = TextStyle(
-                    color = ColorProvider(Slate900),
+                    color = themeColor(themeMode, Slate900, Slate50),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium
                 ),
@@ -1417,7 +1498,7 @@ private fun WidgetBottomBar(
                 Text(
                     text = loc.getString(R.string.widget_updated_at_format, timeStr),
                     style = TextStyle(
-                        color = ColorProvider(Slate400),
+                        color = themeColor(themeMode, Slate400, Slate400),
                         fontSize = 10.sp
                     ),
                     maxLines = 1

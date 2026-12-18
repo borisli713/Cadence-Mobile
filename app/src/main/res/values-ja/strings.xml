@@ -584,4 +584,16 @@
     <string name="welcome_greeting_evening">こんばんは</string>
     <string name="welcome_opening_personal">おかえりなさい、%1$s さん</string>
     <string name="welcome_opening_generic">Cadence へようこそ</string>
+
+    <!-- Theme Selector -->
+    <string name="theme_label">テーマ</string>
+    <string name="theme_short_auto">自動</string>
+    <string name="theme_picker_title">アプリテーマを選択</string>
+    <string name="theme_picker_subtitle">端末の設定に自動で合わせるか、ライト／ダークモードを選択できます。</string>
+    <string name="theme_system_default">自動（システムに合わせる）</string>
+    <string name="theme_system_subtitle">端末やパソコンのテーマを自動で検出</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_light_subtitle">明るく見やすいデイライト配色</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="theme_dark_subtitle">目に優しいミッドナイト配色</string>
 </resources>

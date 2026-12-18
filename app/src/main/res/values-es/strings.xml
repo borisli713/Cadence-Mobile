@@ -584,4 +584,16 @@
     <string name="welcome_greeting_evening">Buenas noches</string>
     <string name="welcome_opening_personal">Hola de nuevo, %1$s</string>
     <string name="welcome_opening_generic">Bienvenido a Cadence</string>
+
+    <!-- Theme Selector -->
+    <string name="theme_label">Tema</string>
+    <string name="theme_short_auto">Auto</string>
+    <string name="theme_picker_title">Elegir tema de la app</string>
+    <string name="theme_picker_subtitle">Sigue automáticamente la configuración del dispositivo o elige Claro u Oscuro.</string>
+    <string name="theme_system_default">Auto (Seguir sistema)</string>
+    <string name="theme_system_subtitle">Detecta automáticamente el tema del dispositivo o equipo</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_light_subtitle">Paleta luminosa de día</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_dark_subtitle">Paleta nocturna con bajo brillo</string>
 </resources>

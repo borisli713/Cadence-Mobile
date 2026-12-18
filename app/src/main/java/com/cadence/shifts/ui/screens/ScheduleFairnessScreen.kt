@@ -80,21 +80,10 @@ import com.cadence.shifts.ui.components.EmptyStatePanel
 import com.cadence.shifts.ui.components.StaffHoursBalanceChart
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
-import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
-import com.cadence.shifts.ui.theme.CadenceHairline
-import com.cadence.shifts.ui.theme.Emerald50
-import com.cadence.shifts.ui.theme.Emerald700
 import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Rose50
-import com.cadence.shifts.ui.theme.Rose700
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
-import com.cadence.shifts.ui.theme.Violet50
-import com.cadence.shifts.ui.theme.Violet700
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.cadence.shifts.util.CalendarExportHelper
 import java.time.LocalDate
@@ -135,6 +124,7 @@ fun ScheduleFairnessScreen(
     onWithdrawSubmission: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val palette = MaterialTheme.cadenceColors
     val isoFmt = remember { DateTimeFormatter.ISO_LOCAL_DATE }
 
     var subTab by remember { mutableStateOf(ScheduleSubTab.CALENDAR) }
@@ -186,9 +176,9 @@ fun ScheduleFairnessScreen(
                     tone = BadgeTone.INFO
                 ) {
                     Surface(
-                        color = Slate100.copy(alpha = 0.9f),
+                        color = palette.surfaceMuted.copy(alpha = 0.9f),
                         shape = MaterialTheme.shapes.medium,
-                        border = BorderStroke(1.dp, CadenceHairline),
+                        border = BorderStroke(1.dp, palette.hairline),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -200,12 +190,12 @@ fun ScheduleFairnessScreen(
                             ScheduleSubTab.entries.forEach { tab ->
                                 val selected = subTab == tab
                                 val bgColor by animateColorAsState(
-                                    targetValue = if (selected) PureWhite else Color.Transparent,
+                                    targetValue = if (selected) palette.surface else Color.Transparent,
                                     animationSpec = tween(220),
                                     label = "schedule_subtab_bg"
                                 )
                                 val fgColor by animateColorAsState(
-                                    targetValue = if (selected) Slate900 else Slate600,
+                                    targetValue = if (selected) palette.textPrimary else palette.textSecondary,
                                     animationSpec = tween(220),
                                     label = "schedule_subtab_fg"
                                 )
@@ -360,7 +350,7 @@ fun ScheduleFairnessScreen(
                                         stringResource(R.string.week_of_format, weekAnchorDate.format(isoFmt))
                                     },
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = Slate900
+                                    color = palette.textPrimary
                                 )
                                 IconButton(onClick = {
                                     weekAnchorDate = if (calendarIsMonth) weekAnchorDate.plusMonths(1) else weekAnchorDate.plusWeeks(1)
@@ -411,9 +401,9 @@ fun ScheduleFairnessScreen(
                                 val isToday = day == LocalDate.now()
                                 if (!calendarIsMonth || dayShifts.isNotEmpty() || isToday) {
                                     Surface(
-                                        color = if (isToday) Blue50.copy(alpha = 0.55f) else Slate100.copy(alpha = 0.6f),
+                                        color = if (isToday) palette.infoBg.copy(alpha = 0.55f) else palette.surfaceMuted.copy(alpha = 0.6f),
                                         shape = MaterialTheme.shapes.small,
-                                        border = BorderStroke(1.dp, if (isToday) Blue700.copy(alpha = 0.35f) else Slate200)
+                                        border = BorderStroke(1.dp, if (isToday) palette.brandAccentStrong.copy(alpha = 0.38f) else palette.borderStrong)
                                     ) {
                                         Column(
                                             modifier = Modifier
@@ -426,22 +416,22 @@ fun ScheduleFairnessScreen(
                                             Text(
                                                 text = if (isToday) "$dayHeaderBase ${stringResource(R.string.today_suffix)}" else dayHeaderBase,
                                                 style = MaterialTheme.typography.titleSmall,
-                                                color = Slate900
+                                                color = palette.textPrimary
                                             )
                                             if (dayShifts.isEmpty()) {
-                                                Text(stringResource(R.string.no_shifts_scheduled), style = MaterialTheme.typography.bodySmall, color = Slate600)
+                                                Text(stringResource(R.string.no_shifts_scheduled), style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                                             } else {
                                                 dayShifts.forEach { shift ->
                                                     val (pillBg, pillFg) = when (shift.status) {
-                                                        ShiftStatus.CONFLICT -> Rose50 to Rose700
-                                                        ShiftStatus.OPEN -> Violet50 to Violet700
-                                                        ShiftStatus.COMPLETED -> Emerald50 to Emerald700
-                                                        else -> PureWhite to Slate900
+                                                        ShiftStatus.CONFLICT -> palette.dangerBg to palette.dangerFg
+                                                        ShiftStatus.OPEN -> palette.violetBg to palette.violetFg
+                                                        ShiftStatus.COMPLETED -> palette.successBg to palette.successFg
+                                                        else -> palette.surface to palette.textPrimary
                                                     }
                                                     Surface(
                                                         color = pillBg,
                                                         shape = MaterialTheme.shapes.small,
-                                                        border = BorderStroke(1.dp, Slate200),
+                                                        border = BorderStroke(1.dp, palette.borderStrong),
                                                         modifier = Modifier
                                                             .fillMaxWidth()
                                                             .clickable { detailShift = shift }
@@ -456,7 +446,7 @@ fun ScheduleFairnessScreen(
                                                                 Text(
                                                                     text = "${shift.startTime}–${shift.endTime} • ${shift.assignedName.ifBlank { stringResource(R.string.open_blank) }}",
                                                                     style = MaterialTheme.typography.labelSmall,
-                                                                    color = Slate600
+                                                                    color = palette.textSecondary
                                                                 )
                                                             }
                                                             StatusPill(
@@ -532,11 +522,11 @@ fun ScheduleFairnessScreen(
                                 verticalAlignment = Alignment.Top
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(shift.title, style = MaterialTheme.typography.titleMedium, color = Slate900)
+                                    Text(shift.title, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                                     Text(
                                         text = "${shift.date}  •  ${shift.startTime}–${shift.endTime} (${FairnessEngine.formatHours(shift.durationHours)}h)",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Slate600
+                                        color = palette.textSecondary
                                     )
                                 }
                                 StatusPill(label = stringResource(shift.status.labelRes), tone = tone)
@@ -544,10 +534,10 @@ fun ScheduleFairnessScreen(
                             Text(
                                 text = "${shift.assignedName.ifBlank { stringResource(R.string.open_unassigned) }} • ${shift.department}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate900
+                                color = palette.textPrimary
                             )
                             if (shift.fairnessNote.isNotBlank()) {
-                                Text(shift.fairnessNote, style = MaterialTheme.typography.bodySmall, color = Slate600)
+                                Text(shift.fairnessNote, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                             }
                         }
                     }
@@ -579,7 +569,7 @@ fun ScheduleFairnessScreen(
                                             sub.shiftTitle.ifBlank { stringResource(R.string.availability_default_title) }
                                         ),
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = Slate900
+                                        color = palette.textPrimary
                                     )
                                     Text(
                                         text = stringResource(
@@ -590,7 +580,7 @@ fun ScheduleFairnessScreen(
                                             sub.department
                                         ),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Slate600
+                                        color = palette.textSecondary
                                     )
                                 }
                                 StatusPill(
@@ -599,7 +589,7 @@ fun ScheduleFairnessScreen(
                                 )
                             }
                             if (sub.notes.isNotBlank()) {
-                                Text(sub.notes, style = MaterialTheme.typography.bodySmall, color = Slate600)
+                                Text(sub.notes, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                             }
                             if (sub.status == SubmissionStatus.SUBMITTED && (sub.staffUid == data.profile.uid || data.isManager)) {
                                 OutlinedButton(

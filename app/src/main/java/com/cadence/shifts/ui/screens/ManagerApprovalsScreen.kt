@@ -53,12 +53,9 @@ import com.cadence.shifts.ui.components.CadenceSectionHeaderCard
 import com.cadence.shifts.ui.components.EmptyStatePanel
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
-import com.cadence.shifts.ui.theme.Blue700
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Rose600
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 
 private enum class ApprovalFilter(@StringRes val labelRes: Int) {
@@ -78,6 +75,7 @@ fun ManagerApprovalsScreen(
     onSubmitScheduleChange: (Shift, ScheduleChangeType, String, String, String, String, String, String) -> Unit,
     onNavigateToHistory: () -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     var filter by remember { mutableStateOf(ApprovalFilter.PENDING) }
     val reviewNotes = remember { mutableStateMapOf<String, String>() }
     var requestDialogShift by remember { mutableStateOf<Shift?>(null) }
@@ -196,7 +194,7 @@ fun ManagerApprovalsScreen(
                         verticalAlignment = Alignment.Top
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(req.shiftTitle, style = MaterialTheme.typography.titleMedium, color = Slate900)
+                            Text(req.shiftTitle, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                             Text(
                                 text = stringResource(
                                     R.string.requested_by_type_format,
@@ -204,7 +202,7 @@ fun ManagerApprovalsScreen(
                                     stringResource(req.type.labelRes)
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                         StatusPill(label = stringResource(req.status.labelRes), tone = statusTone)
@@ -218,7 +216,7 @@ fun ManagerApprovalsScreen(
                             req.currentEndTime
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate600
+                        color = palette.textSecondary
                     )
                     Text(
                         text = stringResource(
@@ -228,19 +226,19 @@ fun ManagerApprovalsScreen(
                             req.proposedEndTime
                         ) + if (req.proposedAssigneeName.isNotBlank()) " → ${req.proposedAssigneeName}" else "",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Blue700
+                        color = palette.brandAccentStrong
                     )
                     Text(
                         text = stringResource(R.string.reason_line_format, req.reason),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate900
+                        color = palette.textPrimary
                     )
 
                     if (req.reviewNote.isNotBlank()) {
                         Text(
                             text = stringResource(R.string.manager_note_format, req.reviewedByName, req.reviewNote),
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate600
+                            color = palette.textSecondary
                         )
                     }
 
@@ -272,7 +270,7 @@ fun ManagerApprovalsScreen(
                             OutlinedButton(
                                 onClick = { onDecide(req, ApprovalStatus.DENIED, noteVal) },
                                 enabled = busyAction == null,
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Rose600),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.dangerFg),
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("deny_change_${req.id}")

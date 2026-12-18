@@ -60,16 +60,9 @@ import com.cadence.shifts.ui.components.KpiTile
 import com.cadence.shifts.ui.components.PulsingLiveBadge
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
-import com.cadence.shifts.ui.theme.Emerald50
 import com.cadence.shifts.ui.theme.Emerald600
-import com.cadence.shifts.ui.theme.Emerald700
-import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Rose50
 import com.cadence.shifts.ui.theme.Rose600
-import com.cadence.shifts.ui.theme.Rose700
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.google.firebase.Timestamp
 import java.text.DateFormat
@@ -251,11 +244,13 @@ private fun ShiftHistoryItemCard(
     req: ScheduleChangeRequest,
     modifier: Modifier = Modifier
 ) {
+    val palette = MaterialTheme.cadenceColors
     val isApproved = req.status == ApprovalStatus.APPROVED
     val statusLabel = stringResource(if (isApproved) R.string.approval_approved else R.string.status_rejected)
     val statusTone = if (isApproved) BadgeTone.SUCCESS else BadgeTone.DANGER
-    val accentBg = if (isApproved) Emerald50.copy(alpha = 0.4f) else Rose50.copy(alpha = 0.4f)
-    val accentBorder = if (isApproved) Emerald600.copy(alpha = 0.3f) else Rose600.copy(alpha = 0.3f)
+    val accentBg = if (isApproved) palette.successBg.copy(alpha = 0.65f) else palette.dangerBg.copy(alpha = 0.65f)
+    val accentBorder = if (isApproved) Emerald600.copy(alpha = 0.38f) else Rose600.copy(alpha = 0.38f)
+    val accentFg = if (isApproved) palette.successFg else palette.dangerFg
     val typeTone = when (req.type) {
         ScheduleChangeType.TIME_CHANGE -> BadgeTone.INFO
         ScheduleChangeType.SWAP -> BadgeTone.VIOLET
@@ -272,7 +267,7 @@ private fun ShiftHistoryItemCard(
     }
 
     CadenceCard(
-        containerColor = PureWhite,
+        containerColor = palette.surface,
         borderColor = accentBorder,
         modifier = modifier.testTag("history_card_${req.id}")
     ) {
@@ -288,12 +283,12 @@ private fun ShiftHistoryItemCard(
                 Text(
                     text = req.shiftTitle,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
                 Text(
                     text = stringResource(R.string.requested_by_format, req.requesterName),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate600
+                    color = palette.textSecondary
                 )
             }
             FlowRow(
@@ -323,7 +318,7 @@ private fun ShiftHistoryItemCard(
                         req.currentEndTime
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Slate600
+                    color = palette.textSecondary
                 )
                 val proposedSuffix = if (req.proposedAssigneeName.isNotBlank()) {
                     " → ${req.proposedAssigneeName}"
@@ -337,7 +332,7 @@ private fun ShiftHistoryItemCard(
                         proposedSuffix
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
             }
         }
@@ -346,7 +341,7 @@ private fun ShiftHistoryItemCard(
             Text(
                 text = stringResource(R.string.reason_line_format, req.reason),
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate900
+                color = palette.textPrimary
             )
         }
 
@@ -360,11 +355,11 @@ private fun ShiftHistoryItemCard(
             Text(
                 text = noteText,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (isApproved) Emerald700 else Rose700
+                color = accentFg
             )
         }
 
-        HorizontalDivider(color = Slate100)
+        HorizontalDivider(color = palette.hairline)
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
@@ -374,13 +369,13 @@ private fun ShiftHistoryItemCard(
                 Icon(
                     imageVector = Icons.Rounded.Schedule,
                     contentDescription = null,
-                    tint = if (isApproved) Emerald700 else Rose700,
+                    tint = accentFg,
                     modifier = Modifier.size(15.dp)
                 )
                 Text(
                     text = stringResource(R.string.timestamp_label_format, statusLabel, decisionTimestamp),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
             }
             if (submittedTimestamp != pendingText) {
@@ -391,13 +386,13 @@ private fun ShiftHistoryItemCard(
                     Icon(
                         imageVector = Icons.Rounded.History,
                         contentDescription = null,
-                        tint = Slate600,
+                        tint = palette.textSecondary,
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
                         text = stringResource(R.string.submitted_time_format, submittedTimestamp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate600
+                        color = palette.textSecondary
                     )
                 }
             }

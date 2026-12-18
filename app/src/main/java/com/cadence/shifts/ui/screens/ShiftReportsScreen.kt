@@ -64,9 +64,7 @@ import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Rose600
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import java.time.LocalDate
 
@@ -97,6 +95,7 @@ fun ShiftReportsScreen(
     ) -> Unit,
     onVerifyOrFlag: (com.cadence.shifts.data.model.ShiftReport, ShiftReportStatus) -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     var selectedFilter by remember { mutableStateOf(ReportFilter.ALL) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var preselectedShift by remember { mutableStateOf<Shift?>(null) }
@@ -179,11 +178,11 @@ fun ShiftReportsScreen(
                         verticalAlignment = Alignment.Top
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(report.shiftTitle, style = MaterialTheme.typography.titleMedium, color = Slate900)
+                            Text(report.shiftTitle, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                             Text(
                                 text = "${report.staffName} • ${report.department}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                         StatusPill(label = stringResource(report.status.labelRes), tone = tone)
@@ -199,14 +198,14 @@ fun ShiftReportsScreen(
                             FairnessEngine.formatHours(report.workedHours)
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Slate900
+                        color = palette.textPrimary
                     )
 
                     if (report.handoffNotes.isNotBlank()) {
                         Text(
                             text = report.handoffNotes,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate600
+                            color = palette.textSecondary
                         )
                     }
 
@@ -230,7 +229,7 @@ fun ShiftReportsScreen(
                             OutlinedButton(
                                 onClick = { onVerifyOrFlag(report, ShiftReportStatus.FLAGGED) },
                                 enabled = busyAction == null,
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Rose600),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.dangerFg),
                                 modifier = Modifier.testTag("flag_report_${report.id}")
                             ) {
                                 Icon(Icons.Rounded.Flag, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -403,7 +402,7 @@ private fun LogShiftReportDialog(
                 Text(
                     text = stringResource(R.string.computed_net_hours_format, FairnessEngine.formatHours(netHours)),
                     style = MaterialTheme.typography.titleSmall,
-                    color = Slate900
+                    color = MaterialTheme.cadenceColors.textPrimary
                 )
                 OutlinedTextField(
                     value = handoffNotes,

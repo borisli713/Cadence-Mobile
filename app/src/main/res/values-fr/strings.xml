@@ -584,4 +584,16 @@
     <string name="welcome_greeting_evening">Bonsoir</string>
     <string name="welcome_opening_personal">Bon retour, %1$s</string>
     <string name="welcome_opening_generic">Bienvenue dans Cadence</string>
+
+    <!-- Theme Selector -->
+    <string name="theme_label">Thème</string>
+    <string name="theme_short_auto">Auto</string>
+    <string name="theme_picker_title">Choisir le thème</string>
+    <string name="theme_picker_subtitle">Suit automatiquement votre appareil ou choisit le mode Clair ou Sombre.</string>
+    <string name="theme_system_default">Auto (Système)</string>
+    <string name="theme_system_subtitle">Détecte automatiquement le thème de l\'appareil ou du PC</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_light_subtitle">Palette lumineuse de jour</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_dark_subtitle">Palette nocturne reposante</string>
 </resources>

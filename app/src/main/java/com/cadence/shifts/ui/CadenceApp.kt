@@ -138,6 +138,8 @@ import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSettingsRow
 import com.cadence.shifts.ui.components.PlatformLinksCard
 import com.cadence.shifts.ui.components.StatusPill
+import com.cadence.shifts.ui.components.ThemePickerDialog
+import com.cadence.shifts.ui.components.ThemeSettingsRow
 import com.cadence.shifts.ui.screens.ManagerApprovalsScreen
 import com.cadence.shifts.ui.screens.MyScheduleScreen
 import com.cadence.shifts.ui.screens.NotificationsScreen
@@ -148,23 +150,11 @@ import com.cadence.shifts.ui.screens.ShiftReportsScreen
 import com.cadence.shifts.ui.screens.TeamHoursScreen
 import com.cadence.shifts.ui.screens.TimeOffRequestsScreen
 import com.cadence.shifts.ui.theme.Amber600
-import com.cadence.shifts.ui.theme.Blue100
-import com.cadence.shifts.ui.theme.Blue50
-import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
-import com.cadence.shifts.ui.theme.CadenceCanvas
-import com.cadence.shifts.ui.theme.CadenceHairline
-import com.cadence.shifts.ui.theme.HeroMidnightMid
 import com.cadence.shifts.ui.theme.HeroMidnightStart
-import com.cadence.shifts.ui.theme.Indigo600
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose600
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.ui.theme.Slate50
-import com.cadence.shifts.ui.theme.Slate500
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.CadenceViewModel
 import com.cadence.shifts.ui.viewmodel.ProfileUiState
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
@@ -176,6 +166,7 @@ import com.cadence.shifts.util.GoogleAuthHelper
 import com.cadence.shifts.util.InstallSource
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
+import com.cadence.shifts.util.ThemeHelper
 import com.cadence.shifts.util.UpdateCheckResult
 import com.cadence.shifts.widget.CadenceWidgetUpdater
 import com.cadence.shifts.widget.WidgetPinHelper
@@ -523,6 +514,7 @@ private fun WorkspaceRoot(
         activeTab = CadenceTab.OVERVIEW
     }
 
+    val palette = MaterialTheme.cadenceColors
     when (val pState = profileState) {
         ProfileUiState.Loading -> {
             val infiniteTransition = rememberInfiniteTransition(label = "workspace_loading_pulse")
@@ -564,12 +556,12 @@ private fun WorkspaceRoot(
                         CircularProgressIndicator(
                             modifier = Modifier.size(26.dp),
                             strokeWidth = 2.5.dp,
-                            color = Blue600
+                            color = palette.brandAccent
                         )
                         Text(
                             text = stringResource(R.string.loading_workspace),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Slate600
+                            color = palette.textSecondary
                         )
                     }
                 }
@@ -577,24 +569,26 @@ private fun WorkspaceRoot(
         }
 
         is ProfileUiState.Error -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CadenceCard(modifier = Modifier.widthIn(max = 460.dp)) {
-                    Text(stringResource(R.string.workspace_load_error), style = MaterialTheme.typography.titleLarge, color = Slate900)
-                    Text(pState.message, style = MaterialTheme.typography.bodySmall, color = Slate600)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { viewModel.hydrateCurrentUser() }) {
-                            Text(stringResource(R.string.retry))
-                        }
-                        OutlinedButton(onClick = {
-                            BackgroundSyncScheduler.stopBackgroundSync(context)
-                            GoogleAuthHelper.signOut(credentialManager, scope)
-                        }) {
-                            Text(stringResource(R.string.sign_out))
+            CadenceAmbientBackground {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CadenceCard(modifier = Modifier.widthIn(max = 460.dp)) {
+                        Text(stringResource(R.string.workspace_load_error), style = MaterialTheme.typography.titleLarge, color = palette.textPrimary)
+                        Text(pState.message, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { viewModel.hydrateCurrentUser() }) {
+                                Text(stringResource(R.string.retry))
+                            }
+                            OutlinedButton(onClick = {
+                                BackgroundSyncScheduler.stopBackgroundSync(context)
+                                GoogleAuthHelper.signOut(credentialManager, scope)
+                            }) {
+                                Text(stringResource(R.string.sign_out))
+                            }
                         }
                     }
                 }
@@ -620,14 +614,14 @@ private fun WorkspaceRoot(
                     snackbarHost = { SnackbarHost(snackbarHostState) },
                     topBar = {
                         Surface(
-                            color = PureWhite.copy(alpha = 0.96f),
+                            color = palette.navContainer.copy(alpha = 0.96f),
                             shadowElevation = 2.dp
                         ) {
                             Column {
                                 TopAppBar(
                                     colors = TopAppBarDefaults.topAppBarColors(
                                         containerColor = Color.Transparent,
-                                        titleContentColor = Slate900
+                                        titleContentColor = palette.textPrimary
                                     ),
                                     title = {
                                         Row(
@@ -667,7 +661,7 @@ private fun WorkspaceRoot(
                                                     Text(
                                                         text = stringResource(tab.labelRes),
                                                         style = MaterialTheme.typography.bodySmall,
-                                                        color = Blue700,
+                                                        color = palette.brandAccentStrong,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
                                                     )
@@ -684,7 +678,7 @@ private fun WorkspaceRoot(
                                                 Icon(
                                                     Icons.Rounded.History,
                                                     contentDescription = stringResource(R.string.nav_history),
-                                                    tint = if (activeTab == CadenceTab.HISTORY) Blue700 else Slate600
+                                                    tint = if (activeTab == CadenceTab.HISTORY) palette.navSelectedFg else palette.textSecondary
                                                 )
                                             }
 
@@ -702,7 +696,7 @@ private fun WorkspaceRoot(
                                                     Icon(
                                                         Icons.Rounded.EventBusy,
                                                         contentDescription = stringResource(R.string.cd_time_off_requests),
-                                                        tint = if (activeTab == CadenceTab.TIME_OFF) Blue700 else Slate600
+                                                        tint = if (activeTab == CadenceTab.TIME_OFF) palette.navSelectedFg else palette.textSecondary
                                                     )
                                                 }
                                             }
@@ -721,7 +715,7 @@ private fun WorkspaceRoot(
                                                     Icon(
                                                         Icons.Rounded.Notifications,
                                                         contentDescription = stringResource(R.string.cd_notifications),
-                                                        tint = if (activeTab == CadenceTab.NOTIFICATIONS) Blue700 else Slate600
+                                                        tint = if (activeTab == CadenceTab.NOTIFICATIONS) palette.navSelectedFg else palette.textSecondary
                                                     )
                                                 }
                                             }
@@ -734,25 +728,25 @@ private fun WorkspaceRoot(
                                             Icon(
                                                 Icons.Rounded.Settings,
                                                 contentDescription = stringResource(R.string.profile_settings),
-                                                tint = Slate900
+                                                tint = palette.textPrimary
                                             )
                                         }
                                     }
                                 )
-                                HorizontalDivider(thickness = 1.dp, color = CadenceHairline)
+                                HorizontalDivider(thickness = 1.dp, color = palette.hairline)
                             }
                         }
                     },
                     bottomBar = {
                         if (!useRail) {
                             Surface(
-                                color = PureWhite,
+                                color = palette.navContainer,
                                 shadowElevation = 6.dp
                             ) {
                                 Column {
-                                    HorizontalDivider(thickness = 1.dp, color = CadenceHairline)
+                                    HorizontalDivider(thickness = 1.dp, color = palette.hairline)
                                     NavigationBar(
-                                        containerColor = PureWhite,
+                                        containerColor = palette.navContainer,
                                         tonalElevation = 0.dp,
                                         modifier = Modifier.navigationBarsPadding()
                                     ) {
@@ -763,11 +757,11 @@ private fun WorkspaceRoot(
                                                 selected = selected,
                                                 onClick = { activeTab = tab },
                                                 colors = NavigationBarItemDefaults.colors(
-                                                    selectedIconColor = Blue700,
-                                                    selectedTextColor = Blue700,
-                                                    indicatorColor = Blue50,
-                                                    unselectedIconColor = Slate500,
-                                                    unselectedTextColor = Slate500
+                                                    selectedIconColor = palette.navSelectedFg,
+                                                    selectedTextColor = palette.navSelectedFg,
+                                                    indicatorColor = palette.navSelectedBg,
+                                                    unselectedIconColor = palette.navUnselectedFg,
+                                                    unselectedTextColor = palette.navUnselectedFg
                                                 ),
                                                 icon = {
                                                     val badgeCount = when (tab) {
@@ -810,7 +804,7 @@ private fun WorkspaceRoot(
                         Row(modifier = Modifier.fillMaxSize()) {
                             if (useRail) {
                                 NavigationRail(
-                                    containerColor = PureWhite,
+                                    containerColor = palette.navContainer,
                                     modifier = Modifier.fillMaxHeight()
                                 ) {
                                     CadenceTab.entries.forEach { tab ->
@@ -826,11 +820,11 @@ private fun WorkspaceRoot(
                                             selected = activeTab == tab,
                                             onClick = { activeTab = tab },
                                             colors = NavigationRailItemDefaults.colors(
-                                                selectedIconColor = Blue700,
-                                                selectedTextColor = Blue700,
-                                                indicatorColor = Blue50,
-                                                unselectedIconColor = Slate500,
-                                                unselectedTextColor = Slate500
+                                                selectedIconColor = palette.navSelectedFg,
+                                                selectedTextColor = palette.navSelectedFg,
+                                                indicatorColor = palette.navSelectedBg,
+                                                unselectedIconColor = palette.navUnselectedFg,
+                                                unselectedTextColor = palette.navUnselectedFg
                                             ),
                                             icon = {
                                                 BadgedBox(
@@ -1042,8 +1036,10 @@ private fun BatteryOptimizationDialog(
     onOpenBatteryList: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = palette.surface,
         icon = {
             Icon(
                 imageVector = Icons.Rounded.BatteryAlert,
@@ -1054,7 +1050,7 @@ private fun BatteryOptimizationDialog(
         title = {
             Text(
                 text = stringResource(R.string.battery_dialog_title),
-                color = Slate900
+                color = palette.textPrimary
             )
         },
         text = {
@@ -1062,12 +1058,12 @@ private fun BatteryOptimizationDialog(
                 Text(
                     text = stringResource(R.string.battery_dialog_body),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Slate600
+                    color = palette.textSecondary
                 )
                 Text(
                     text = stringResource(R.string.battery_dialog_steps),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
             }
         },
@@ -1105,28 +1101,30 @@ private fun AppUpdateDialog(
     onOpenFdroid: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     val source = result.installed.installSource
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = palette.surface,
         icon = {
             Icon(
                 imageVector = Icons.Rounded.SystemUpdate,
                 contentDescription = null,
-                tint = Blue600
+                tint = palette.brandAccent
             )
         },
         title = {
             Text(
                 text = stringResource(R.string.update_dialog_title),
-                color = Slate900
+                color = palette.textPrimary
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Blue50,
-                    border = BorderStroke(1.dp, Slate200)
+                    color = palette.infoBg,
+                    border = BorderStroke(1.dp, palette.borderStrong)
                 ) {
                     Column(
                         modifier = Modifier
@@ -1138,12 +1136,12 @@ private fun AppUpdateDialog(
                             text = "v${result.installed.versionName}  →  v${result.latest.versionName}",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Blue700
+                            color = palette.infoFg
                         )
                         Text(
                             text = stringResource(R.string.source_format, stringResource(source.labelRes)),
                             style = MaterialTheme.typography.labelMedium,
-                            color = Slate600
+                            color = palette.textSecondary
                         )
                     }
                 }
@@ -1151,19 +1149,19 @@ private fun AppUpdateDialog(
                 Text(
                     text = stringResource(R.string.update_dialog_message),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Slate600
+                    color = palette.textSecondary
                 )
 
                 if (result.latest.releaseNotes.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Slate50,
-                        border = BorderStroke(1.dp, Slate200)
+                        color = palette.surfaceSubtle,
+                        border = BorderStroke(1.dp, palette.borderStrong)
                     ) {
                         Text(
                             text = result.latest.releaseNotes,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate900,
+                            color = palette.textPrimary,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(10.dp)
@@ -1231,11 +1229,13 @@ private fun ProfileSettingsDialog(
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
+    val palette = MaterialTheme.cadenceColors
     var name by remember { mutableStateOf(data.profile.displayName) }
     var dept by remember { mutableStateOf(data.profile.department) }
     var targetText by remember { mutableStateOf(data.profile.weeklyHoursTarget.toInt().toString()) }
     var pushEnabled by remember { mutableStateOf(data.profile.pushNotificationsEnabled) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
 
     val roleLabel = if (data.isManager) {
         stringResource(R.string.role_manager)
@@ -1246,8 +1246,14 @@ private fun ProfileSettingsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        containerColor = PureWhite,
-        title = { Text(stringResource(R.string.profile_settings), style = MaterialTheme.typography.headlineSmall) },
+        containerColor = palette.surface,
+        title = {
+            Text(
+                stringResource(R.string.profile_settings),
+                style = MaterialTheme.typography.headlineSmall,
+                color = palette.textPrimary
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -1255,8 +1261,8 @@ private fun ProfileSettingsDialog(
             ) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Blue50.copy(alpha = 0.6f),
-                    border = BorderStroke(1.dp, CadenceHairline)
+                    color = palette.infoBg.copy(alpha = 0.72f),
+                    border = BorderStroke(1.dp, palette.hairline)
                 ) {
                     Row(
                         modifier = Modifier
@@ -1284,14 +1290,14 @@ private fun ProfileSettingsDialog(
                             Text(
                                 text = data.profile.displayName,
                                 style = MaterialTheme.typography.titleSmall,
-                                color = Slate900,
+                                color = palette.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = data.profile.email,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate600,
+                                color = palette.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -1329,16 +1335,21 @@ private fun ProfileSettingsDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.enable_push_alerts), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.enable_push_alerts),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.textPrimary
+                    )
                     Switch(checked = pushEnabled, onCheckedChange = { pushEnabled = it })
                 }
 
+                ThemeSettingsRow(onClick = { showThemeDialog = true })
                 LanguageSettingsRow(onClick = { showLanguageDialog = true })
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Slate50,
-                    border = BorderStroke(1.dp, Slate200)
+                    color = palette.surfaceSubtle,
+                    border = BorderStroke(1.dp, palette.borderStrong)
                 ) {
                     Column(
                         modifier = Modifier
@@ -1349,12 +1360,12 @@ private fun ProfileSettingsDialog(
                         Text(
                             text = stringResource(R.string.widget_pin_section_title),
                             style = MaterialTheme.typography.titleSmall,
-                            color = Slate900
+                            color = palette.textPrimary
                         )
                         Text(
                             text = stringResource(R.string.widget_pin_section_subtitle),
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate600
+                            color = palette.textSecondary
                         )
                         OutlinedButton(
                             onClick = {
@@ -1380,8 +1391,8 @@ private fun ProfileSettingsDialog(
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Slate50,
-                    border = BorderStroke(1.dp, Slate200)
+                    color = palette.surfaceSubtle,
+                    border = BorderStroke(1.dp, palette.borderStrong)
                 ) {
                     Column(
                         modifier = Modifier
@@ -1397,7 +1408,7 @@ private fun ProfileSettingsDialog(
                                 stringResource(installedAppInfo.installSource.labelRes)
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate600
+                            color = palette.textSecondary
                         )
                         if (updateResult?.updateAvailable == true) {
                             Button(
@@ -1462,6 +1473,16 @@ private fun ProfileSettingsDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
+
+    if (showThemeDialog) {
+        ThemePickerDialog(
+            onDismiss = { showThemeDialog = false },
+            onThemeSelected = { mode ->
+                showThemeDialog = false
+                ThemeHelper.setThemeMode(context, mode)
+            }
+        )
+    }
 
     if (showLanguageDialog) {
         LanguagePickerDialog(

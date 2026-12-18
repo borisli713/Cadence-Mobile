@@ -97,31 +97,17 @@ import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSelectorPill
 import com.cadence.shifts.ui.components.PlatformLinksCard
 import com.cadence.shifts.ui.components.StaggeredEntrance
+import com.cadence.shifts.ui.components.ThemePickerDialog
+import com.cadence.shifts.ui.components.ThemeSelectorPill
 import com.cadence.shifts.ui.components.rememberPressScale
-import com.cadence.shifts.ui.theme.Amber50
-import com.cadence.shifts.ui.theme.Amber700
-import com.cadence.shifts.ui.theme.Blue100
-import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
-import com.cadence.shifts.ui.theme.CadenceCanvas
-import com.cadence.shifts.ui.theme.CadenceHairline
-import com.cadence.shifts.ui.theme.Cyan50
-import com.cadence.shifts.ui.theme.Emerald50
-import com.cadence.shifts.ui.theme.Emerald700
 import com.cadence.shifts.ui.theme.HeroMidnightStart
-import com.cadence.shifts.ui.theme.Indigo50
 import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Rose50
-import com.cadence.shifts.ui.theme.Rose700
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.ui.theme.Slate50
-import com.cadence.shifts.ui.theme.Slate500
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.util.GoogleAuthHelper
 import com.cadence.shifts.util.LocaleHelper
+import com.cadence.shifts.util.ThemeHelper
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
@@ -153,6 +139,8 @@ fun AuthScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+    val palette = MaterialTheme.cadenceColors
 
     val isBusy = isEmailBusy || isGoogleBusy
 
@@ -228,7 +216,7 @@ fun AuthScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(CadenceCanvas, Blue50.copy(alpha = 0.45f), Slate50)
+                    colors = listOf(palette.canvas, palette.infoBg.copy(alpha = 0.45f), palette.canvasAlt)
                 )
             )
     ) {
@@ -243,7 +231,7 @@ fun AuthScreen(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Blue100.copy(alpha = 0.65f), Color.Transparent),
+                    colors = listOf(palette.ambientGlowTop, Color.Transparent),
                     center = topCenter,
                     radius = size.minDimension * 0.52f
                 ),
@@ -252,7 +240,7 @@ fun AuthScreen(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Cyan50.copy(alpha = 0.85f), Indigo50.copy(alpha = 0.25f), Color.Transparent),
+                    colors = listOf(palette.ambientGlowBottom, palette.indigoBg.copy(alpha = 0.25f), Color.Transparent),
                     center = bottomCenter,
                     radius = size.minDimension * 0.46f
                 ),
@@ -309,17 +297,23 @@ fun AuthScreen(
                                 Text(
                                     text = stringResource(R.string.app_name),
                                     style = MaterialTheme.typography.headlineSmall,
-                                    color = Slate900
+                                    color = palette.textPrimary
                                 )
                                 Text(
                                     text = stringResource(R.string.tagline),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Slate600
+                                    color = palette.textSecondary
                                 )
                             }
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        LanguageSelectorPill(onClick = { showLanguageDialog = true })
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            ThemeSelectorPill(onClick = { showThemeDialog = true })
+                            LanguageSelectorPill(onClick = { showLanguageDialog = true })
+                        }
                     }
                 }
 
@@ -376,9 +370,9 @@ fun AuthScreen(
                     // Segmented Sign In / Create Account Switcher
                     StaggeredEntrance(index = 1) {
                         Surface(
-                            color = Slate100.copy(alpha = 0.9f),
+                            color = palette.surfaceMuted.copy(alpha = 0.9f),
                             shape = MaterialTheme.shapes.medium,
-                            border = BorderStroke(1.dp, CadenceHairline),
+                            border = BorderStroke(1.dp, palette.hairline),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -419,8 +413,8 @@ fun AuthScreen(
                     StaggeredEntrance(index = 2) {
                         Card(
                             shape = MaterialTheme.shapes.large,
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, CadenceHairline),
+                            colors = CardDefaults.cardColors(containerColor = palette.surface),
+                            border = BorderStroke(1.dp, palette.hairline),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
                             Column(
@@ -435,7 +429,7 @@ fun AuthScreen(
                                 verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
                             Surface(
-                                color = if (authMode == AuthMode.SIGN_IN) Emerald50 else Blue50,
+                                color = if (authMode == AuthMode.SIGN_IN) palette.successBg else palette.infoBg,
                                 shape = RoundedCornerShape(999.dp)
                             ) {
                                 Row(
@@ -450,7 +444,7 @@ fun AuthScreen(
                                             Icons.Rounded.PersonAdd
                                         },
                                         contentDescription = null,
-                                        tint = if (authMode == AuthMode.SIGN_IN) Emerald700 else Blue700,
+                                        tint = if (authMode == AuthMode.SIGN_IN) palette.successFg else palette.infoFg,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
@@ -460,7 +454,7 @@ fun AuthScreen(
                                             stringResource(R.string.badge_staff_onboarding)
                                         },
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = if (authMode == AuthMode.SIGN_IN) Emerald700 else Blue700
+                                        color = if (authMode == AuthMode.SIGN_IN) palette.successFg else palette.infoFg
                                     )
                                 }
                             }
@@ -481,7 +475,7 @@ fun AuthScreen(
                                             stringResource(R.string.sign_up_title)
                                         },
                                         style = MaterialTheme.typography.displaySmall,
-                                        color = Slate900
+                                        color = palette.textPrimary
                                     )
                                     Text(
                                         text = if (mode == AuthMode.SIGN_IN) {
@@ -490,7 +484,7 @@ fun AuthScreen(
                                             stringResource(R.string.sign_up_subtitle)
                                         },
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Slate600
+                                        color = palette.textSecondary
                                     )
                                 }
                             }
@@ -636,7 +630,7 @@ fun AuthScreen(
                                         enabled = !isBusy,
                                         modifier = Modifier.testTag("forgot_password_button")
                                     ) {
-                                        Text(stringResource(R.string.forgot_password), color = Blue700)
+                                        Text(stringResource(R.string.forgot_password), color = palette.brandAccentStrong)
                                     }
                                 }
                             }
@@ -671,7 +665,7 @@ fun AuthScreen(
                                     .testTag("email_auth_submit_button"),
                                 shape = MaterialTheme.shapes.medium,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (authMode == AuthMode.SIGN_IN) Slate900 else Blue600,
+                                    containerColor = if (authMode == AuthMode.SIGN_IN) palette.actionPrimaryBg else Blue600,
                                     contentColor = PureWhite
                                 )
                             ) {
@@ -708,13 +702,13 @@ fun AuthScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                HorizontalDivider(modifier = Modifier.weight(1f), color = Slate200)
+                                HorizontalDivider(modifier = Modifier.weight(1f), color = palette.borderStrong)
                                 Text(
                                     text = stringResource(R.string.or_continue_with),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Slate500
+                                    color = palette.textMuted
                                 )
-                                HorizontalDivider(modifier = Modifier.weight(1f), color = Slate200)
+                                HorizontalDivider(modifier = Modifier.weight(1f), color = palette.borderStrong)
                             }
 
                             val (googleInteraction, googleScale) = rememberPressScale()
@@ -746,10 +740,10 @@ fun AuthScreen(
                                 enabled = !isBusy,
                                 interactionSource = googleInteraction,
                                 shape = MaterialTheme.shapes.medium,
-                                border = BorderStroke(1.dp, CadenceHairline),
+                                border = BorderStroke(1.dp, palette.hairline),
                                 colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = PureWhite,
-                                    contentColor = Slate900
+                                    containerColor = palette.surface,
+                                    contentColor = palette.textPrimary
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -763,7 +757,7 @@ fun AuthScreen(
                                 if (isGoogleBusy) {
                                     CircularProgressIndicator(
                                         modifier = Modifier.size(18.dp),
-                                        color = Slate900,
+                                        color = palette.textPrimary,
                                         strokeWidth = 2.dp
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
@@ -772,7 +766,7 @@ fun AuthScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.VerifiedUser,
                                         contentDescription = null,
-                                        tint = Blue700,
+                                        tint = palette.brandAccentStrong,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -787,7 +781,7 @@ fun AuthScreen(
                             Text(
                                 text = stringResource(R.string.auth_footer_note),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                     }
@@ -810,6 +804,16 @@ fun AuthScreen(
             }
         )
     }
+
+    if (showThemeDialog) {
+        ThemePickerDialog(
+            onDismiss = { showThemeDialog = false },
+            onThemeSelected = { mode ->
+                showThemeDialog = false
+                ThemeHelper.setThemeMode(context, mode)
+            }
+        )
+    }
 }
 
 @Composable
@@ -822,10 +826,11 @@ private fun EmailVerificationCard(
     onResend: () -> Unit,
     onSignOut: () -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     Card(
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, Slate200),
+        colors = CardDefaults.cardColors(containerColor = palette.surface),
+        border = BorderStroke(1.dp, palette.borderStrong),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -833,7 +838,7 @@ private fun EmailVerificationCard(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Surface(
-                color = Amber50,
+                color = palette.warningBg,
                 shape = RoundedCornerShape(999.dp)
             ) {
                 Row(
@@ -844,13 +849,13 @@ private fun EmailVerificationCard(
                     Icon(
                         imageVector = Icons.Rounded.MarkEmailUnread,
                         contentDescription = null,
-                        tint = Amber700,
+                        tint = palette.warningFg,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = stringResource(R.string.email_verification_required),
                         style = MaterialTheme.typography.labelMedium,
-                        color = Amber700
+                        color = palette.warningFg
                     )
                 }
             }
@@ -858,13 +863,13 @@ private fun EmailVerificationCard(
             Text(
                 text = stringResource(R.string.verify_email_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = Slate900
+                color = palette.textPrimary
             )
 
             Text(
                 text = stringResource(R.string.verify_email_sent_body, email),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Slate600
+                color = palette.textSecondary
             )
 
             if (!errorMessage.isNullOrBlank()) {
@@ -878,7 +883,7 @@ private fun EmailVerificationCard(
                 onClick = onCheckVerified,
                 enabled = !isBusy,
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Slate900, contentColor = PureWhite),
+                colors = ButtonDefaults.buttonColors(containerColor = palette.actionPrimaryBg, contentColor = PureWhite),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
@@ -914,7 +919,7 @@ private fun EmailVerificationCard(
                     .fillMaxWidth()
                     .testTag("verify_sign_out_button")
             ) {
-                Text(stringResource(R.string.use_another_account), color = Slate600)
+                Text(stringResource(R.string.use_another_account), color = palette.textSecondary)
             }
         }
     }
@@ -925,15 +930,17 @@ private fun AuthBanner(
     text: String,
     isError: Boolean
 ) {
+    val palette = MaterialTheme.cadenceColors
+    val fg = if (isError) palette.dangerFg else palette.successFg
     Surface(
-        color = if (isError) Rose50 else Emerald50,
+        color = if (isError) palette.dangerBg else palette.successBg,
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, (if (isError) Rose700 else Emerald700).copy(alpha = 0.25f))
+        border = BorderStroke(1.dp, fg.copy(alpha = 0.25f))
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            color = if (isError) Rose700 else Emerald700,
+            color = fg,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp)
@@ -948,13 +955,14 @@ private fun AuthModeTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = MaterialTheme.cadenceColors
     val bgColor by animateColorAsState(
-        targetValue = if (selected) PureWhite else Color.Transparent,
+        targetValue = if (selected) palette.surface else Color.Transparent,
         animationSpec = tween(220),
         label = "auth_tab_bg"
     )
     val textColor by animateColorAsState(
-        targetValue = if (selected) Slate900 else Slate600,
+        targetValue = if (selected) palette.textPrimary else palette.textSecondary,
         animationSpec = tween(220),
         label = "auth_tab_fg"
     )

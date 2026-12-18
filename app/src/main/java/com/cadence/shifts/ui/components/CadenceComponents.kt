@@ -59,30 +59,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.cadence.shifts.ui.theme.Amber50
-import com.cadence.shifts.ui.theme.Amber700
-import com.cadence.shifts.ui.theme.Blue100
-import com.cadence.shifts.ui.theme.Blue50
-import com.cadence.shifts.ui.theme.Blue500
-import com.cadence.shifts.ui.theme.Blue600
-import com.cadence.shifts.ui.theme.Blue700
-import com.cadence.shifts.ui.theme.CadenceCanvas
-import com.cadence.shifts.ui.theme.CadenceHairline
-import com.cadence.shifts.ui.theme.Cyan50
-import com.cadence.shifts.ui.theme.Emerald50
 import com.cadence.shifts.ui.theme.Emerald600
-import com.cadence.shifts.ui.theme.Emerald700
-import com.cadence.shifts.ui.theme.Indigo50
-import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Rose50
-import com.cadence.shifts.ui.theme.Rose700
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate50
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate700
-import com.cadence.shifts.ui.theme.Slate900
-import com.cadence.shifts.ui.theme.Violet50
-import com.cadence.shifts.ui.theme.Violet700
+import com.cadence.shifts.ui.theme.cadenceColors
 import kotlinx.coroutines.delay
 
 enum class BadgeTone {
@@ -90,13 +68,16 @@ enum class BadgeTone {
 }
 
 @Composable
-fun BadgeTone.colors(): Pair<Color, Color> = when (this) {
-    BadgeTone.NEUTRAL -> Slate100 to Slate700
-    BadgeTone.INFO -> Blue50 to Blue700
-    BadgeTone.SUCCESS -> Emerald50 to Emerald700
-    BadgeTone.WARNING -> Amber50 to Amber700
-    BadgeTone.DANGER -> Rose50 to Rose700
-    BadgeTone.VIOLET -> Violet50 to Violet700
+fun BadgeTone.colors(): Pair<Color, Color> {
+    val palette = MaterialTheme.cadenceColors
+    return when (this) {
+        BadgeTone.NEUTRAL -> palette.surfaceMuted to palette.textSecondary
+        BadgeTone.INFO -> palette.infoBg to palette.infoFg
+        BadgeTone.SUCCESS -> palette.successBg to palette.successFg
+        BadgeTone.WARNING -> palette.warningBg to palette.warningFg
+        BadgeTone.DANGER -> palette.dangerBg to palette.dangerFg
+        BadgeTone.VIOLET -> palette.violetBg to palette.violetFg
+    }
 }
 
 @Composable
@@ -154,19 +135,20 @@ fun CadenceAmbientBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(CadenceCanvas, Slate50, CadenceCanvas)
+                    colors = listOf(palette.canvas, palette.canvasAlt, palette.canvas)
                 )
             )
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Blue100.copy(alpha = 0.42f), Color.Transparent),
+                    colors = listOf(palette.ambientGlowTop, Color.Transparent),
                     center = Offset(size.width * 0.9f, size.height * 0.08f),
                     radius = size.minDimension * 0.55f
                 ),
@@ -175,7 +157,7 @@ fun CadenceAmbientBackground(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Cyan50.copy(alpha = 0.7f), Color.Transparent),
+                    colors = listOf(palette.ambientGlowBottom, Color.Transparent),
                     center = Offset(size.width * 0.1f, size.height * 0.75f),
                     radius = size.minDimension * 0.45f
                 ),
@@ -216,10 +198,11 @@ fun StatusPill(
 fun PulsingLiveBadge(
     label: String,
     dotColor: Color = Emerald600,
-    containerColor: Color = PureWhite,
-    contentColor: Color = Blue700,
+    containerColor: Color = MaterialTheme.cadenceColors.surface,
+    contentColor: Color = MaterialTheme.cadenceColors.brandAccentStrong,
     modifier: Modifier = Modifier
 ) {
+    val palette = MaterialTheme.cadenceColors
     val infiniteTransition = rememberInfiniteTransition(label = "live_pulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 0.85f,
@@ -243,7 +226,7 @@ fun PulsingLiveBadge(
     Surface(
         color = containerColor,
         shape = RoundedCornerShape(999.dp),
-        border = BorderStroke(1.dp, CadenceHairline),
+        border = BorderStroke(1.dp, palette.hairline),
         shadowElevation = 1.dp,
         modifier = modifier
     ) {
@@ -288,8 +271,8 @@ fun PulsingLiveBadge(
 @Composable
 fun CadenceCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = CadenceHairline,
+    containerColor: Color = MaterialTheme.cadenceColors.surface,
+    borderColor: Color = MaterialTheme.cadenceColors.hairline,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -342,6 +325,7 @@ fun CadenceSectionHeaderCard(
     modifier: Modifier = Modifier,
     body: (@Composable ColumnScope.() -> Unit)? = null
 ) {
+    val palette = MaterialTheme.cadenceColors
     val (bg, fg) = tone.colors()
     CadenceCard(modifier = modifier) {
         Box(
@@ -350,7 +334,11 @@ fun CadenceSectionHeaderCard(
                 .clip(RoundedCornerShape(14.dp))
                 .background(
                     Brush.horizontalGradient(
-                        colors = listOf(bg.copy(alpha = 0.72f), Indigo50.copy(alpha = 0.45f), Slate50)
+                        colors = listOf(
+                            bg.copy(alpha = if (palette.isDark) 0.55f else 0.72f),
+                            palette.indigoBg.copy(alpha = 0.45f),
+                            palette.surfaceSubtle
+                        )
                     )
                 )
                 .padding(14.dp)
@@ -364,7 +352,7 @@ fun CadenceSectionHeaderCard(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(PureWhite)
+                        .background(palette.surface)
                         .padding(8.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -382,12 +370,12 @@ fun CadenceSectionHeaderCard(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Slate900
+                        color = palette.textPrimary
                     )
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate600
+                        color = palette.textSecondary
                     )
                 }
                 if (trailing != null) {
@@ -414,10 +402,11 @@ fun KpiTile(
     tone: BadgeTone,
     modifier: Modifier = Modifier
 ) {
+    val palette = MaterialTheme.cadenceColors
     val (bg, fg) = tone.colors()
     CadenceCard(
         modifier = modifier,
-        borderColor = CadenceHairline
+        borderColor = palette.hairline
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -431,7 +420,7 @@ fun KpiTile(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
-                    color = Slate600,
+                    color = palette.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -447,13 +436,13 @@ fun KpiTile(
                         text = animatedValue,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Slate900
+                        color = palette.textPrimary
                     )
                 }
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate600,
+                    color = palette.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -485,6 +474,7 @@ fun EmptyStatePanel(
     subtitle: String,
     modifier: Modifier = Modifier
 ) {
+    val palette = MaterialTheme.cadenceColors
     CadenceCard(modifier = modifier) {
         Column(
             modifier = Modifier
@@ -499,7 +489,7 @@ fun EmptyStatePanel(
                     .clip(RoundedCornerShape(16.dp))
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(Blue50, Indigo50)
+                            colors = listOf(palette.infoBg, palette.indigoBg)
                         )
                     ),
                 contentAlignment = Alignment.Center
@@ -507,20 +497,20 @@ fun EmptyStatePanel(
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = Blue600,
+                    tint = palette.brandAccent,
                     modifier = Modifier.size(26.dp)
                 )
             }
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = Slate900,
+                color = palette.textPrimary,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate600,
+                color = palette.textSecondary,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(2.dp))

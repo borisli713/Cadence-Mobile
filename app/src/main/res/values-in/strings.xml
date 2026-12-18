@@ -584,4 +584,16 @@
     <string name="welcome_greeting_evening">Selamat malam</string>
     <string name="welcome_opening_personal">Selamat datang kembali, %1$s</string>
     <string name="welcome_opening_generic">Selamat datang di Cadence</string>
+
+    <!-- Theme Selector -->
+    <string name="theme_label">Tema</string>
+    <string name="theme_short_auto">Otomatis</string>
+    <string name="theme_picker_title">Pilih Tema Aplikasi</string>
+    <string name="theme_picker_subtitle">Ikuti pengaturan perangkat secara otomatis atau pilih mode Terang maupun Gelap.</string>
+    <string name="theme_system_default">Otomatis (Ikuti Sistem)</string>
+    <string name="theme_system_subtitle">Mendeteksi tema perangkat atau komputer secara otomatis</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_light_subtitle">Palet siang hari yang cerah</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_dark_subtitle">Palet malam hari yang nyaman di mata</string>
 </resources>

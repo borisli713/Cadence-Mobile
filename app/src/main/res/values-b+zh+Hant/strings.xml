@@ -584,4 +584,16 @@
     <string name="welcome_greeting_evening">晚安</string>
     <string name="welcome_opening_personal">歡迎回來，%1$s</string>
     <string name="welcome_opening_generic">歡迎使用 Cadence</string>
+
+    <!-- Theme Selector -->
+    <string name="theme_label">外觀主題</string>
+    <string name="theme_short_auto">自動</string>
+    <string name="theme_picker_title">選擇應用程式主題</string>
+    <string name="theme_picker_subtitle">自動跟隨您的裝置設定，或手動選擇淺色與深色模式。</string>
+    <string name="theme_system_default">自動（跟隨系統）</string>
+    <string name="theme_system_subtitle">自動偵測裝置或電腦的深淺色主題</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_light_subtitle">明亮清爽的日間介面</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_dark_subtitle">柔和低眩光的夜間介面</string>
 </resources>

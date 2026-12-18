@@ -584,4 +584,16 @@
     <string name="welcome_greeting_evening">Chào buổi tối</string>
     <string name="welcome_opening_personal">Chào mừng trở lại, %1$s</string>
     <string name="welcome_opening_generic">Chào mừng đến với Cadence</string>
+
+    <!-- Theme Selector -->
+    <string name="theme_label">Giao diện</string>
+    <string name="theme_short_auto">Tự động</string>
+    <string name="theme_picker_title">Chọn giao diện ứng dụng</string>
+    <string name="theme_picker_subtitle">Tự động theo thiết bị hoặc chọn chế độ Sáng hay Tối.</string>
+    <string name="theme_system_default">Tự động (Theo hệ thống)</string>
+    <string name="theme_system_subtitle">Tự động phát hiện giao diện của thiết bị hoặc máy tính</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_light_subtitle">Bảng màu ban ngày tươi sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="theme_dark_subtitle">Bảng màu ban đêm dịu mắt</string>
 </resources>

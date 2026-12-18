@@ -42,15 +42,10 @@ import com.cadence.shifts.ui.components.EmptyStatePanel
 import com.cadence.shifts.ui.components.PulsingLiveBadge
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
-import com.cadence.shifts.ui.theme.Amber600
-import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue700
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.ui.theme.Slate500
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.cadence.shifts.util.BatteryMode
 
@@ -67,6 +62,7 @@ fun NotificationsScreen(
     onMarkAllRead: () -> Unit,
     onToggleRead: (id: String, isRead: Boolean) -> Unit
 ) {
+    val palette = MaterialTheme.cadenceColors
     val bgSyncActive = data.profile.pushNotificationsEnabled && hasOsNotificationPermission
     val batteryLabelRes = when (batteryMode) {
         BatteryMode.OPTIMISED -> R.string.battery_optimised
@@ -93,8 +89,8 @@ fun NotificationsScreen(
                     trailing = {
                         PulsingLiveBadge(
                             label = stringResource(if (bgSyncActive) R.string.bg_sync_active else R.string.bg_sync_paused),
-                            dotColor = if (bgSyncActive) Emerald600 else Slate500,
-                            contentColor = if (bgSyncActive) Blue700 else Slate600
+                            dotColor = if (bgSyncActive) Emerald600 else palette.textMuted,
+                            contentColor = if (bgSyncActive) palette.brandAccentStrong else palette.textSecondary
                         )
                     }
                 ) {
@@ -116,14 +112,14 @@ fun NotificationsScreen(
                             Text(
                                 text = stringResource(R.string.battery_warning_inline),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Amber600
+                                color = palette.warningFg
                             )
                         }
                         BatteryMode.UNRESTRICTED -> {
                             Text(
                                 text = stringResource(R.string.battery_unrestricted_tip),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                         BatteryMode.OPTIMISED -> Unit
@@ -205,8 +201,8 @@ fun NotificationsScreen(
                     NotificationCategory.SHIFT_ASSIGNED -> BadgeTone.INFO
                 }
                 CadenceCard(
-                    containerColor = if (!notif.isRead) Blue50.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surface,
-                    borderColor = if (!notif.isRead) Blue700.copy(alpha = 0.35f) else Slate200,
+                    containerColor = if (!notif.isRead) palette.infoBg.copy(alpha = 0.55f) else palette.surface,
+                    borderColor = if (!notif.isRead) palette.brandAccentStrong.copy(alpha = 0.45f) else palette.borderStrong,
                     modifier = Modifier.animateItem()
                 ) {
                     Row(
@@ -221,8 +217,8 @@ fun NotificationsScreen(
                             Text(stringResource(if (notif.isRead) R.string.btn_mark_unread else R.string.btn_mark_read))
                         }
                     }
-                    Text(notif.title, style = MaterialTheme.typography.titleMedium, color = Slate900)
-                    Text(notif.message, style = MaterialTheme.typography.bodySmall, color = Slate600)
+                    Text(notif.title, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
+                    Text(notif.message, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                 }
             }
         }

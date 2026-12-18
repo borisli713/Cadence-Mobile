@@ -57,10 +57,7 @@ import com.cadence.shifts.data.model.WeekSlotConfig
 import com.cadence.shifts.domain.FairnessEngine
 import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.StatusPill
-import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Rose600
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.cadence.shifts.util.CalendarExportHelper
 import java.time.DayOfWeek
@@ -79,6 +76,7 @@ fun ShiftDetailDialog(
     onDeleteShift: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val palette = MaterialTheme.cadenceColors
     val tone = when (shift.status) {
         ShiftStatus.CONFLICT -> BadgeTone.DANGER
         ShiftStatus.OPEN -> BadgeTone.VIOLET
@@ -104,12 +102,12 @@ fun ShiftDetailDialog(
                 Text(
                     text = "${shift.date}  •  ${shift.startTime}–${shift.endTime} (${FairnessEngine.formatHours(shift.durationHours)}h)",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
                 Text(
                     text = stringResource(R.string.dept_format, shift.department),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate600
+                    color = palette.textSecondary
                 )
                 Text(
                     text = if (shift.assignedName.isNotBlank()) {
@@ -118,20 +116,20 @@ fun ShiftDetailDialog(
                         stringResource(R.string.open_unassigned)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
                 if (shift.candidateUids.size > 1) {
                     Text(
                         text = stringResource(R.string.overlapping_candidates_format, shift.candidateUids.size),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate600
+                        color = palette.textSecondary
                     )
                 }
                 if (shift.fairnessNote.isNotBlank()) {
                     Text(
                         text = stringResource(R.string.fairness_note_format, shift.fairnessNote),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate600
+                        color = palette.textSecondary
                     )
                 }
 
@@ -189,7 +187,7 @@ fun ShiftDetailDialog(
                                 onDeleteShift(shift.id)
                                 onDismiss()
                             },
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Rose600),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.dangerFg),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -260,7 +258,8 @@ fun AddShiftDialog(
                 }
 
                 if (!leaveOpen) {
-                    Text(stringResource(R.string.candidate_staff_count, selectedUids.size), style = MaterialTheme.typography.labelMedium, color = Slate600)
+                    val palette = MaterialTheme.cadenceColors
+                    Text(stringResource(R.string.candidate_staff_count, selectedUids.size), style = MaterialTheme.typography.labelMedium, color = palette.textSecondary)
                     data.staffDirectory.forEach { member ->
                         val checked = member.uid in selectedUids
                         Row(
@@ -516,6 +515,7 @@ fun RequestChangeDialog(
                         onDismissRequest = { shiftDropdownExpanded = false }
                     ) {
                         shiftOptions.forEach { option ->
+                            val palette = MaterialTheme.cadenceColors
                             DropdownMenuItem(
                                 text = {
                                     Column {
@@ -523,7 +523,7 @@ fun RequestChangeDialog(
                                         Text(
                                             text = "${option.date} • ${option.startTime}-${option.endTime} • ${stringResource(option.status.labelRes)}",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Slate600
+                                            color = palette.textSecondary
                                         )
                                     }
                                 },
@@ -600,7 +600,7 @@ fun RequestChangeDialog(
                         Text(
                             text = stringResource(R.string.time_change_hint),
                             style = MaterialTheme.typography.labelSmall,
-                            color = Rose600
+                            color = MaterialTheme.cadenceColors.dangerFg
                         )
                     }
                 }
@@ -695,7 +695,7 @@ fun SubmitAvailabilityDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(stringResource(R.string.select_dates_dept_format, defaultDept), style = MaterialTheme.typography.labelMedium, color = Slate600)
+                Text(stringResource(R.string.select_dates_dept_format, defaultDept), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.cadenceColors.textSecondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         selectedDates.clear()
@@ -756,6 +756,7 @@ fun WeekSlotsDialog(
     onSave: (List<WeekSlotConfig>) -> Unit
 ) {
     val editable = remember(initialSlots) { mutableStateListOf(*initialSlots.toTypedArray()) }
+    val palette = MaterialTheme.cadenceColors
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -769,7 +770,7 @@ fun WeekSlotsDialog(
             ) {
                 editable.forEachIndexed { idx, slot ->
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(stringResource(R.string.slot_label_format, slot.label), style = MaterialTheme.typography.titleSmall, color = Slate900)
+                        Text(stringResource(R.string.slot_label_format, slot.label), style = MaterialTheme.typography.titleSmall, color = palette.textPrimary)
                         OutlinedTextField(
                             value = slot.title,
                             onValueChange = { editable[idx] = slot.copy(title = it) },
@@ -803,7 +804,10 @@ fun WeekSlotsDialog(
                     onSave(editable.toList())
                     onDismiss()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Slate900, contentColor = PureWhite)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.actionPrimaryBg,
+                    contentColor = palette.actionPrimaryFg
+                )
             ) {
                 Text(stringResource(R.string.save_templates))
             }

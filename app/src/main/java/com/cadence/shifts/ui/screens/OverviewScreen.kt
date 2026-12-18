@@ -81,13 +81,11 @@ import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue500
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
-import com.cadence.shifts.ui.theme.CadenceHairline
 import com.cadence.shifts.ui.theme.Cyan500
 import com.cadence.shifts.ui.theme.HeroMidnightMid
 import com.cadence.shifts.ui.theme.HeroMidnightStart
 import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.cadence.shifts.util.AppUpdateChecker
 import java.time.LocalDate
@@ -110,6 +108,7 @@ fun OverviewScreen(
     onSubmitScheduleChange: (Shift, ScheduleChangeType, String, String, String, String, String, String) -> Unit
 ) {
     val context = LocalContext.current
+    val palette = MaterialTheme.cadenceColors
     var selectedChangeShift by remember { mutableStateOf<Shift?>(null) }
     LaunchedEffect(openChangeModalInitially, data.shifts) {
         if (openChangeModalInitially) {
@@ -158,8 +157,8 @@ fun OverviewScreen(
             StaggeredEntrance(index = 0) {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
-                    color = PureWhite,
-                    border = BorderStroke(1.dp, CadenceHairline),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.hairline),
                     shadowElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -444,7 +443,7 @@ fun OverviewScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(R.string.section_my_assigned_shifts), style = MaterialTheme.typography.titleMedium, color = Slate900)
+                Text(stringResource(R.string.section_my_assigned_shifts), style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                 OutlinedButton(
                     onClick = onNavigateToMySchedule,
                     modifier = Modifier.testTag("overview_my_shifts_view_all")
@@ -473,7 +472,7 @@ fun OverviewScreen(
                     ShiftStatus.SCHEDULED -> BadgeTone.INFO
                 }
                 CadenceCard(
-                    borderColor = Blue700.copy(alpha = 0.25f),
+                    borderColor = palette.brandAccentStrong.copy(alpha = 0.30f),
                     onClick = { selectedChangeShift = shift },
                     modifier = Modifier
                         .animateItem()
@@ -485,7 +484,7 @@ fun OverviewScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(shift.title, style = MaterialTheme.typography.titleMedium, color = Slate900)
+                            Text(shift.title, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                             Text(
                                 text = stringResource(
                                     R.string.shift_meta_duration_format,
@@ -495,7 +494,7 @@ fun OverviewScreen(
                                     FairnessEngine.formatHours(shift.durationHours)
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                         StatusPill(label = stringResource(shift.status.labelRes), tone = tone)
@@ -503,7 +502,7 @@ fun OverviewScreen(
                     Text(
                         text = stringResource(R.string.tap_request_shift_change_format, shift.department),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Blue700
+                        color = palette.brandAccentStrong
                     )
                 }
             }
@@ -516,7 +515,7 @@ fun OverviewScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(R.string.section_active_team_schedule), style = MaterialTheme.typography.titleMedium, color = Slate900)
+                Text(stringResource(R.string.section_active_team_schedule), style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                 OutlinedButton(onClick = onNavigateToSchedule) {
                     Text(stringResource(R.string.btn_view_all_count, data.shifts.size))
                 }
@@ -555,7 +554,7 @@ fun OverviewScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(shift.title, style = MaterialTheme.typography.titleMedium, color = Slate900)
+                            Text(shift.title, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                             Text(
                                 text = stringResource(
                                     R.string.shift_meta_duration_format,
@@ -565,7 +564,7 @@ fun OverviewScreen(
                                     FairnessEngine.formatHours(shift.durationHours)
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                         StatusPill(label = stringResource(shift.status.labelRes), tone = tone)
@@ -577,7 +576,7 @@ fun OverviewScreen(
                             stringResource(R.string.open_unassigned_dept_format, shift.department)
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = Slate600
+                        color = palette.textSecondary
                     )
                 }
             }
@@ -590,7 +589,7 @@ fun OverviewScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(R.string.section_recent_status_updates), style = MaterialTheme.typography.titleMedium, color = Slate900)
+                Text(stringResource(R.string.section_recent_status_updates), style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                 OutlinedButton(onClick = onNavigateToNotifications) {
                     Text(stringResource(R.string.nav_alerts))
                 }
@@ -614,19 +613,19 @@ fun OverviewScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(notif.title, style = MaterialTheme.typography.titleSmall, color = Slate900, modifier = Modifier.weight(1f))
+                        Text(notif.title, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary, modifier = Modifier.weight(1f))
                         if (!notif.isRead) {
                             StatusPill(label = stringResource(R.string.badge_unread), tone = BadgeTone.INFO)
                         }
                     }
-                    Text(notif.message, style = MaterialTheme.typography.bodySmall, color = Slate600)
+                    Text(notif.message, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
                 }
             }
         }
 
         // Latest Shift Reports
         item {
-            Text(stringResource(R.string.section_latest_shift_reports), style = MaterialTheme.typography.titleMedium, color = Slate900)
+            Text(stringResource(R.string.section_latest_shift_reports), style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
         }
         if (recentReports.isEmpty()) {
             item {
@@ -651,7 +650,7 @@ fun OverviewScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(rep.shiftTitle, style = MaterialTheme.typography.titleSmall, color = Slate900)
+                            Text(rep.shiftTitle, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary)
                             Text(
                                 text = stringResource(
                                     R.string.overview_report_meta_format,
@@ -660,7 +659,7 @@ fun OverviewScreen(
                                     FairnessEngine.formatHours(rep.workedHours)
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Slate600
+                                color = palette.textSecondary
                             )
                         }
                         StatusPill(label = stringResource(rep.status.labelRes), tone = tone)

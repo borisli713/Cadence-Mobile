@@ -73,18 +73,11 @@ import com.cadence.shifts.ui.components.PulsingLiveBadge
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.theme.Amber600
-import com.cadence.shifts.ui.theme.Blue50
 import com.cadence.shifts.ui.theme.Blue600
-import com.cadence.shifts.ui.theme.Blue700
 import com.cadence.shifts.ui.theme.Emerald600
-import com.cadence.shifts.ui.theme.Indigo50
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose600
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.ui.theme.Slate50
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.cadence.shifts.util.CalendarExportHelper
 import java.time.LocalDate
@@ -109,6 +102,7 @@ fun MyScheduleScreen(
     onDeleteShift: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val palette = MaterialTheme.cadenceColors
     val todayIso = remember { LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE) }
 
     var filter by remember { mutableStateOf(MyScheduleFilter.UPCOMING) }
@@ -207,8 +201,8 @@ fun MyScheduleScreen(
                 val relativeBadge = relativeDayBadge(next.date, todayIso)
                 StaggeredEntrance(index = 1) {
                     CadenceCard(
-                        containerColor = PureWhite,
-                        borderColor = Blue600.copy(alpha = 0.38f),
+                        containerColor = palette.surface,
+                        borderColor = palette.brandAccent.copy(alpha = 0.45f),
                         onClick = { detailShift = next },
                         modifier = Modifier.testTag("my_next_shift_spotlight")
                     ) {
@@ -218,7 +212,7 @@ fun MyScheduleScreen(
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(
                                     Brush.horizontalGradient(
-                                        colors = listOf(Blue50, Indigo50.copy(alpha = 0.6f))
+                                        colors = listOf(palette.infoBg, palette.indigoBg.copy(alpha = 0.7f))
                                     )
                                 )
                                 .padding(12.dp)
@@ -236,13 +230,13 @@ fun MyScheduleScreen(
                                         Icon(
                                             imageVector = Icons.Rounded.Today,
                                             contentDescription = null,
-                                            tint = Blue700,
+                                            tint = palette.infoFg,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
                                             text = stringResource(R.string.next_upcoming_shift),
                                             style = MaterialTheme.typography.labelLarge,
-                                            color = Blue700
+                                            color = palette.infoFg
                                         )
                                     }
                                     StatusPill(label = relativeBadge, tone = BadgeTone.INFO)
@@ -251,7 +245,7 @@ fun MyScheduleScreen(
                                 Text(
                                     text = next.title,
                                     style = MaterialTheme.typography.titleLarge,
-                                    color = Slate900
+                                    color = palette.textPrimary
                                 )
                                 Text(
                                     text = stringResource(
@@ -263,7 +257,7 @@ fun MyScheduleScreen(
                                         next.department
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Slate600
+                                    color = palette.textSecondary
                                 )
                             }
                         }
@@ -455,6 +449,7 @@ private fun AssignedShiftCard(
     onLogReport: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = MaterialTheme.cadenceColors
     val statusTone = when (shift.status) {
         ShiftStatus.CONFLICT -> BadgeTone.DANGER
         ShiftStatus.OPEN -> BadgeTone.VIOLET
@@ -463,10 +458,10 @@ private fun AssignedShiftCard(
         ShiftStatus.SCHEDULED -> BadgeTone.INFO
     }
     val borderColor = when (shift.status) {
-        ShiftStatus.PENDING_CHANGE -> Amber600.copy(alpha = 0.35f)
-        ShiftStatus.CONFLICT -> Rose600.copy(alpha = 0.35f)
-        ShiftStatus.COMPLETED -> Emerald600.copy(alpha = 0.3f)
-        else -> Slate200
+        ShiftStatus.PENDING_CHANGE -> Amber600.copy(alpha = 0.45f)
+        ShiftStatus.CONFLICT -> Rose600.copy(alpha = 0.45f)
+        ShiftStatus.COMPLETED -> Emerald600.copy(alpha = 0.38f)
+        else -> palette.borderStrong
     }
     val dayLabel = remember(shift.date) { formatShiftDayLabel(shift.date) }
     val relBadge = relativeDayBadge(shift.date, todayIso)
@@ -485,18 +480,18 @@ private fun AssignedShiftCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text(shift.title, style = MaterialTheme.typography.titleMedium, color = Slate900)
+                Text(shift.title, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
                 Text(
                     text = stringResource(R.string.day_badge_format, dayLabel, relBadge, shift.department),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate600
+                    color = palette.textSecondary
                 )
             }
             StatusPill(label = stringResource(shift.status.labelRes), tone = statusTone)
         }
 
         Surface(
-            color = Slate50,
+            color = palette.surfaceSubtle,
             shape = RoundedCornerShape(10.dp)
         ) {
             Row(
@@ -509,12 +504,12 @@ private fun AssignedShiftCard(
                 Text(
                     text = "${shift.startTime} – ${shift.endTime}",
                     style = MaterialTheme.typography.titleSmall,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
                 Text(
                     text = stringResource(R.string.duration_hours_format, FairnessEngine.formatHours(shift.durationHours)),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Blue700
+                    color = palette.brandAccentStrong
                 )
             }
         }
@@ -523,11 +518,11 @@ private fun AssignedShiftCard(
             Text(
                 text = shift.fairnessNote,
                 style = MaterialTheme.typography.bodySmall,
-                color = Slate600
+                color = palette.textSecondary
             )
         }
 
-        HorizontalDivider(color = Slate100)
+        HorizontalDivider(color = palette.surfaceMuted)
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

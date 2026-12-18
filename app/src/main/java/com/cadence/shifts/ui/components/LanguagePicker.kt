@@ -38,14 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cadence.shifts.R
-import com.cadence.shifts.ui.theme.Blue50
-import com.cadence.shifts.ui.theme.Blue700
-import com.cadence.shifts.ui.theme.PureWhite
-import com.cadence.shifts.ui.theme.Slate100
-import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.ui.theme.Slate50
-import com.cadence.shifts.ui.theme.Slate600
-import com.cadence.shifts.ui.theme.Slate900
+import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.util.AppLanguageOption
 import com.cadence.shifts.util.LocaleHelper
 
@@ -64,11 +57,12 @@ fun LanguageSelectorPill(
         stringResource(currentOption.labelRes)
     }
 
+    val palette = MaterialTheme.cadenceColors
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(999.dp),
-        color = PureWhite,
-        border = BorderStroke(1.dp, Slate200),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.borderStrong),
         modifier = modifier
             .heightIn(min = 48.dp)
             .minimumInteractiveComponentSize()
@@ -82,20 +76,20 @@ fun LanguageSelectorPill(
             Icon(
                 imageVector = Icons.Rounded.Translate,
                 contentDescription = stringResource(R.string.language_label),
-                tint = Blue700,
+                tint = palette.brandAccentStrong,
                 modifier = Modifier.size(16.dp)
             )
             Text(
                 text = displayText,
                 style = MaterialTheme.typography.labelMedium,
-                color = Slate900,
+                color = palette.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Icon(
                 imageVector = Icons.Rounded.ExpandMore,
                 contentDescription = null,
-                tint = Slate600,
+                tint = palette.textSecondary,
                 modifier = Modifier.size(16.dp)
             )
         }
@@ -117,11 +111,12 @@ fun LanguageSettingsRow(
         stringResource(currentOption.labelRes)
     }
 
+    val palette = MaterialTheme.cadenceColors
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
-        color = Slate50,
-        border = BorderStroke(1.dp, Slate200),
+        color = palette.surfaceSubtle,
+        border = BorderStroke(1.dp, palette.borderStrong),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
@@ -138,19 +133,19 @@ fun LanguageSettingsRow(
             Icon(
                 imageVector = Icons.Rounded.Translate,
                 contentDescription = null,
-                tint = Blue700,
+                tint = palette.brandAccentStrong,
                 modifier = Modifier.size(20.dp)
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.language_label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = Slate900
+                    color = palette.textPrimary
                 )
                 Text(
                     text = subtitleText,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate600,
+                    color = palette.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -158,7 +153,7 @@ fun LanguageSettingsRow(
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
-                tint = Slate600,
+                tint = palette.textSecondary,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -175,19 +170,21 @@ fun LanguagePickerDialog(
         LocaleHelper.getSelectedLanguageTag(context)
     }
 
+    val palette = MaterialTheme.cadenceColors
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = palette.surface,
         icon = {
             Icon(
                 imageVector = Icons.Rounded.Translate,
                 contentDescription = null,
-                tint = Blue700
+                tint = palette.brandAccentStrong
             )
         },
         title = {
             Text(
                 text = stringResource(R.string.language_picker_title),
-                color = Slate900
+                color = palette.textPrimary
             )
         },
         text = {
@@ -195,7 +192,7 @@ fun LanguagePickerDialog(
                 Text(
                     text = stringResource(R.string.language_picker_subtitle),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Slate600
+                    color = palette.textSecondary
                 )
                 Column(
                     modifier = Modifier
@@ -219,8 +216,11 @@ fun LanguagePickerDialog(
 
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (isSelected) Blue50 else Slate100.copy(alpha = 0.45f),
-                            border = BorderStroke(1.dp, if (isSelected) Blue700.copy(alpha = 0.45f) else Slate200),
+                            color = if (isSelected) palette.infoBg else palette.surfaceSubtle,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) palette.brandAccentStrong.copy(alpha = 0.45f) else palette.borderStrong
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -240,13 +240,13 @@ fun LanguagePickerDialog(
                                         text = primaryLabel,
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) Blue700 else Slate900
+                                        color = if (isSelected) palette.brandAccentStrong else palette.textPrimary
                                     )
                                     if (secondaryLabel != null) {
                                         Text(
                                             text = secondaryLabel,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Slate600
+                                            color = palette.textSecondary
                                         )
                                     }
                                 }
@@ -255,7 +255,7 @@ fun LanguagePickerDialog(
                                     Icon(
                                         imageVector = Icons.Rounded.Check,
                                         contentDescription = null,
-                                        tint = Blue700,
+                                        tint = palette.brandAccentStrong,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
