@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">Bright daylight palette</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_dark_subtitle">Low-glare midnight palette</string>
+    <string name="seasonal_greeting">Merry Christmas</string>
 </resources>

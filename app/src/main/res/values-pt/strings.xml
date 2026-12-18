@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">Paleta diurna clara</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_dark_subtitle">Paleta noturna suave</string>
+    <string name="seasonal_greeting">Feliz Natal</string>
 </resources>

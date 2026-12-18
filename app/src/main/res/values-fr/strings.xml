@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">Palette lumineuse de jour</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_dark_subtitle">Palette nocturne reposante</string>
+    <string name="seasonal_greeting">Joyeux Noël</string>
 </resources>

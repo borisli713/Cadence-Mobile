@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">โทนสีสว่างสำหรับกลางวัน</string>
     <string name="theme_dark">มืด</string>
     <string name="theme_dark_subtitle">โทนสีมืดสบายตา</string>
+    <string name="seasonal_greeting">สุขสันต์วันคริสต์มาส</string>
 </resources>

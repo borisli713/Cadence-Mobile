@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cadence.shifts.ui.theme.Emerald600
 import com.cadence.shifts.ui.theme.cadenceColors
+import com.cadence.shifts.util.rememberSeasonalActive
 import kotlinx.coroutines.delay
 
 enum class BadgeTone {
@@ -163,6 +164,14 @@ fun CadenceAmbientBackground(
                 ),
                 radius = size.minDimension * 0.45f,
                 center = Offset(size.width * 0.1f, size.height * 0.75f)
+            )
+        }
+        if (rememberSeasonalActive()) {
+            SnowfallOverlay(
+                modifier = Modifier.fillMaxSize(),
+                flakeCount = 24,
+                onDarkSurface = palette.isDark,
+                alphaScale = if (palette.isDark) 0.58f else 0.72f
             )
         }
         content()

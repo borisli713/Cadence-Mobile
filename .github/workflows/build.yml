@@ -191,6 +191,7 @@ jobs:
           python3 - <<'EOF'
           import os
           import subprocess
+          from datetime import datetime, timezone
 
           current_tag = os.environ["CURRENT_TAG"]
           repo_url = os.environ["REPO_URL"]
@@ -202,28 +203,39 @@ jobs:
           tags = [t.strip() for t in tags_raw.splitlines() if t.strip()]
           prev_tag = next((t for t in tags if t != current_tag), "")
 
-          log_range = f"{prev_tag}..HEAD" if prev_tag else "HEAD"
+          cutoff_utc = datetime(2026, 12, 25, 16, 0, 0, tzinfo=timezone.utc)
+          if datetime.now(timezone.utc) < cutoff_utc:
+              commits = ["Implemented some surprises."]
+          else:
+              log_range = f"{prev_tag}..HEAD" if prev_tag else "HEAD"
 
-          raw = subprocess.check_output(
-              ["git", "log", log_range, "--no-merges", "--pretty=format:%s"],
-              text=True,
-          ).strip()
-
-          commits = [
-              line.strip()
-              for line in raw.splitlines()
-              if line.strip() and not line.strip().lower().startswith(("merge ", "chore(release)"))
-          ]
-
-          if not commits:
-              raw_all = subprocess.check_output(
-                  ["git", "log", log_range, "--pretty=format:%s"],
+              raw = subprocess.check_output(
+                  ["git", "log", log_range, "--no-merges", "--pretty=format:%s"],
                   text=True,
               ).strip()
-              commits = [line.strip() for line in raw_all.splitlines() if line.strip()]
 
-          if not commits:
-              commits = ["Bug fixes and improvements."]
+              blocked = ("christmas", "xmas", "santa", "holiday", "festive", "snowfall", "bauble", "seasonal")
+              commits = [
+                  line.strip()
+                  for line in raw.splitlines()
+                  if line.strip()
+                  and not line.strip().lower().startswith(("merge ", "chore(release)"))
+                  and not any(w in line.strip().lower() for w in blocked)
+              ]
+
+              if not commits:
+                  raw_all = subprocess.check_output(
+                      ["git", "log", log_range, "--pretty=format:%s"],
+                      text=True,
+                  ).strip()
+                  commits = [
+                      line.strip()
+                      for line in raw_all.splitlines()
+                      if line.strip() and not any(w in line.strip().lower() for w in blocked)
+                  ]
+
+              if not commits:
+                  commits = ["Implemented some surprises."]
 
           gh_lines = ["## What's Changed", ""]
           for c in commits:

@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">明亮清爽的日間介面</string>
     <string name="theme_dark">深色</string>
     <string name="theme_dark_subtitle">柔和低眩光的夜間介面</string>
+    <string name="seasonal_greeting">聖誕快樂</string>
 </resources>

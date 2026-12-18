@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -54,12 +55,17 @@ import com.cadence.shifts.ui.theme.Blue500
 import com.cadence.shifts.ui.theme.Blue700
 import com.cadence.shifts.ui.theme.Cyan50
 import com.cadence.shifts.ui.theme.Cyan500
+import com.cadence.shifts.ui.theme.FestiveCrimson
+import com.cadence.shifts.ui.theme.FestiveCrimsonBright
+import com.cadence.shifts.ui.theme.FestiveGoldBright
+import com.cadence.shifts.ui.theme.FestivePine
 import com.cadence.shifts.ui.theme.HeroIndigoEnd
 import com.cadence.shifts.ui.theme.HeroMidnightMid
 import com.cadence.shifts.ui.theme.HeroMidnightStart
 import com.cadence.shifts.ui.theme.Indigo600
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Slate200
+import com.cadence.shifts.util.rememberSeasonalActive
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -209,6 +215,7 @@ private fun WelcomeCurvedOverlay(
     }
     val textSlidePx = with(LocalDensity.current) { 22.dp.toPx() }
     val overlayLiftPx = with(LocalDensity.current) { 18.dp.toPx() }
+    val isSeasonal = rememberSeasonalActive()
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
@@ -238,7 +245,10 @@ private fun WelcomeCurvedOverlay(
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Blue500.copy(alpha = 0.28f), Color.Transparent),
+                    colors = listOf(
+                        (if (isSeasonal) FestiveCrimson else Blue500).copy(alpha = 0.28f),
+                        Color.Transparent
+                    ),
                     center = Offset(size.width * 0.82f, size.height * 0.18f),
                     radius = size.minDimension * 0.58f
                 ),
@@ -247,12 +257,24 @@ private fun WelcomeCurvedOverlay(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Indigo600.copy(alpha = 0.26f), Color.Transparent),
+                    colors = listOf(
+                        (if (isSeasonal) FestivePine else Indigo600).copy(alpha = 0.28f),
+                        Color.Transparent
+                    ),
                     center = Offset(size.width * 0.18f, size.height * 0.82f),
                     radius = size.minDimension * 0.52f
                 ),
                 radius = size.minDimension * 0.52f,
                 center = Offset(size.width * 0.18f, size.height * 0.82f)
+            )
+        }
+
+        if (isSeasonal) {
+            SnowfallOverlay(
+                modifier = Modifier.fillMaxSize(),
+                flakeCount = 36,
+                onDarkSurface = true,
+                alphaScale = 0.85f
             )
         }
 
@@ -276,7 +298,11 @@ private fun WelcomeCurvedOverlay(
                     val arcPadding = 10.dp.toPx()
                     drawArc(
                         brush = Brush.sweepGradient(
-                            colors = listOf(Cyan50, Cyan500, Indigo600, Cyan50)
+                            colors = if (isSeasonal) {
+                                listOf(FestiveGoldBright, FestiveCrimsonBright, Cyan50, FestiveGoldBright)
+                            } else {
+                                listOf(Cyan50, Cyan500, Indigo600, Cyan50)
+                            }
                         ),
                         startAngle = -90f,
                         sweepAngle = ringSweep,
@@ -287,35 +313,45 @@ private fun WelcomeCurvedOverlay(
                     )
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = Color.Transparent,
-                    border = BorderStroke(1.dp, PureWhite.copy(alpha = 0.24f)),
-                    shadowElevation = 12.dp,
-                    modifier = Modifier
-                        .size(78.dp)
-                        .graphicsLayer {
-                            scaleX = logoScale
-                            scaleY = logoScale
-                            rotationZ = logoRotation
-                        }
+                Box(
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = logoScale
+                        scaleY = logoScale
+                        rotationZ = logoRotation
+                    }
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(Blue500, Blue700, Indigo600)
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, PureWhite.copy(alpha = 0.24f)),
+                        shadowElevation = 12.dp,
+                        modifier = Modifier.size(78.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Schedule,
-                            contentDescription = stringResource(R.string.app_name),
-                            tint = PureWhite,
-                            modifier = Modifier.size(38.dp)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(Blue500, Blue700, Indigo600)
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Schedule,
+                                contentDescription = stringResource(R.string.app_name),
+                                tint = PureWhite,
+                                modifier = Modifier.size(38.dp)
+                            )
+                        }
+                    }
+                    if (isSeasonal) {
+                        FestiveHatAccent(
+                            size = 40.dp,
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 12.dp, y = (-16).dp)
                         )
                     }
                 }
@@ -330,6 +366,10 @@ private fun WelcomeCurvedOverlay(
                     translationY = (1f - p) * textSlidePx
                 }
             ) {
+                if (isSeasonal) {
+                    SeasonalGreetingPill(onDarkSurface = true)
+                }
+
                 Surface(
                     shape = RoundedCornerShape(999.dp),
                     color = PureWhite.copy(alpha = 0.12f),

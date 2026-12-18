@@ -77,6 +77,11 @@ import com.cadence.shifts.ui.theme.DarkWarningBg
 import com.cadence.shifts.ui.theme.Emerald100
 import com.cadence.shifts.ui.theme.Emerald300
 import com.cadence.shifts.ui.theme.Emerald700
+import com.cadence.shifts.ui.theme.FestiveCrimson
+import com.cadence.shifts.ui.theme.FestiveCrimsonBright
+import com.cadence.shifts.ui.theme.FestiveCrimsonDarkBg
+import com.cadence.shifts.ui.theme.FestiveCrimsonLightBg
+import com.cadence.shifts.ui.theme.FestiveGoldBright
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose100
 import com.cadence.shifts.ui.theme.Rose300
@@ -96,6 +101,7 @@ import com.cadence.shifts.ui.theme.Violet700
 import com.cadence.shifts.util.AppThemeMode
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
+import com.cadence.shifts.util.SeasonalHelper
 import com.cadence.shifts.util.ThemeHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -315,6 +321,7 @@ private fun WidgetHeaderBar(
     languageTag: String
 ) {
     val openOverview = openTabAction(context, "overview")
+    val isSeasonal = SeasonalHelper.isActive()
     Row(
         modifier = GlanceModifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -328,7 +335,13 @@ private fun WidgetHeaderBar(
             Box(
                 modifier = GlanceModifier
                     .size(if (isCompact) 24.dp else 28.dp)
-                    .background(themeColor(themeMode, Blue700, Blue500))
+                    .background(
+                        if (isSeasonal) {
+                            themeColor(themeMode, FestiveCrimson, FestiveCrimsonBright)
+                        } else {
+                            themeColor(themeMode, Blue700, Blue500)
+                        }
+                    )
                     .cornerRadius(8.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -364,6 +377,26 @@ private fun WidgetHeaderBar(
                     )
                 }
             }
+        }
+
+        if (isSeasonal && !isCompact && snapshot.conflictCount == 0) {
+            Box(
+                modifier = GlanceModifier
+                    .background(themeColor(themeMode, FestiveCrimsonLightBg, FestiveCrimsonDarkBg))
+                    .cornerRadius(8.dp)
+                    .padding(horizontal = 7.dp, vertical = 3.dp)
+            ) {
+                Text(
+                    text = loc.getString(R.string.seasonal_greeting),
+                    style = TextStyle(
+                        color = themeColor(themeMode, FestiveCrimson, FestiveGoldBright),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+            }
+            Spacer(modifier = GlanceModifier.width(6.dp))
         }
 
         if (snapshot.conflictCount > 0 && !isCompact) {

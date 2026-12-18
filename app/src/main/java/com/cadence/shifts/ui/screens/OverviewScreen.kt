@@ -72,8 +72,10 @@ import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
 import com.cadence.shifts.ui.components.CadenceExternalLinks
 import com.cadence.shifts.ui.components.EmptyStatePanel
+import com.cadence.shifts.ui.components.HeroOrnamentCluster
 import com.cadence.shifts.ui.components.KpiTile
 import com.cadence.shifts.ui.components.PlatformLinksCard
+import com.cadence.shifts.ui.components.SeasonalGreetingPill
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.components.rememberPressScale
@@ -82,12 +84,15 @@ import com.cadence.shifts.ui.theme.Blue500
 import com.cadence.shifts.ui.theme.Blue600
 import com.cadence.shifts.ui.theme.Blue700
 import com.cadence.shifts.ui.theme.Cyan500
+import com.cadence.shifts.ui.theme.FestiveCrimson
+import com.cadence.shifts.ui.theme.FestivePine
 import com.cadence.shifts.ui.theme.HeroMidnightMid
 import com.cadence.shifts.ui.theme.HeroMidnightStart
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.cadence.shifts.util.AppUpdateChecker
+import com.cadence.shifts.util.rememberSeasonalActive
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.max
@@ -109,6 +114,7 @@ fun OverviewScreen(
 ) {
     val context = LocalContext.current
     val palette = MaterialTheme.cadenceColors
+    val isSeasonal = rememberSeasonalActive()
     var selectedChangeShift by remember { mutableStateOf<Shift?>(null) }
     LaunchedEffect(openChangeModalInitially, data.shifts) {
         if (openChangeModalInitially) {
@@ -175,7 +181,10 @@ fun OverviewScreen(
                             Canvas(modifier = Modifier.matchParentSize()) {
                                 drawCircle(
                                     brush = Brush.radialGradient(
-                                        colors = listOf(Cyan500.copy(alpha = 0.24f), Color.Transparent),
+                                        colors = listOf(
+                                            (if (isSeasonal) FestiveCrimson else Cyan500).copy(alpha = 0.24f),
+                                            Color.Transparent
+                                        ),
                                         center = Offset(size.width * 0.92f, size.height * 0.18f),
                                         radius = size.minDimension * 0.85f
                                     ),
@@ -184,13 +193,20 @@ fun OverviewScreen(
                                 )
                                 drawCircle(
                                     brush = Brush.radialGradient(
-                                        colors = listOf(Blue500.copy(alpha = 0.25f), Color.Transparent),
+                                        colors = listOf(
+                                            (if (isSeasonal) FestivePine else Blue500).copy(alpha = 0.26f),
+                                            Color.Transparent
+                                        ),
                                         center = Offset(size.width * 0.15f, size.height * 0.95f),
                                         radius = size.minDimension * 0.7f
                                     ),
                                     radius = size.minDimension * 0.7f,
                                     center = Offset(size.width * 0.15f, size.height * 0.95f)
                                 )
+                            }
+
+                            if (isSeasonal) {
+                                HeroOrnamentCluster(modifier = Modifier.matchParentSize())
                             }
 
                             Column(
@@ -208,6 +224,10 @@ fun OverviewScreen(
                                         modifier = Modifier.weight(1f),
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
+                                        if (isSeasonal) {
+                                            SeasonalGreetingPill(onDarkSurface = true)
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                        }
                                         Text(
                                             text = stringResource(R.string.welcome_back_format, data.profile.displayName),
                                             style = MaterialTheme.typography.headlineSmall,

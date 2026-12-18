@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -134,6 +135,8 @@ import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceAmbientBackground
 import com.cadence.shifts.ui.components.CadenceAppRevealContainer
 import com.cadence.shifts.ui.components.CadenceCard
+import com.cadence.shifts.ui.components.FestiveHatAccent
+import com.cadence.shifts.ui.components.HolidayStringLightsStrip
 import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSettingsRow
 import com.cadence.shifts.ui.components.PlatformLinksCard
@@ -168,6 +171,7 @@ import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
 import com.cadence.shifts.util.ThemeHelper
 import com.cadence.shifts.util.UpdateCheckResult
+import com.cadence.shifts.util.rememberSeasonalActive
 import com.cadence.shifts.widget.CadenceWidgetUpdater
 import com.cadence.shifts.widget.WidgetPinHelper
 import com.cadence.shifts.widget.WidgetSnapshotStore
@@ -515,6 +519,7 @@ private fun WorkspaceRoot(
     }
 
     val palette = MaterialTheme.cadenceColors
+    val isSeasonal = rememberSeasonalActive()
     when (val pState = profileState) {
         ProfileUiState.Loading -> {
             val infiniteTransition = rememberInfiniteTransition(label = "workspace_loading_pulse")
@@ -628,21 +633,31 @@ private fun WorkspaceRoot(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(34.dp)
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .background(
-                                                        Brush.linearGradient(listOf(HeroMidnightStart, Blue700))
-                                                    ),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Schedule,
-                                                    contentDescription = null,
-                                                    tint = PureWhite,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
+                                            Box(modifier = Modifier.size(34.dp)) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(34.dp)
+                                                        .clip(RoundedCornerShape(10.dp))
+                                                        .background(
+                                                            Brush.linearGradient(listOf(HeroMidnightStart, Blue700))
+                                                        ),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Schedule,
+                                                        contentDescription = null,
+                                                        tint = PureWhite,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                }
+                                                if (isSeasonal) {
+                                                    FestiveHatAccent(
+                                                        size = 22.dp,
+                                                        modifier = Modifier
+                                                            .align(Alignment.TopEnd)
+                                                            .offset(x = 7.dp, y = (-9).dp)
+                                                    )
+                                                }
                                             }
                                             Column {
                                                 Text(
@@ -734,6 +749,12 @@ private fun WorkspaceRoot(
                                     }
                                 )
                                 HorizontalDivider(thickness = 1.dp, color = palette.hairline)
+                                if (isSeasonal) {
+                                    HolidayStringLightsStrip(
+                                        height = 16.dp,
+                                        bulbCount = if (useRail) 18 else 10
+                                    )
+                                }
                             }
                         }
                     },

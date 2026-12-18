@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">밝고 선명한 주간 테마</string>
     <string name="theme_dark">다크</string>
     <string name="theme_dark_subtitle">눈이 편안한 야간 테마</string>
+    <string name="seasonal_greeting">메리 크리스마스</string>
 </resources>

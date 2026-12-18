@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">明亮清晰的日间配色</string>
     <string name="theme_dark">深色</string>
     <string name="theme_dark_subtitle">柔和护眼的夜间配色</string>
+    <string name="seasonal_greeting">圣诞快乐</string>
 </resources>

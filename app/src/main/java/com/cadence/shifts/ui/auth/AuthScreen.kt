@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -93,9 +94,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.cadence.shifts.R
+import com.cadence.shifts.ui.components.FestiveHatAccent
+import com.cadence.shifts.ui.components.HolidayStringLightsStrip
 import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSelectorPill
 import com.cadence.shifts.ui.components.PlatformLinksCard
+import com.cadence.shifts.ui.components.SeasonalGreetingPill
+import com.cadence.shifts.ui.components.SnowfallOverlay
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.ThemePickerDialog
 import com.cadence.shifts.ui.components.ThemeSelectorPill
@@ -108,6 +113,7 @@ import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.util.GoogleAuthHelper
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.ThemeHelper
+import com.cadence.shifts.util.rememberSeasonalActive
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
@@ -211,6 +217,8 @@ fun AuthScreen(
         label = "drift_secondary"
     )
 
+    val isSeasonal = rememberSeasonalActive()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -249,6 +257,15 @@ fun AuthScreen(
             )
         }
 
+        if (isSeasonal) {
+            SnowfallOverlay(
+                modifier = Modifier.fillMaxSize(),
+                flakeCount = 28,
+                onDarkSurface = palette.isDark,
+                alphaScale = if (palette.isDark) 0.72f else 0.85f
+            )
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -275,23 +292,33 @@ fun AuthScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(RoundedCornerShape(15.dp))
-                                    .background(
-                                        Brush.linearGradient(
-                                            colors = listOf(HeroMidnightStart, Blue700)
-                                        )
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Schedule,
-                                    contentDescription = stringResource(R.string.app_name),
-                                    tint = PureWhite,
-                                    modifier = Modifier.size(25.dp)
-                                )
+                            Box(modifier = Modifier.size(48.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(15.dp))
+                                        .background(
+                                            Brush.linearGradient(
+                                                colors = listOf(HeroMidnightStart, Blue700)
+                                            )
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Schedule,
+                                        contentDescription = stringResource(R.string.app_name),
+                                        tint = PureWhite,
+                                        modifier = Modifier.size(25.dp)
+                                    )
+                                }
+                                if (isSeasonal) {
+                                    FestiveHatAccent(
+                                        size = 28.dp,
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .offset(x = 9.dp, y = (-11).dp)
+                                    )
+                                }
                             }
                             Column {
                                 Text(
@@ -314,6 +341,13 @@ fun AuthScreen(
                             ThemeSelectorPill(onClick = { showThemeDialog = true })
                             LanguageSelectorPill(onClick = { showLanguageDialog = true })
                         }
+                    }
+                }
+
+                if (isSeasonal) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        SeasonalGreetingPill(onDarkSurface = palette.isDark)
+                        HolidayStringLightsStrip(height = 16.dp, bulbCount = 9)
                     }
                 }
 

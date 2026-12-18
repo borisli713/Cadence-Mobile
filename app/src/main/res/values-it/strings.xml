@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">Palette luminosa da giorno</string>
     <string name="theme_dark">Scuro</string>
     <string name="theme_dark_subtitle">Palette notturna a basso abbagliamento</string>
+    <string name="seasonal_greeting">Buon Natale</string>
 </resources>

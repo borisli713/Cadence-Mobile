@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">明るく見やすいデイライト配色</string>
     <string name="theme_dark">ダーク</string>
     <string name="theme_dark_subtitle">目に優しいミッドナイト配色</string>
+    <string name="seasonal_greeting">メリークリスマス</string>
 </resources>

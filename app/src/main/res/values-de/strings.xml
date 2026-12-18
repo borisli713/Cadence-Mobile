@@ -596,4 +596,5 @@
     <string name="theme_light_subtitle">Helle Tageslicht-Farbpalette</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_dark_subtitle">Blendfreie Nacht-Farbpalette</string>
+    <string name="seasonal_greeting">Frohe Weihnachten</string>
 </resources>
