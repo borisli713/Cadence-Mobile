@@ -157,7 +157,7 @@
     <string name="platforms_section_title">其他使用平台</string>
     <string name="platforms_section_subtitle">在網頁版或 Windows PC 版使用 Cadence，或前往 GitHub 查看 Android 專案。</string>
     <string name="platform_web_title">網頁版應用程式</string>
-    <string name="platform_web_subtitle">cadence.ngnltet.org</string>
+    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
     <string name="platform_web_cd">開啟 Cadence 網頁版應用程式</string>
     <string name="platform_windows_title">Windows 版本</string>
     <string name="platform_windows_subtitle">borisli713.github.io/Cadence-PC</string>

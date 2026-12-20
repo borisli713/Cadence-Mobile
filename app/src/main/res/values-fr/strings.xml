@@ -157,7 +157,7 @@
     <string name="platforms_section_title">Également disponible sur</string>
     <string name="platforms_section_subtitle">Accédez à Cadence sur le Web ou Windows PC, ou consultez le projet Android sur GitHub.</string>
     <string name="platform_web_title">Application Web</string>
-    <string name="platform_web_subtitle">cadence.ngnltet.org</string>
+    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
     <string name="platform_web_cd">Ouvrir l\'application Web Cadence</string>
     <string name="platform_windows_title">Version Windows</string>
     <string name="platform_windows_subtitle">borisli713.github.io/Cadence-PC</string>

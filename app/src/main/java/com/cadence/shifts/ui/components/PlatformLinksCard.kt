@@ -42,7 +42,7 @@ import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.util.AppUpdateChecker
 
 object CadenceExternalLinks {
-    const val WEB_APP_URL = "https://cadence.ngnltet.org/"
+    const val WEB_APP_URL = "https://cadence-web.ngnltet.org/"
     const val WINDOWS_APP_URL = "https://borisli713.github.io/Cadence-PC/"
     const val GITHUB_PROJECT_URL = "https://github.com/borisli713/Cadence-Mobile"
     const val SUPPORT_URL = "https://support.ngnltet.org/"
