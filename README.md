@@ -28,4 +28,4 @@ Cadence is a native Android application built with **Kotlin**, **Jetpack Compose
 
 ## Download
 
-The released APK is available at https://borisli713.github.io/Cadence-Mobile/.
+The released APK is available at https://cadence.ngnltet.org/.
