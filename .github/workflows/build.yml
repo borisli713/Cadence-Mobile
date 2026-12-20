@@ -1228,7 +1228,7 @@ jobs:
 
       - name: Trigger Cadence-Website rebuild
         env:
-          GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.HUB_DISPATCH_TOKEN }}
         run: |
           gh api repos/borisli713/Cadence-Website/dispatches \
             -f event_type=cadence-release
