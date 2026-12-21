@@ -154,17 +154,14 @@
     <string name="checking_for_updates">Đang kiểm tra cập nhật…</string>
 
     <!-- Cross-Platform Links -->
-    <string name="platforms_section_title">Cũng có sẵn trên</string>
-    <string name="platforms_section_subtitle">Truy cập Cadence trên Web hoặc Windows PC, hoặc xem dự án Android trên GitHub.</string>
-    <string name="platform_web_title">Ứng dụng Web</string>
-    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
-    <string name="platform_web_cd">Mở ứng dụng Web Cadence</string>
-    <string name="platform_windows_title">Phiên bản Windows</string>
-    <string name="platform_windows_subtitle">borisli713.github.io/Cadence-PC</string>
-    <string name="platform_windows_cd">Mở phiên bản Windows của Cadence</string>
-    <string name="platform_github_title">Dự án GitHub</string>
-    <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
-    <string name="platform_github_cd">Mở Cadence Mobile trên GitHub</string>
+    <string name="platforms_section_title">Liên kết Cadence</string>
+    <string name="platforms_section_subtitle">Truy cập Trang chủ, xem các phiên bản khác hoặc liên hệ hỗ trợ.</string>
+    <string name="platform_home_title">Trang chủ</string>
+    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_cd">Mở Trang chủ Cadence</string>
+    <string name="platform_other_versions_title">Phiên bản khác</string>
+    <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
+    <string name="platform_other_versions_cd">Xem các phiên bản khác của Cadence</string>
     <string name="platform_support_title">Trung tâm hỗ trợ</string>
     <string name="platform_support_subtitle">support.ngnltet.org</string>
     <string name="platform_support_cd">Mở hỗ trợ Cadence</string>

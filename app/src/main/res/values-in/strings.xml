@@ -154,17 +154,14 @@
     <string name="checking_for_updates">Memeriksa Pembaruan…</string>
 
     <!-- Cross-Platform Links -->
-    <string name="platforms_section_title">Juga Tersedia Di</string>
-    <string name="platforms_section_subtitle">Akses Cadence di Web atau Windows PC, atau lihat proyek Android di GitHub.</string>
-    <string name="platform_web_title">Aplikasi Web</string>
-    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
-    <string name="platform_web_cd">Buka Aplikasi Web Cadence</string>
-    <string name="platform_windows_title">Versi Windows</string>
-    <string name="platform_windows_subtitle">borisli713.github.io/Cadence-PC</string>
-    <string name="platform_windows_cd">Buka Cadence Versi Windows</string>
-    <string name="platform_github_title">Proyek GitHub</string>
-    <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
-    <string name="platform_github_cd">Buka Cadence Mobile di GitHub</string>
+    <string name="platforms_section_title">Tautan Cadence</string>
+    <string name="platforms_section_subtitle">Kunjungi Beranda, lihat versi lainnya, atau hubungi dukungan.</string>
+    <string name="platform_home_title">Beranda</string>
+    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_cd">Buka Beranda Cadence</string>
+    <string name="platform_other_versions_title">Versi lainnya</string>
+    <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
+    <string name="platform_other_versions_cd">Lihat versi Cadence lainnya</string>
     <string name="platform_support_title">Pusat Bantuan</string>
     <string name="platform_support_subtitle">support.ngnltet.org</string>
     <string name="platform_support_cd">Buka Bantuan Cadence</string>

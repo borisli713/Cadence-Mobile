@@ -154,17 +154,14 @@
     <string name="checking_for_updates">Suche nach Updates…</string>
 
     <!-- Cross-Platform Links -->
-    <string name="platforms_section_title">Auch verfügbar auf</string>
-    <string name="platforms_section_subtitle">Nutze Cadence im Web oder auf Windows PC oder besuche das Android-Projekt auf GitHub.</string>
-    <string name="platform_web_title">Web-App</string>
-    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
-    <string name="platform_web_cd">Cadence Web-App öffnen</string>
-    <string name="platform_windows_title">Windows-Version</string>
-    <string name="platform_windows_subtitle">borisli713.github.io/Cadence-PC</string>
-    <string name="platform_windows_cd">Cadence Windows-Version öffnen</string>
-    <string name="platform_github_title">GitHub-Projekt</string>
-    <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
-    <string name="platform_github_cd">Cadence Mobile auf GitHub öffnen</string>
+    <string name="platforms_section_title">Cadence-Links</string>
+    <string name="platforms_section_subtitle">Besuche die Startseite, entdecke andere Versionen oder kontaktiere den Support.</string>
+    <string name="platform_home_title">Startseite</string>
+    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_cd">Cadence Startseite öffnen</string>
+    <string name="platform_other_versions_title">Andere Versionen</string>
+    <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
+    <string name="platform_other_versions_cd">Andere Cadence-Versionen öffnen</string>
     <string name="platform_support_title">Support-Center</string>
     <string name="platform_support_subtitle">support.ngnltet.org</string>
     <string name="platform_support_cd">Cadence-Support öffnen</string>

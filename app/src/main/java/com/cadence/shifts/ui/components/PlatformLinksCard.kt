@@ -1,7 +1,6 @@
 package com.cadence.shifts.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material3.Icon
@@ -26,11 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,9 +40,8 @@ import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.util.AppUpdateChecker
 
 object CadenceExternalLinks {
-    const val WEB_APP_URL = "https://cadence-web.ngnltet.org/"
-    const val WINDOWS_APP_URL = "https://borisli713.github.io/Cadence-PC/"
-    const val GITHUB_PROJECT_URL = "https://github.com/borisli713/Cadence-Mobile"
+    const val HOME_PAGE_URL = "https://cadence-web.ngnltet.org/"
+    const val OTHER_VERSIONS_URL = "https://cadence.ngnltet.org/versions"
     const val SUPPORT_URL = "https://support.ngnltet.org/"
 }
 
@@ -97,16 +94,16 @@ private fun PlatformLinksBody(compact: Boolean) {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PlatformLinkButton(
-            title = stringResource(R.string.platform_web_title),
-            subtitle = stringResource(R.string.platform_web_subtitle),
-            contentDescriptionText = stringResource(R.string.platform_web_cd),
+            title = stringResource(R.string.platform_home_title),
+            subtitle = stringResource(R.string.platform_home_subtitle),
+            contentDescriptionText = stringResource(R.string.platform_home_cd),
             iconContainerColor = palette.infoBg,
             compact = compact,
-            testTagName = "platform_web_button",
-            onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.WEB_APP_URL) }
+            testTagName = "platform_home_button",
+            onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.HOME_PAGE_URL) }
         ) {
             Icon(
-                imageVector = Icons.Rounded.Language,
+                imageVector = Icons.Rounded.Home,
                 contentDescription = null,
                 tint = palette.infoFg,
                 modifier = Modifier.size(if (compact) 18.dp else 20.dp)
@@ -114,17 +111,18 @@ private fun PlatformLinksBody(compact: Boolean) {
         }
 
         PlatformLinkButton(
-            title = stringResource(R.string.platform_windows_title),
-            subtitle = stringResource(R.string.platform_windows_subtitle),
-            contentDescriptionText = stringResource(R.string.platform_windows_cd),
-            iconContainerColor = palette.infoBg,
+            title = stringResource(R.string.platform_other_versions_title),
+            subtitle = stringResource(R.string.platform_other_versions_subtitle),
+            contentDescriptionText = stringResource(R.string.platform_other_versions_cd),
+            iconContainerColor = palette.indigoBg,
             compact = compact,
-            testTagName = "platform_windows_button",
-            onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.WINDOWS_APP_URL) }
+            testTagName = "platform_other_versions_button",
+            onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.OTHER_VERSIONS_URL) }
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_windows_logo),
+            Icon(
+                imageVector = Icons.Rounded.Devices,
                 contentDescription = null,
+                tint = palette.indigoFg,
                 modifier = Modifier.size(if (compact) 18.dp else 20.dp)
             )
         }
@@ -142,23 +140,6 @@ private fun PlatformLinksBody(compact: Boolean) {
                 imageVector = Icons.Rounded.SupportAgent,
                 contentDescription = null,
                 tint = palette.successFg,
-                modifier = Modifier.size(if (compact) 18.dp else 20.dp)
-            )
-        }
-
-        PlatformLinkButton(
-            title = stringResource(R.string.platform_github_title),
-            subtitle = stringResource(R.string.platform_github_subtitle),
-            contentDescriptionText = stringResource(R.string.platform_github_cd),
-            iconContainerColor = palette.surfaceMuted,
-            compact = compact,
-            testTagName = "platform_github_button",
-            onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.GITHUB_PROJECT_URL) }
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_github_logo),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(palette.textPrimary),
                 modifier = Modifier.size(if (compact) 18.dp else 20.dp)
             )
         }

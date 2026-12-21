@@ -154,17 +154,14 @@
     <string name="checking_for_updates">アップデートを確認中…</string>
 
     <!-- Cross-Platform Links -->
-    <string name="platforms_section_title">その他の対応プラットフォーム</string>
-    <string name="platforms_section_subtitle">Web版・Windows PC版での利用や、GitHubでAndroidプロジェクトを確認できます。</string>
-    <string name="platform_web_title">Webアプリ</string>
-    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
-    <string name="platform_web_cd">Cadence Webアプリを開く</string>
-    <string name="platform_windows_title">Windows版</string>
-    <string name="platform_windows_subtitle">borisli713.github.io/Cadence-PC</string>
-    <string name="platform_windows_cd">Cadence Windows版を開く</string>
-    <string name="platform_github_title">GitHubプロジェクト</string>
-    <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
-    <string name="platform_github_cd">GitHubでCadence Mobileを開く</string>
+    <string name="platforms_section_title">Cadence リンク</string>
+    <string name="platforms_section_subtitle">ホームページや他のバージョン、サポートページへアクセスできます。</string>
+    <string name="platform_home_title">ホームページ</string>
+    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_cd">Cadence ホームページを開く</string>
+    <string name="platform_other_versions_title">その他のバージョン</string>
+    <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
+    <string name="platform_other_versions_cd">Cadence の他のバージョンを見る</string>
     <string name="platform_support_title">サポートセンター</string>
     <string name="platform_support_subtitle">support.ngnltet.org</string>
     <string name="platform_support_cd">Cadenceサポートを開く</string>

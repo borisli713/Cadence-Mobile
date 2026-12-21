@@ -154,17 +154,14 @@
     <string name="checking_for_updates">กำลังตรวจสอบอัปเดต…</string>
 
     <!-- Cross-Platform Links -->
-    <string name="platforms_section_title">ใช้งานได้บนแพลตฟอร์มอื่นด้วย</string>
-    <string name="platforms_section_subtitle">เข้าถึง Cadence บนเว็บหรือ Windows PC หรือดูโปรเจกต์ Android บน GitHub</string>
-    <string name="platform_web_title">เว็บแอป</string>
-    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
-    <string name="platform_web_cd">เปิดเว็บแอป Cadence</string>
-    <string name="platform_windows_title">เวอร์ชัน Windows</string>
-    <string name="platform_windows_subtitle">borisli713.github.io/Cadence-PC</string>
-    <string name="platform_windows_cd">เปิด Cadence เวอร์ชัน Windows</string>
-    <string name="platform_github_title">โปรเจกต์ GitHub</string>
-    <string name="platform_github_subtitle">github.com/borisli713/Cadence-Mobile</string>
-    <string name="platform_github_cd">เปิด Cadence Mobile บน GitHub</string>
+    <string name="platforms_section_title">ลิงก์ของ Cadence</string>
+    <string name="platforms_section_subtitle">ไปยังหน้าแรก ดูเวอร์ชันอื่น หรือติดต่อฝ่ายสนับสนุน</string>
+    <string name="platform_home_title">หน้าแรก</string>
+    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_cd">เปิดหน้าแรก Cadence</string>
+    <string name="platform_other_versions_title">เวอร์ชันอื่น</string>
+    <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
+    <string name="platform_other_versions_cd">ดูเวอร์ชันอื่นของ Cadence</string>
     <string name="platform_support_title">ศูนย์ช่วยเหลือ</string>
     <string name="platform_support_subtitle">support.ngnltet.org</string>
     <string name="platform_support_cd">เปิดศูนย์ช่วยเหลือ Cadence</string>
