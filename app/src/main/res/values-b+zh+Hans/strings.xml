@@ -155,10 +155,13 @@
 
     <!-- Cross-Platform Links -->
     <string name="platforms_section_title">Cadence 链接</string>
-    <string name="platforms_section_subtitle">访问主页、浏览其他版本或获取支持。</string>
+    <string name="platforms_section_subtitle">访问主页、打开网页版应用、浏览其他版本或获取支持。</string>
     <string name="platform_home_title">主页</string>
-    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_subtitle">cadence.ngnltet.org</string>
     <string name="platform_home_cd">打开 Cadence 主页</string>
+    <string name="platform_web_title">网页版应用</string>
+    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_web_cd">打开 Cadence 网页版应用</string>
     <string name="platform_other_versions_title">其他版本</string>
     <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
     <string name="platform_other_versions_cd">浏览 Cadence 其他版本</string>

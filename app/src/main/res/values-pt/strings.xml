@@ -155,10 +155,13 @@
 
     <!-- Cross-Platform Links -->
     <string name="platforms_section_title">Links do Cadence</string>
-    <string name="platforms_section_subtitle">Visite a página inicial, veja outras versões ou fale com o suporte.</string>
+    <string name="platforms_section_subtitle">Visite a página inicial, abra o aplicativo Web, veja outras versões ou fale com o suporte.</string>
     <string name="platform_home_title">Página inicial</string>
-    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_subtitle">cadence.ngnltet.org</string>
     <string name="platform_home_cd">Abrir página inicial do Cadence</string>
+    <string name="platform_web_title">Aplicativo Web</string>
+    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_web_cd">Abrir aplicativo Web do Cadence</string>
     <string name="platform_other_versions_title">Outras versões</string>
     <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
     <string name="platform_other_versions_cd">Ver outras versões do Cadence</string>

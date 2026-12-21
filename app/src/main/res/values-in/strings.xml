@@ -155,10 +155,13 @@
 
     <!-- Cross-Platform Links -->
     <string name="platforms_section_title">Tautan Cadence</string>
-    <string name="platforms_section_subtitle">Kunjungi Beranda, lihat versi lainnya, atau hubungi dukungan.</string>
+    <string name="platforms_section_subtitle">Kunjungi Beranda, buka Aplikasi Web, lihat versi lainnya, atau hubungi dukungan.</string>
     <string name="platform_home_title">Beranda</string>
-    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_subtitle">cadence.ngnltet.org</string>
     <string name="platform_home_cd">Buka Beranda Cadence</string>
+    <string name="platform_web_title">Aplikasi Web</string>
+    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_web_cd">Buka Aplikasi Web Cadence</string>
     <string name="platform_other_versions_title">Versi lainnya</string>
     <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
     <string name="platform_other_versions_cd">Lihat versi Cadence lainnya</string>

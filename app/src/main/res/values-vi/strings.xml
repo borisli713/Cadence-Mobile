@@ -155,10 +155,13 @@
 
     <!-- Cross-Platform Links -->
     <string name="platforms_section_title">Liên kết Cadence</string>
-    <string name="platforms_section_subtitle">Truy cập Trang chủ, xem các phiên bản khác hoặc liên hệ hỗ trợ.</string>
+    <string name="platforms_section_subtitle">Truy cập Trang chủ, mở ứng dụng Web, xem các phiên bản khác hoặc liên hệ hỗ trợ.</string>
     <string name="platform_home_title">Trang chủ</string>
-    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_subtitle">cadence.ngnltet.org</string>
     <string name="platform_home_cd">Mở Trang chủ Cadence</string>
+    <string name="platform_web_title">Ứng dụng Web</string>
+    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_web_cd">Mở ứng dụng Web Cadence</string>
     <string name="platform_other_versions_title">Phiên bản khác</string>
     <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
     <string name="platform_other_versions_cd">Xem các phiên bản khác của Cadence</string>

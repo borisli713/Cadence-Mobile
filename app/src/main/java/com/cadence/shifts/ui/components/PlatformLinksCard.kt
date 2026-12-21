@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material3.Icon
@@ -40,7 +41,8 @@ import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.util.AppUpdateChecker
 
 object CadenceExternalLinks {
-    const val HOME_PAGE_URL = "https://cadence-web.ngnltet.org/"
+    const val HOME_PAGE_URL = "https://cadence.ngnltet.org/"
+    const val WEB_APP_URL = "https://cadence-web.ngnltet.org/"
     const val OTHER_VERSIONS_URL = "https://cadence.ngnltet.org/versions"
     const val SUPPORT_URL = "https://support.ngnltet.org/"
 }
@@ -106,6 +108,23 @@ private fun PlatformLinksBody(compact: Boolean) {
                 imageVector = Icons.Rounded.Home,
                 contentDescription = null,
                 tint = palette.infoFg,
+                modifier = Modifier.size(if (compact) 18.dp else 20.dp)
+            )
+        }
+
+        PlatformLinkButton(
+            title = stringResource(R.string.platform_web_title),
+            subtitle = stringResource(R.string.platform_web_subtitle),
+            contentDescriptionText = stringResource(R.string.platform_web_cd),
+            iconContainerColor = palette.cyanBg,
+            compact = compact,
+            testTagName = "platform_web_button",
+            onClick = { AppUpdateChecker.openUrl(context, CadenceExternalLinks.WEB_APP_URL) }
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Language,
+                contentDescription = null,
+                tint = palette.cyanFg,
                 modifier = Modifier.size(if (compact) 18.dp else 20.dp)
             )
         }

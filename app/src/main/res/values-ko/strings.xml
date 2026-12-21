@@ -155,10 +155,13 @@
 
     <!-- Cross-Platform Links -->
     <string name="platforms_section_title">Cadence 링크</string>
-    <string name="platforms_section_subtitle">홈페이지 방문, 다른 버전 보기 또는 지원 센터를 이용할 수 있습니다.</string>
+    <string name="platforms_section_subtitle">홈페이지 방문, 웹 앱 열기, 다른 버전 보기 또는 지원 센터를 이용할 수 있습니다.</string>
     <string name="platform_home_title">홈페이지</string>
-    <string name="platform_home_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_home_subtitle">cadence.ngnltet.org</string>
     <string name="platform_home_cd">Cadence 홈페이지 열기</string>
+    <string name="platform_web_title">웹 앱</string>
+    <string name="platform_web_subtitle">cadence-web.ngnltet.org</string>
+    <string name="platform_web_cd">Cadence 웹 앱 열기</string>
     <string name="platform_other_versions_title">다른 버전</string>
     <string name="platform_other_versions_subtitle">cadence.ngnltet.org/versions</string>
     <string name="platform_other_versions_cd">Cadence 다른 버전 보기</string>
