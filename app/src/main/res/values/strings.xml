@@ -597,4 +597,14 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_dark_subtitle">Low-glare midnight palette</string>
     <string name="seasonal_greeting">Merry Christmas</string>
+    <string name="seasonal_new_year_greeting">Happy New Year</string>
+    <string name="seasonal_settings_label">Seasonal Effects</string>
+    <string name="seasonal_picker_title">Seasonal Effects</string>
+    <string name="seasonal_picker_subtitle">Choose whether to show Christmas or New Year visuals across the app and widget.</string>
+    <string name="seasonal_mode_off">Off</string>
+    <string name="seasonal_mode_off_subtitle">Clean standard appearance</string>
+    <string name="seasonal_mode_christmas">Christmas</string>
+    <string name="seasonal_mode_christmas_subtitle">Snowfall, lights, and festive accents</string>
+    <string name="seasonal_mode_new_year">New Year</string>
+    <string name="seasonal_mode_new_year_subtitle">Sparkles, stars, and golden accents</string>
 </resources>

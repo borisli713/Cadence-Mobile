@@ -72,10 +72,10 @@ import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceCard
 import com.cadence.shifts.ui.components.CadenceExternalLinks
 import com.cadence.shifts.ui.components.EmptyStatePanel
-import com.cadence.shifts.ui.components.HeroOrnamentCluster
 import com.cadence.shifts.ui.components.KpiTile
 import com.cadence.shifts.ui.components.PlatformLinksCard
 import com.cadence.shifts.ui.components.SeasonalGreetingPill
+import com.cadence.shifts.ui.components.SeasonalHeroOrnaments
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.components.rememberPressScale
@@ -88,11 +88,14 @@ import com.cadence.shifts.ui.theme.FestiveCrimson
 import com.cadence.shifts.ui.theme.FestivePine
 import com.cadence.shifts.ui.theme.HeroMidnightMid
 import com.cadence.shifts.ui.theme.HeroMidnightStart
+import com.cadence.shifts.ui.theme.NewYearGold
+import com.cadence.shifts.ui.theme.NewYearIndigo
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.ui.viewmodel.WorkspaceUiData
 import com.cadence.shifts.util.AppUpdateChecker
-import com.cadence.shifts.util.rememberSeasonalActive
+import com.cadence.shifts.util.SeasonalThemeMode
+import com.cadence.shifts.util.rememberSeasonalMode
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.max
@@ -114,7 +117,7 @@ fun OverviewScreen(
 ) {
     val context = LocalContext.current
     val palette = MaterialTheme.cadenceColors
-    val isSeasonal = rememberSeasonalActive()
+    val seasonalMode = rememberSeasonalMode()
     var selectedChangeShift by remember { mutableStateOf<Shift?>(null) }
     LaunchedEffect(openChangeModalInitially, data.shifts) {
         if (openChangeModalInitially) {
@@ -179,10 +182,20 @@ fun OverviewScreen(
                                 )
                         ) {
                             Canvas(modifier = Modifier.matchParentSize()) {
+                                val topGlow = when (seasonalMode) {
+                                    SeasonalThemeMode.CHRISTMAS -> FestiveCrimson
+                                    SeasonalThemeMode.NEW_YEAR -> NewYearGold
+                                    SeasonalThemeMode.OFF -> Cyan500
+                                }
+                                val bottomGlow = when (seasonalMode) {
+                                    SeasonalThemeMode.CHRISTMAS -> FestivePine
+                                    SeasonalThemeMode.NEW_YEAR -> NewYearIndigo
+                                    SeasonalThemeMode.OFF -> Blue500
+                                }
                                 drawCircle(
                                     brush = Brush.radialGradient(
                                         colors = listOf(
-                                            (if (isSeasonal) FestiveCrimson else Cyan500).copy(alpha = 0.24f),
+                                            topGlow.copy(alpha = 0.24f),
                                             Color.Transparent
                                         ),
                                         center = Offset(size.width * 0.92f, size.height * 0.18f),
@@ -194,7 +207,7 @@ fun OverviewScreen(
                                 drawCircle(
                                     brush = Brush.radialGradient(
                                         colors = listOf(
-                                            (if (isSeasonal) FestivePine else Blue500).copy(alpha = 0.26f),
+                                            bottomGlow.copy(alpha = 0.26f),
                                             Color.Transparent
                                         ),
                                         center = Offset(size.width * 0.15f, size.height * 0.95f),
@@ -205,9 +218,10 @@ fun OverviewScreen(
                                 )
                             }
 
-                            if (isSeasonal) {
-                                HeroOrnamentCluster(modifier = Modifier.matchParentSize())
-                            }
+                            SeasonalHeroOrnaments(
+                                mode = seasonalMode,
+                                modifier = Modifier.matchParentSize()
+                            )
 
                             Column(
                                 modifier = Modifier
@@ -224,8 +238,8 @@ fun OverviewScreen(
                                         modifier = Modifier.weight(1f),
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        if (isSeasonal) {
-                                            SeasonalGreetingPill(onDarkSurface = true)
+                                        if (seasonalMode != SeasonalThemeMode.OFF) {
+                                            SeasonalGreetingPill(mode = seasonalMode, onDarkSurface = true)
                                             Spacer(modifier = Modifier.height(2.dp))
                                         }
                                         Text(

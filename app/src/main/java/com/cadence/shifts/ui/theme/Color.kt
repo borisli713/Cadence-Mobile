@@ -91,4 +91,11 @@ val FestiveWireLight = Color(0xFF94A3B8)
 val FestiveWireDark = Color(0xFF475569)
 val FestiveCrimsonDarkBg = Color(0xFF450A0A)
 val FestiveCrimsonLightBg = Color(0xFFFEE2E2)
+val NewYearGold = Color(0xFFD97706)
+val NewYearChampagne = Color(0xFFFDE68A)
+val NewYearGoldDarkBg = Color(0xFF3F2B07)
+val NewYearGoldLightBg = Color(0xFFFEF3C7)
+val NewYearIndigo = Color(0xFF6366F1)
+val NewYearSparkleCyan = Color(0xFF67E8F9)
+
 

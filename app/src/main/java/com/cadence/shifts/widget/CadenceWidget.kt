@@ -82,6 +82,10 @@ import com.cadence.shifts.ui.theme.FestiveCrimsonBright
 import com.cadence.shifts.ui.theme.FestiveCrimsonDarkBg
 import com.cadence.shifts.ui.theme.FestiveCrimsonLightBg
 import com.cadence.shifts.ui.theme.FestiveGoldBright
+import com.cadence.shifts.ui.theme.NewYearChampagne
+import com.cadence.shifts.ui.theme.NewYearGold
+import com.cadence.shifts.ui.theme.NewYearGoldDarkBg
+import com.cadence.shifts.ui.theme.NewYearGoldLightBg
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Rose100
 import com.cadence.shifts.ui.theme.Rose300
@@ -102,6 +106,7 @@ import com.cadence.shifts.util.AppThemeMode
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
 import com.cadence.shifts.util.SeasonalHelper
+import com.cadence.shifts.util.SeasonalThemeMode
 import com.cadence.shifts.util.ThemeHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -321,7 +326,7 @@ private fun WidgetHeaderBar(
     languageTag: String
 ) {
     val openOverview = openTabAction(context, "overview")
-    val isSeasonal = SeasonalHelper.isActive()
+    val seasonalMode = SeasonalHelper.getSelectedMode(context)
     Row(
         modifier = GlanceModifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -336,10 +341,10 @@ private fun WidgetHeaderBar(
                 modifier = GlanceModifier
                     .size(if (isCompact) 24.dp else 28.dp)
                     .background(
-                        if (isSeasonal) {
-                            themeColor(themeMode, FestiveCrimson, FestiveCrimsonBright)
-                        } else {
-                            themeColor(themeMode, Blue700, Blue500)
+                        when (seasonalMode) {
+                            SeasonalThemeMode.CHRISTMAS -> themeColor(themeMode, FestiveCrimson, FestiveCrimsonBright)
+                            SeasonalThemeMode.NEW_YEAR -> themeColor(themeMode, NewYearGold, FestiveGoldBright)
+                            SeasonalThemeMode.OFF -> themeColor(themeMode, Blue700, Blue500)
                         }
                     )
                     .cornerRadius(8.dp),
@@ -379,17 +384,30 @@ private fun WidgetHeaderBar(
             }
         }
 
-        if (isSeasonal && !isCompact && snapshot.conflictCount == 0) {
+        if (seasonalMode != SeasonalThemeMode.OFF && !isCompact && snapshot.conflictCount == 0) {
+            val isNewYear = seasonalMode == SeasonalThemeMode.NEW_YEAR
             Box(
                 modifier = GlanceModifier
-                    .background(themeColor(themeMode, FestiveCrimsonLightBg, FestiveCrimsonDarkBg))
+                    .background(
+                        if (isNewYear) {
+                            themeColor(themeMode, NewYearGoldLightBg, NewYearGoldDarkBg)
+                        } else {
+                            themeColor(themeMode, FestiveCrimsonLightBg, FestiveCrimsonDarkBg)
+                        }
+                    )
                     .cornerRadius(8.dp)
                     .padding(horizontal = 7.dp, vertical = 3.dp)
             ) {
                 Text(
-                    text = loc.getString(R.string.seasonal_greeting),
+                    text = loc.getString(
+                        if (isNewYear) R.string.seasonal_new_year_greeting else R.string.seasonal_greeting
+                    ),
                     style = TextStyle(
-                        color = themeColor(themeMode, FestiveCrimson, FestiveGoldBright),
+                        color = if (isNewYear) {
+                            themeColor(themeMode, NewYearGold, NewYearChampagne)
+                        } else {
+                            themeColor(themeMode, FestiveCrimson, FestiveGoldBright)
+                        },
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     ),

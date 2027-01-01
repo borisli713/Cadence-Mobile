@@ -597,4 +597,14 @@
     <string name="theme_dark">深色</string>
     <string name="theme_dark_subtitle">柔和低眩光的夜間介面</string>
     <string name="seasonal_greeting">聖誕快樂</string>
+    <string name="seasonal_new_year_greeting">新年快樂</string>
+    <string name="seasonal_settings_label">節日效果</string>
+    <string name="seasonal_picker_title">節日效果</string>
+    <string name="seasonal_picker_subtitle">選擇是否在應用程式和小工具中顯示聖誕節或新年裝飾效果。</string>
+    <string name="seasonal_mode_off">關閉</string>
+    <string name="seasonal_mode_off_subtitle">簡潔的標準外觀</string>
+    <string name="seasonal_mode_christmas">聖誕節</string>
+    <string name="seasonal_mode_christmas_subtitle">飄雪、彩燈與節日裝飾</string>
+    <string name="seasonal_mode_new_year">新年</string>
+    <string name="seasonal_mode_new_year_subtitle">星光、閃爍粒子與金色點綴</string>
 </resources>

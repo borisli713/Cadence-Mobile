@@ -135,11 +135,13 @@ import com.cadence.shifts.ui.components.BadgeTone
 import com.cadence.shifts.ui.components.CadenceAmbientBackground
 import com.cadence.shifts.ui.components.CadenceAppRevealContainer
 import com.cadence.shifts.ui.components.CadenceCard
-import com.cadence.shifts.ui.components.FestiveHatAccent
-import com.cadence.shifts.ui.components.HolidayStringLightsStrip
 import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSettingsRow
 import com.cadence.shifts.ui.components.PlatformLinksCard
+import com.cadence.shifts.ui.components.SeasonalGarlandStrip
+import com.cadence.shifts.ui.components.SeasonalLogoAccent
+import com.cadence.shifts.ui.components.SeasonalPickerDialog
+import com.cadence.shifts.ui.components.SeasonalSettingsRow
 import com.cadence.shifts.ui.components.StatusPill
 import com.cadence.shifts.ui.components.ThemePickerDialog
 import com.cadence.shifts.ui.components.ThemeSettingsRow
@@ -169,9 +171,10 @@ import com.cadence.shifts.util.GoogleAuthHelper
 import com.cadence.shifts.util.InstallSource
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
+import com.cadence.shifts.util.SeasonalHelper
 import com.cadence.shifts.util.ThemeHelper
 import com.cadence.shifts.util.UpdateCheckResult
-import com.cadence.shifts.util.rememberSeasonalActive
+import com.cadence.shifts.util.rememberSeasonalMode
 import com.cadence.shifts.widget.CadenceWidgetUpdater
 import com.cadence.shifts.widget.WidgetPinHelper
 import com.cadence.shifts.widget.WidgetSnapshotStore
@@ -519,7 +522,7 @@ private fun WorkspaceRoot(
     }
 
     val palette = MaterialTheme.cadenceColors
-    val isSeasonal = rememberSeasonalActive()
+    val seasonalMode = rememberSeasonalMode()
     when (val pState = profileState) {
         ProfileUiState.Loading -> {
             val infiniteTransition = rememberInfiniteTransition(label = "workspace_loading_pulse")
@@ -650,14 +653,13 @@ private fun WorkspaceRoot(
                                                         modifier = Modifier.size(18.dp)
                                                     )
                                                 }
-                                                if (isSeasonal) {
-                                                    FestiveHatAccent(
-                                                        size = 22.dp,
-                                                        modifier = Modifier
-                                                            .align(Alignment.TopEnd)
-                                                            .offset(x = 7.dp, y = (-9).dp)
-                                                    )
-                                                }
+                                                SeasonalLogoAccent(
+                                                    mode = seasonalMode,
+                                                    size = 22.dp,
+                                                    modifier = Modifier
+                                                        .align(Alignment.TopEnd)
+                                                        .offset(x = 7.dp, y = (-9).dp)
+                                                )
                                             }
                                             Column {
                                                 Text(
@@ -749,12 +751,11 @@ private fun WorkspaceRoot(
                                     }
                                 )
                                 HorizontalDivider(thickness = 1.dp, color = palette.hairline)
-                                if (isSeasonal) {
-                                    HolidayStringLightsStrip(
-                                        height = 16.dp,
-                                        bulbCount = if (useRail) 18 else 10
-                                    )
-                                }
+                                SeasonalGarlandStrip(
+                                    mode = seasonalMode,
+                                    height = 16.dp,
+                                    count = if (useRail) 18 else 10
+                                )
                             }
                         }
                     },
@@ -1257,6 +1258,7 @@ private fun ProfileSettingsDialog(
     var pushEnabled by remember { mutableStateOf(data.profile.pushNotificationsEnabled) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showSeasonalDialog by remember { mutableStateOf(false) }
 
     val roleLabel = if (data.isManager) {
         stringResource(R.string.role_manager)
@@ -1366,6 +1368,7 @@ private fun ProfileSettingsDialog(
 
                 ThemeSettingsRow(onClick = { showThemeDialog = true })
                 LanguageSettingsRow(onClick = { showLanguageDialog = true })
+                SeasonalSettingsRow(onClick = { showSeasonalDialog = true })
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
@@ -1512,6 +1515,16 @@ private fun ProfileSettingsDialog(
                 showLanguageDialog = false
                 onDismiss()
                 LocaleHelper.setAppLanguage(context, option.tag)
+            }
+        )
+    }
+
+    if (showSeasonalDialog) {
+        SeasonalPickerDialog(
+            onDismiss = { showSeasonalDialog = false },
+            onModeSelected = { mode ->
+                showSeasonalDialog = false
+                SeasonalHelper.setMode(context, mode)
             }
         )
     }

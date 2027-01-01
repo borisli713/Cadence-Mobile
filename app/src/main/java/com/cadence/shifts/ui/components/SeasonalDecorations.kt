@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -51,8 +52,12 @@ import com.cadence.shifts.ui.theme.FestiveIce
 import com.cadence.shifts.ui.theme.FestivePineBright
 import com.cadence.shifts.ui.theme.FestiveWireDark
 import com.cadence.shifts.ui.theme.FestiveWireLight
+import com.cadence.shifts.ui.theme.NewYearChampagne
+import com.cadence.shifts.ui.theme.NewYearGold
+import com.cadence.shifts.ui.theme.NewYearIndigo
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.cadenceColors
+import com.cadence.shifts.util.SeasonalThemeMode
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -362,20 +367,34 @@ private fun DrawScope.drawHangingBauble(
 @Composable
 fun SeasonalGreetingPill(
     modifier: Modifier = Modifier,
+    mode: SeasonalThemeMode = SeasonalThemeMode.CHRISTMAS,
     onDarkSurface: Boolean = true
 ) {
-    val bgColor = if (onDarkSurface) {
-        FestiveCrimson.copy(alpha = 0.32f)
+    if (mode == SeasonalThemeMode.OFF) return
+
+    val isNewYear = mode == SeasonalThemeMode.NEW_YEAR
+    val bgColor = if (isNewYear) {
+        if (onDarkSurface) NewYearIndigo.copy(alpha = 0.36f) else NewYearGold.copy(alpha = 0.14f)
     } else {
-        FestiveCrimson.copy(alpha = 0.12f)
+        if (onDarkSurface) FestiveCrimson.copy(alpha = 0.32f) else FestiveCrimson.copy(alpha = 0.12f)
     }
-    val borderColor = if (onDarkSurface) {
-        FestiveGoldBright.copy(alpha = 0.48f)
+    val borderColor = if (isNewYear) {
+        if (onDarkSurface) NewYearChampagne.copy(alpha = 0.55f) else NewYearGold.copy(alpha = 0.38f)
     } else {
-        FestiveCrimson.copy(alpha = 0.28f)
+        if (onDarkSurface) FestiveGoldBright.copy(alpha = 0.48f) else FestiveCrimson.copy(alpha = 0.28f)
     }
-    val textColor = if (onDarkSurface) FestiveGoldBright else FestiveCrimsonDeep
-    val iconTint = if (onDarkSurface) FestiveCrimsonSoft else FestiveCrimson
+    val textColor = if (isNewYear) {
+        if (onDarkSurface) NewYearChampagne else NewYearGold
+    } else {
+        if (onDarkSurface) FestiveGoldBright else FestiveCrimsonDeep
+    }
+    val iconTint = if (isNewYear) {
+        if (onDarkSurface) FestiveGoldBright else NewYearIndigo
+    } else {
+        if (onDarkSurface) FestiveCrimsonSoft else FestiveCrimson
+    }
+    val icon = if (isNewYear) Icons.Rounded.AutoAwesome else Icons.Rounded.AcUnit
+    val labelRes = if (isNewYear) R.string.seasonal_new_year_greeting else R.string.seasonal_greeting
 
     Surface(
         color = bgColor,
@@ -389,13 +408,13 @@ fun SeasonalGreetingPill(
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Icon(
-                imageVector = Icons.Rounded.AcUnit,
+                imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
                 modifier = Modifier.size(13.dp)
             )
             Text(
-                text = stringResource(R.string.seasonal_greeting),
+                text = stringResource(labelRes),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = textColor,
@@ -404,3 +423,68 @@ fun SeasonalGreetingPill(
         }
     }
 }
+
+@Composable
+fun SeasonalBackdropOverlay(
+    mode: SeasonalThemeMode,
+    modifier: Modifier = Modifier,
+    count: Int = 28,
+    onDarkSurface: Boolean = MaterialTheme.cadenceColors.isDark,
+    alphaScale: Float = 1f
+) {
+    when (mode) {
+        SeasonalThemeMode.CHRISTMAS -> SnowfallOverlay(
+            modifier = modifier,
+            flakeCount = count,
+            onDarkSurface = onDarkSurface,
+            alphaScale = alphaScale
+        )
+        SeasonalThemeMode.NEW_YEAR -> NewYearSparkleOverlay(
+            modifier = modifier,
+            particleCount = count,
+            onDarkSurface = onDarkSurface,
+            alphaScale = alphaScale
+        )
+        SeasonalThemeMode.OFF -> Unit
+    }
+}
+
+@Composable
+fun SeasonalGarlandStrip(
+    mode: SeasonalThemeMode,
+    modifier: Modifier = Modifier,
+    height: Dp = 16.dp,
+    count: Int = 10
+) {
+    when (mode) {
+        SeasonalThemeMode.CHRISTMAS -> HolidayStringLightsStrip(modifier = modifier, height = height, bulbCount = count)
+        SeasonalThemeMode.NEW_YEAR -> NewYearGarlandStrip(modifier = modifier, height = height, starCount = count)
+        SeasonalThemeMode.OFF -> Unit
+    }
+}
+
+@Composable
+fun SeasonalLogoAccent(
+    mode: SeasonalThemeMode,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp
+) {
+    when (mode) {
+        SeasonalThemeMode.CHRISTMAS -> FestiveHatAccent(modifier = modifier, size = size)
+        SeasonalThemeMode.NEW_YEAR -> NewYearBadgeAccent(modifier = modifier, size = size)
+        SeasonalThemeMode.OFF -> Unit
+    }
+}
+
+@Composable
+fun SeasonalHeroOrnaments(
+    mode: SeasonalThemeMode,
+    modifier: Modifier = Modifier
+) {
+    when (mode) {
+        SeasonalThemeMode.CHRISTMAS -> HeroOrnamentCluster(modifier = modifier)
+        SeasonalThemeMode.NEW_YEAR -> NewYearHeroOrnaments(modifier = modifier)
+        SeasonalThemeMode.OFF -> Unit
+    }
+}
+

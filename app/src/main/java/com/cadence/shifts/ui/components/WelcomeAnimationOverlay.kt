@@ -63,9 +63,14 @@ import com.cadence.shifts.ui.theme.HeroIndigoEnd
 import com.cadence.shifts.ui.theme.HeroMidnightMid
 import com.cadence.shifts.ui.theme.HeroMidnightStart
 import com.cadence.shifts.ui.theme.Indigo600
+import com.cadence.shifts.ui.theme.NewYearChampagne
+import com.cadence.shifts.ui.theme.NewYearGold
+import com.cadence.shifts.ui.theme.NewYearIndigo
+import com.cadence.shifts.ui.theme.NewYearSparkleCyan
 import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.Slate200
-import com.cadence.shifts.util.rememberSeasonalActive
+import com.cadence.shifts.util.SeasonalThemeMode
+import com.cadence.shifts.util.rememberSeasonalMode
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -215,7 +220,7 @@ private fun WelcomeCurvedOverlay(
     }
     val textSlidePx = with(LocalDensity.current) { 22.dp.toPx() }
     val overlayLiftPx = with(LocalDensity.current) { 18.dp.toPx() }
-    val isSeasonal = rememberSeasonalActive()
+    val seasonalMode = rememberSeasonalMode()
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
@@ -243,10 +248,20 @@ private fun WelcomeCurvedOverlay(
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            val topGlow = when (seasonalMode) {
+                SeasonalThemeMode.CHRISTMAS -> FestiveCrimson
+                SeasonalThemeMode.NEW_YEAR -> NewYearGold
+                SeasonalThemeMode.OFF -> Blue500
+            }
+            val bottomGlow = when (seasonalMode) {
+                SeasonalThemeMode.CHRISTMAS -> FestivePine
+                SeasonalThemeMode.NEW_YEAR -> NewYearIndigo
+                SeasonalThemeMode.OFF -> Indigo600
+            }
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        (if (isSeasonal) FestiveCrimson else Blue500).copy(alpha = 0.28f),
+                        topGlow.copy(alpha = 0.28f),
                         Color.Transparent
                     ),
                     center = Offset(size.width * 0.82f, size.height * 0.18f),
@@ -258,7 +273,7 @@ private fun WelcomeCurvedOverlay(
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        (if (isSeasonal) FestivePine else Indigo600).copy(alpha = 0.28f),
+                        bottomGlow.copy(alpha = 0.28f),
                         Color.Transparent
                     ),
                     center = Offset(size.width * 0.18f, size.height * 0.82f),
@@ -269,14 +284,13 @@ private fun WelcomeCurvedOverlay(
             )
         }
 
-        if (isSeasonal) {
-            SnowfallOverlay(
-                modifier = Modifier.fillMaxSize(),
-                flakeCount = 36,
-                onDarkSurface = true,
-                alphaScale = 0.85f
-            )
-        }
+        SeasonalBackdropOverlay(
+            mode = seasonalMode,
+            modifier = Modifier.fillMaxSize(),
+            count = 36,
+            onDarkSurface = true,
+            alphaScale = 0.85f
+        )
 
         Column(
             modifier = Modifier.padding(horizontal = 32.dp),
@@ -298,10 +312,10 @@ private fun WelcomeCurvedOverlay(
                     val arcPadding = 10.dp.toPx()
                     drawArc(
                         brush = Brush.sweepGradient(
-                            colors = if (isSeasonal) {
-                                listOf(FestiveGoldBright, FestiveCrimsonBright, Cyan50, FestiveGoldBright)
-                            } else {
-                                listOf(Cyan50, Cyan500, Indigo600, Cyan50)
+                            colors = when (seasonalMode) {
+                                SeasonalThemeMode.CHRISTMAS -> listOf(FestiveGoldBright, FestiveCrimsonBright, Cyan50, FestiveGoldBright)
+                                SeasonalThemeMode.NEW_YEAR -> listOf(FestiveGoldBright, NewYearChampagne, NewYearSparkleCyan, FestiveGoldBright)
+                                SeasonalThemeMode.OFF -> listOf(Cyan50, Cyan500, Indigo600, Cyan50)
                             }
                         ),
                         startAngle = -90f,
@@ -346,14 +360,13 @@ private fun WelcomeCurvedOverlay(
                             )
                         }
                     }
-                    if (isSeasonal) {
-                        FestiveHatAccent(
-                            size = 40.dp,
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = 12.dp, y = (-16).dp)
-                        )
-                    }
+                    SeasonalLogoAccent(
+                        mode = seasonalMode,
+                        size = 40.dp,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = 12.dp, y = (-16).dp)
+                    )
                 }
             }
 
@@ -366,9 +379,10 @@ private fun WelcomeCurvedOverlay(
                     translationY = (1f - p) * textSlidePx
                 }
             ) {
-                if (isSeasonal) {
-                    SeasonalGreetingPill(onDarkSurface = true)
-                }
+                SeasonalGreetingPill(
+                    mode = seasonalMode,
+                    onDarkSurface = true
+                )
 
                 Surface(
                     shape = RoundedCornerShape(999.dp),

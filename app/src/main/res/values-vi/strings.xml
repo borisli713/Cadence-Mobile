@@ -597,4 +597,14 @@
     <string name="theme_dark">Tối</string>
     <string name="theme_dark_subtitle">Bảng màu ban đêm dịu mắt</string>
     <string name="seasonal_greeting">Giáng sinh an lành</string>
+    <string name="seasonal_new_year_greeting">Chúc mừng năm mới</string>
+    <string name="seasonal_settings_label">Hiệu ứng mùa lễ</string>
+    <string name="seasonal_picker_title">Hiệu ứng mùa lễ</string>
+    <string name="seasonal_picker_subtitle">Chọn hiển thị giao diện Giáng sinh hoặc Năm mới trên ứng dụng và tiện ích.</string>
+    <string name="seasonal_mode_off">Tắt</string>
+    <string name="seasonal_mode_off_subtitle">Giao diện tiêu chuẩn gọn gàng</string>
+    <string name="seasonal_mode_christmas">Giáng sinh</string>
+    <string name="seasonal_mode_christmas_subtitle">Tuyết rơi, đèn trang trí và điểm nhấn lễ hội</string>
+    <string name="seasonal_mode_new_year">Năm mới</string>
+    <string name="seasonal_mode_new_year_subtitle">Lấp lánh, ngôi sao và sắc vàng</string>
 </resources>

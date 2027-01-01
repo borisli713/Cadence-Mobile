@@ -597,4 +597,14 @@
     <string name="theme_dark">ダーク</string>
     <string name="theme_dark_subtitle">目に優しいミッドナイト配色</string>
     <string name="seasonal_greeting">メリークリスマス</string>
+    <string name="seasonal_new_year_greeting">あけましておめでとう</string>
+    <string name="seasonal_settings_label">季節のエフェクト</string>
+    <string name="seasonal_picker_title">季節のエフェクト</string>
+    <string name="seasonal_picker_subtitle">アプリとウィジェットでクリスマスまたはお正月の演出を表示するか選択します。</string>
+    <string name="seasonal_mode_off">オフ</string>
+    <string name="seasonal_mode_off_subtitle">シンプルな標準デザイン</string>
+    <string name="seasonal_mode_christmas">クリスマス</string>
+    <string name="seasonal_mode_christmas_subtitle">雪、ライト、祝祭のアクセント</string>
+    <string name="seasonal_mode_new_year">ニューイヤー</string>
+    <string name="seasonal_mode_new_year_subtitle">きらめき、星、ゴールドのアクセント</string>
 </resources>

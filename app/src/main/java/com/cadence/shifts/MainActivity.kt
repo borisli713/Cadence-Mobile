@@ -18,6 +18,7 @@ import com.cadence.shifts.ui.CadenceApp
 import com.cadence.shifts.ui.theme.CadenceTheme
 import com.cadence.shifts.util.LocaleHelper
 import com.cadence.shifts.util.NotificationHelper
+import com.cadence.shifts.util.SeasonalHelper
 import com.cadence.shifts.util.ThemeHelper
 
 class MainActivity : ComponentActivity() {
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         LocaleHelper.syncRuntimeLocale(this)
         ThemeHelper.ensureLoaded(this)
+        SeasonalHelper.ensureLoaded(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         consumeIntentExtras(intent)

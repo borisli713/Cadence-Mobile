@@ -597,4 +597,14 @@
     <string name="theme_dark">มืด</string>
     <string name="theme_dark_subtitle">โทนสีมืดสบายตา</string>
     <string name="seasonal_greeting">สุขสันต์วันคริสต์มาส</string>
+    <string name="seasonal_new_year_greeting">สวัสดีปีใหม่</string>
+    <string name="seasonal_settings_label">เอฟเฟกต์ตามเทศกาล</string>
+    <string name="seasonal_picker_title">เอฟเฟกต์ตามเทศกาล</string>
+    <string name="seasonal_picker_subtitle">เลือกว่าจะแสดงการตกแต่งคริสต์มาสหรือปีใหม่ในแอปและวิดเจ็ต</string>
+    <string name="seasonal_mode_off">ปิด</string>
+    <string name="seasonal_mode_off_subtitle">รูปลักษณ์มาตรฐานที่เรียบง่าย</string>
+    <string name="seasonal_mode_christmas">คริสต์มาส</string>
+    <string name="seasonal_mode_christmas_subtitle">หิมะ แสงไฟ และรายละเอียดเทศกาล</string>
+    <string name="seasonal_mode_new_year">ปีใหม่</string>
+    <string name="seasonal_mode_new_year_subtitle">ประกายระยิบ ดวงดาว และโทนสีทอง</string>
 </resources>

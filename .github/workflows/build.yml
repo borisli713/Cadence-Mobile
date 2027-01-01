@@ -203,9 +203,9 @@ jobs:
           tags = [t.strip() for t in tags_raw.splitlines() if t.strip()]
           prev_tag = next((t for t in tags if t != current_tag), "")
 
-          cutoff_utc = datetime(2026, 12, 25, 16, 0, 0, tzinfo=timezone.utc)
+          cutoff_utc = datetime(2027, 1, 15, 0, 0, 0, tzinfo=timezone.utc)
           if datetime.now(timezone.utc) < cutoff_utc:
-              commits = ["Implemented some surprises."]
+              commits = ["Continuing a surprise"]
           else:
               log_range = f"{prev_tag}..HEAD" if prev_tag else "HEAD"
 
@@ -214,7 +214,21 @@ jobs:
                   text=True,
               ).strip()
 
-              blocked = ("christmas", "xmas", "santa", "holiday", "festive", "snowfall", "bauble", "seasonal")
+              blocked = (
+                  "christmas",
+                  "new year",
+                  "newyear",
+                  "xmas",
+                  "santa",
+                  "holiday",
+                  "festive",
+                  "snowfall",
+                  "bauble",
+                  "seasonal",
+                  "confetti",
+                  "firework",
+                  "surprise",
+              )
               commits = [
                   line.strip()
                   for line in raw.splitlines()
@@ -235,7 +249,7 @@ jobs:
                   ]
 
               if not commits:
-                  commits = ["Implemented some surprises."]
+                  commits = ["Continuing a surprise"]
 
           gh_lines = ["## What's Changed", ""]
           for c in commits:

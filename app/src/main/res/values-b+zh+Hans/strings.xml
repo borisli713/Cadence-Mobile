@@ -597,4 +597,14 @@
     <string name="theme_dark">深色</string>
     <string name="theme_dark_subtitle">柔和护眼的夜间配色</string>
     <string name="seasonal_greeting">圣诞快乐</string>
+    <string name="seasonal_new_year_greeting">新年快乐</string>
+    <string name="seasonal_settings_label">节日效果</string>
+    <string name="seasonal_picker_title">节日效果</string>
+    <string name="seasonal_picker_subtitle">选择是否在应用和小组件中显示圣诞节或新年装饰效果。</string>
+    <string name="seasonal_mode_off">关闭</string>
+    <string name="seasonal_mode_off_subtitle">简洁的标准外观</string>
+    <string name="seasonal_mode_christmas">圣诞节</string>
+    <string name="seasonal_mode_christmas_subtitle">飘雪、彩灯与节日装饰</string>
+    <string name="seasonal_mode_new_year">新年</string>
+    <string name="seasonal_mode_new_year_subtitle">星光、闪烁粒子与金色点缀</string>
 </resources>

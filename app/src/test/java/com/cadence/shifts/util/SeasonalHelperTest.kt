@@ -1,15 +1,31 @@
 package com.cadence.shifts.util
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
+@RunWith(AndroidJUnit4::class)
 class SeasonalHelperTest {
 
     private val gmtPlus8 = ZoneOffset.ofHours(8)
+    private lateinit var context: Context
+
+    @Before
+    fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        context.getSharedPreferences("cadence_seasonal_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .commit()
+    }
 
     @Test
     fun cutoffEpoch_matchesDec26_2026_midnightGmtPlus8() {
@@ -30,6 +46,38 @@ class SeasonalHelperTest {
         assertTrue(SeasonalHelper.isActive(oneMsBefore))
         assertFalse(SeasonalHelper.isActive(exactCutoff))
         assertFalse(SeasonalHelper.isActive(oneSecondAfter))
+    }
+
+    @Test
+    fun resolveDefaultMode_matchesCutoffSchedule() {
+        assertEquals(SeasonalThemeMode.CHRISTMAS, SeasonalHelper.resolveDefaultMode(SeasonalHelper.CUTOFF_EPOCH_MS - 1L))
+        assertEquals(SeasonalThemeMode.OFF, SeasonalHelper.resolveDefaultMode(SeasonalHelper.CUTOFF_EPOCH_MS))
+        assertEquals(SeasonalThemeMode.OFF, SeasonalHelper.resolveDefaultMode(SeasonalHelper.CUTOFF_EPOCH_MS + 86_400_000L))
+    }
+
+    @Test
+    fun seasonalThemeMode_fromKey_parsesValidAndFallsBackToOff() {
+        assertEquals(SeasonalThemeMode.OFF, SeasonalThemeMode.fromKey("off"))
+        assertEquals(SeasonalThemeMode.CHRISTMAS, SeasonalThemeMode.fromKey("  CHRISTMAS "))
+        assertEquals(SeasonalThemeMode.NEW_YEAR, SeasonalThemeMode.fromKey("New_Year"))
+        assertEquals(SeasonalThemeMode.OFF, SeasonalThemeMode.fromKey(null))
+        assertEquals(SeasonalThemeMode.OFF, SeasonalThemeMode.fromKey(""))
+        assertEquals(SeasonalThemeMode.OFF, SeasonalThemeMode.fromKey("halloween"))
+    }
+
+    @Test
+    fun setMode_persistsExplicitSelectionRegardlessOfDate() {
+        SeasonalHelper.setMode(context, SeasonalThemeMode.NEW_YEAR)
+        assertEquals(SeasonalThemeMode.NEW_YEAR, SeasonalHelper.seasonalModeFlow.value)
+        assertEquals(SeasonalThemeMode.NEW_YEAR, SeasonalHelper.getSelectedMode(context))
+
+        SeasonalHelper.setMode(context, SeasonalThemeMode.CHRISTMAS)
+        assertEquals(SeasonalThemeMode.CHRISTMAS, SeasonalHelper.seasonalModeFlow.value)
+        assertEquals(SeasonalThemeMode.CHRISTMAS, SeasonalHelper.getSelectedMode(context))
+
+        SeasonalHelper.setMode(context, SeasonalThemeMode.OFF)
+        assertEquals(SeasonalThemeMode.OFF, SeasonalHelper.seasonalModeFlow.value)
+        assertEquals(SeasonalThemeMode.OFF, SeasonalHelper.getSelectedMode(context))
     }
 
     @Test

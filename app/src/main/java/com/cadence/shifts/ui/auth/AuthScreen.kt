@@ -94,13 +94,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.cadence.shifts.R
-import com.cadence.shifts.ui.components.FestiveHatAccent
-import com.cadence.shifts.ui.components.HolidayStringLightsStrip
 import com.cadence.shifts.ui.components.LanguagePickerDialog
 import com.cadence.shifts.ui.components.LanguageSelectorPill
 import com.cadence.shifts.ui.components.PlatformLinksCard
+import com.cadence.shifts.ui.components.SeasonalBackdropOverlay
+import com.cadence.shifts.ui.components.SeasonalGarlandStrip
 import com.cadence.shifts.ui.components.SeasonalGreetingPill
-import com.cadence.shifts.ui.components.SnowfallOverlay
+import com.cadence.shifts.ui.components.SeasonalLogoAccent
 import com.cadence.shifts.ui.components.StaggeredEntrance
 import com.cadence.shifts.ui.components.ThemePickerDialog
 import com.cadence.shifts.ui.components.ThemeSelectorPill
@@ -112,8 +112,9 @@ import com.cadence.shifts.ui.theme.PureWhite
 import com.cadence.shifts.ui.theme.cadenceColors
 import com.cadence.shifts.util.GoogleAuthHelper
 import com.cadence.shifts.util.LocaleHelper
+import com.cadence.shifts.util.SeasonalThemeMode
 import com.cadence.shifts.util.ThemeHelper
-import com.cadence.shifts.util.rememberSeasonalActive
+import com.cadence.shifts.util.rememberSeasonalMode
 import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
@@ -217,7 +218,7 @@ fun AuthScreen(
         label = "drift_secondary"
     )
 
-    val isSeasonal = rememberSeasonalActive()
+    val seasonalMode = rememberSeasonalMode()
 
     Box(
         modifier = Modifier
@@ -257,14 +258,13 @@ fun AuthScreen(
             )
         }
 
-        if (isSeasonal) {
-            SnowfallOverlay(
-                modifier = Modifier.fillMaxSize(),
-                flakeCount = 28,
-                onDarkSurface = palette.isDark,
-                alphaScale = if (palette.isDark) 0.72f else 0.85f
-            )
-        }
+        SeasonalBackdropOverlay(
+            mode = seasonalMode,
+            modifier = Modifier.fillMaxSize(),
+            count = 28,
+            onDarkSurface = palette.isDark,
+            alphaScale = if (palette.isDark) 0.72f else 0.85f
+        )
 
         Box(
             modifier = Modifier
@@ -311,14 +311,13 @@ fun AuthScreen(
                                         modifier = Modifier.size(25.dp)
                                     )
                                 }
-                                if (isSeasonal) {
-                                    FestiveHatAccent(
-                                        size = 28.dp,
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .offset(x = 9.dp, y = (-11).dp)
-                                    )
-                                }
+                                SeasonalLogoAccent(
+                                    mode = seasonalMode,
+                                    size = 28.dp,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 9.dp, y = (-11).dp)
+                                )
                             }
                             Column {
                                 Text(
@@ -344,10 +343,10 @@ fun AuthScreen(
                     }
                 }
 
-                if (isSeasonal) {
+                if (seasonalMode != SeasonalThemeMode.OFF) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        SeasonalGreetingPill(onDarkSurface = palette.isDark)
-                        HolidayStringLightsStrip(height = 16.dp, bulbCount = 9)
+                        SeasonalGreetingPill(mode = seasonalMode, onDarkSurface = palette.isDark)
+                        SeasonalGarlandStrip(mode = seasonalMode, height = 16.dp, count = 9)
                     }
                 }
 

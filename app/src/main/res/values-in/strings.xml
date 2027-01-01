@@ -597,4 +597,14 @@
     <string name="theme_dark">Gelap</string>
     <string name="theme_dark_subtitle">Palet malam hari yang nyaman di mata</string>
     <string name="seasonal_greeting">Selamat Natal</string>
+    <string name="seasonal_new_year_greeting">Selamat Tahun Baru</string>
+    <string name="seasonal_settings_label">Efek Musiman</string>
+    <string name="seasonal_picker_title">Efek Musiman</string>
+    <string name="seasonal_picker_subtitle">Pilih apakah ingin menampilkan nuansa Natal atau Tahun Baru di aplikasi dan widget.</string>
+    <string name="seasonal_mode_off">Mati</string>
+    <string name="seasonal_mode_off_subtitle">Tampilan standar yang bersih</string>
+    <string name="seasonal_mode_christmas">Natal</string>
+    <string name="seasonal_mode_christmas_subtitle">Salju, lampu, dan aksen meriah</string>
+    <string name="seasonal_mode_new_year">Tahun Baru</string>
+    <string name="seasonal_mode_new_year_subtitle">Kilau, bintang, dan aksen emas</string>
 </resources>

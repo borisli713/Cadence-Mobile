@@ -597,4 +597,14 @@
     <string name="theme_dark">Dunkel</string>
     <string name="theme_dark_subtitle">Blendfreie Nacht-Farbpalette</string>
     <string name="seasonal_greeting">Frohe Weihnachten</string>
+    <string name="seasonal_new_year_greeting">Frohes neues Jahr</string>
+    <string name="seasonal_settings_label">Saisonale Effekte</string>
+    <string name="seasonal_picker_title">Saisonale Effekte</string>
+    <string name="seasonal_picker_subtitle">Wähle aus, ob Weihnachts- oder Neujahrs-Effekte in App und Widget angezeigt werden.</string>
+    <string name="seasonal_mode_off">Aus</string>
+    <string name="seasonal_mode_off_subtitle">Schlichtes Standarddesign</string>
+    <string name="seasonal_mode_christmas">Weihnachten</string>
+    <string name="seasonal_mode_christmas_subtitle">Schneefall, Lichter und festliche Akzente</string>
+    <string name="seasonal_mode_new_year">Neujahr</string>
+    <string name="seasonal_mode_new_year_subtitle">Funkeln, Sterne und goldene Akzente</string>
 </resources>

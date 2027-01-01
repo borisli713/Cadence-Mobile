@@ -597,4 +597,14 @@
     <string name="theme_dark">다크</string>
     <string name="theme_dark_subtitle">눈이 편안한 야간 테마</string>
     <string name="seasonal_greeting">메리 크리스마스</string>
+    <string name="seasonal_new_year_greeting">새해 복 많이 받으세요</string>
+    <string name="seasonal_settings_label">시즌 효과</string>
+    <string name="seasonal_picker_title">시즌 효과</string>
+    <string name="seasonal_picker_subtitle">앱과 위젯에 크리스마스 또는 새해 효과를 표시할지 선택하세요.</string>
+    <string name="seasonal_mode_off">끔</string>
+    <string name="seasonal_mode_off_subtitle">깔끔한 기본 디자인</string>
+    <string name="seasonal_mode_christmas">크리스마스</string>
+    <string name="seasonal_mode_christmas_subtitle">눈, 조명 및 축제 포인트</string>
+    <string name="seasonal_mode_new_year">새해</string>
+    <string name="seasonal_mode_new_year_subtitle">반짝임, 별 및 골드 포인트</string>
 </resources>

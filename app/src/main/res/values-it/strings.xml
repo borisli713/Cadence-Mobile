@@ -597,4 +597,14 @@
     <string name="theme_dark">Scuro</string>
     <string name="theme_dark_subtitle">Palette notturna a basso abbagliamento</string>
     <string name="seasonal_greeting">Buon Natale</string>
+    <string name="seasonal_new_year_greeting">Buon Anno</string>
+    <string name="seasonal_settings_label">Effetti stagionali</string>
+    <string name="seasonal_picker_title">Effetti stagionali</string>
+    <string name="seasonal_picker_subtitle">Scegli se mostrare gli elementi di Natale o Capodanno nell\'app e nel widget.</string>
+    <string name="seasonal_mode_off">Disattivato</string>
+    <string name="seasonal_mode_off_subtitle">Aspetto standard pulito</string>
+    <string name="seasonal_mode_christmas">Natale</string>
+    <string name="seasonal_mode_christmas_subtitle">Neve, luci e dettagli festivi</string>
+    <string name="seasonal_mode_new_year">Capodanno</string>
+    <string name="seasonal_mode_new_year_subtitle">Scintille, stelle e accenti dorati</string>
 </resources>
